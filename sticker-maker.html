@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 사진으로 스티커 만들기 | AI봄</title>
+<meta name="description" content="내 사진 한 장으로 둥근 인물 컷·하트·원형·둥근 사각 스티커를 만들고, 한글 문구와 장식을 더해 투명 배경 PNG로 저장하는 무료 도구입니다.">
+<link rel="stylesheet" href="assets/life-tools.css?v=20261130-sticker">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="AI봄 홈으로"><img src="assets/logo.png" alt="AI봄">AI봄</a>
+    <nav class="head-nav" aria-label="도구 메뉴">
+      <a class="is-home" href="index.html">← AI봄 홈으로 돌아가기</a>
+      <a href="family-map.html">가족 역사 지도</a>
+      <a href="sticker-maker.html" aria-current="page">사진 스티커</a>
+      <a href="doc-to-pptx.html">문서 → 발표자료</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="tool-hero">
+      <p class="kicker">무료 · 로그인 없이 · 사진은 내 기기에서만 처리</p>
+      <h1>내 사진으로 스티커 만들기</h1>
+      <p>얼굴 사진 한 장을 고르고 모양을 정하면, 흰 테두리가 있는 스티커가 바로 만들어집니다. “안녕!” 같은 짧은 문구와 하트·별 장식을 얹어 투명 배경 그림(PNG)으로 저장해 카톡에 붙여 보세요.</p>
+    </section>
+
+    <div class="tool-layout">
+      <section class="panel" aria-labelledby="st-form-title">
+        <h2 id="st-form-title">만드는 순서</h2>
+        <p class="panel-sub">① 사진 → ② 모양 → ③ 문구 → ④ 저장</p>
+
+        <label class="field">
+          <span>① 내 사진 고르기</span>
+          <input type="file" id="st-file" accept="image/*">
+          <small>얼굴이 가운데에 크게 나온 사진이 잘 어울려요. 휴대폰 사진첩에서 골라도 됩니다.</small>
+        </label>
+
+        <div class="field">
+          <span>② 모양 틀</span>
+          <div class="choice-grid" id="st-shapes">
+            <label><input type="radio" name="st-shape" value="bust" checked> 인물 둥근 컷</label>
+            <label><input type="radio" name="st-shape" value="circle"> 동그라미</label>
+            <label><input type="radio" name="st-shape" value="heart"> 하트</label>
+            <label><input type="radio" name="st-shape" value="round"> 둥근 사각</label>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span>배경 지우기</span>
+            <select id="st-bgmode">
+              <option value="off">그대로 두기</option>
+              <option value="plain" selected>단색 배경 지우기</option>
+              <option value="bright">밝은 배경 지우기</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>배경 지우는 정도</span>
+          <input type="range" id="st-bgtol" min="0" max="100" step="1" value="42">
+          <small>배경이 지저분하면 오른쪽으로, 얼굴 일부가 지워지면 왼쪽으로 조금씩 옮겨 보세요.</small>
+        </label>
+
+        <label class="field">
+          <span>흰 테두리 두께</span>
+          <input type="range" id="st-border" min="0" max="34" step="1" value="16">
+        </label>
+
+        <label class="field">
+          <span>③ 스티커 문구</span>
+          <input type="text" id="st-text" maxlength="14" placeholder="예: 안녕!">
+        </label>
+        <div class="quick-phrases" id="st-quick" aria-label="빠른 문구">
+          <button type="button" data-phrase="안녕!">안녕!</button>
+          <button type="button" data-phrase="고마워">고마워</button>
+          <button type="button" data-phrase="사랑해">사랑해</button>
+          <button type="button" data-phrase="최고!">최고!</button>
+          <button type="button" data-phrase="화이팅!">화이팅!</button>
+          <button type="button" data-phrase="잘 자~">잘 자~</button>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span>글씨 색</span>
+            <input type="color" id="st-textcolor" value="#ffffff">
+          </label>
+          <label class="field">
+            <span>글씨 위치</span>
+            <select id="st-textpos">
+              <option value="bottom" selected>아래</option>
+              <option value="middle">가운데</option>
+              <option value="top">위</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>글씨 크기</span>
+          <input type="range" id="st-textsize" min="28" max="82" step="1" value="56">
+        </label>
+
+        <div class="field">
+          <span>장식</span>
+          <div class="choice-grid">
+            <label><input type="checkbox" id="st-deco" checked> 하트·별·반짝임</label>
+            <label><input type="checkbox" id="st-outline" checked> 글씨 흰 테두리</label>
+          </div>
+        </div>
+
+        <details class="tune">
+          <summary>사진이 잘렸어요 · 위치 조절</summary>
+          <div class="tune-body">
+            <label class="field">
+              <span>사진 크기</span>
+              <input type="range" id="st-zoom" min="1" max="2.4" step="0.02" value="1">
+            </label>
+            <label class="field">
+              <span>위아래 위치</span>
+              <input type="range" id="st-y" min="-100" max="100" step="1" value="0">
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel" aria-labelledby="st-out-title">
+        <h2 id="st-out-title">④ 미리 보기</h2>
+        <p class="panel-sub">체크무늬는 투명한 부분이에요. 저장하면 그 부분이 비쳐 보입니다.</p>
+        <div class="sticker-stage">
+          <div class="canvas-frame">
+            <canvas id="sticker-canvas" width="600" height="600" aria-label="스티커 미리보기"></canvas>
+          </div>
+          <div class="row" style="width:100%">
+            <button type="button" class="btn primary" id="st-save">PNG 그림으로 저장</button>
+            <button type="button" class="btn" id="st-reset">처음으로</button>
+          </div>
+          <p class="status" id="st-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="hint">
+          <strong>카톡에 쓰는 방법</strong><br>
+          ① 저장한 PNG를 휴대폰 사진첩에 옮깁니다. ② 카톡 대화방에서 사진 보내듯 보내면 됩니다.
+          카카오톡 ‘이모티콘’으로 등록하려면 카카오 이모티콘 스튜디오의 제안 절차가 따로 필요해요. 이 도구는 내 사진과 문구로 만든 그림 파일을 만들어 줍니다.
+        </div>
+      </section>
+    </div>
+
+    <p class="tool-note">사진과 글자는 서버로 보내지 않고 이 브라우저 안에서만 처리합니다. 새로고침하면 작업 내용은 사라지고, 저장한 PNG 파일만 남습니다. 아이폰 HEIC 사진은 열리지 않을 수 있으니 ‘사진 앱에서 JPG로 저장’하거나 화면 캡처를 써 보세요. <a href="index.html">AI봄 홈으로</a> · <a href="privacy.html">무료 이용·데이터 안내</a></p>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <strong>AI봄 · 배움의 봄이 오다.</strong>
+    <span>대표 유순미</span>
+    <a href="tel:01023748916">010-2374-8916</a>
+    <a href="mailto:mubich@hanmail.net">mubich@hanmail.net</a>
+    <a href="privacy.html">무료 이용·데이터 안내</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var SIZE = 600;
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('sticker-canvas');
+  var ctx = cv.getContext('2d');
+
+  var photo = null;          // HTMLImageElement
+  var pending = false;
+
+  var state = {
+    shape: 'bust',
+    bgMode: 'plain',
+    bgTol: 42,
+    border: 16,
+    text: '',
+    textColor: '#ffffff',
+    textPos: 'bottom',
+    textSize: 56,
+    deco: true,
+    outline: true,
+    zoom: 1,
+    yOffset: 0
+  };
+
+  /* ---------- 도형 ---------- */
+  function shapePath(g, shape) {
+    var cx = SIZE / 2;
+    g.beginPath();
+    if (shape === 'circle') {
+      g.arc(cx, 300, 232, 0, Math.PI * 2);
+    } else if (shape === 'bust') {
+      var r = 214;
+      g.arc(cx, 236 + r, r, Math.PI, 0);       // 위쪽 둥근 머리 부분
+      g.lineTo(cx + r, 552);
+      g.lineTo(cx - r, 552);
+      g.closePath();
+    } else if (shape === 'heart') {
+      heartPath(g, cx, 292, 470);
+    } else {
+      roundRect(g, 74, 82, SIZE - 148, SIZE - 164, 62);
+    }
+    g.closePath();
+  }
+
+  function heartPath(g, cx, cy, w) {
+    var s = w / 2;
+    g.moveTo(cx, cy + s * 0.78);
+    g.bezierCurveTo(cx - s * 1.22, cy - s * 0.16, cx - s * 0.66, cy - s * 1.06, cx, cy - s * 0.32);
+    g.bezierCurveTo(cx + s * 0.66, cy - s * 1.06, cx + s * 1.22, cy - s * 0.16, cx, cy + s * 0.78);
+  }
+
+  function roundRect(g, x, y, w, h, r) {
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  /* ---------- 사진 배치 ---------- */
+  function drawPhoto(g) {
+    var iw = photo.naturalWidth || photo.width;
+    var ih = photo.naturalHeight || photo.height;
+    var scale = Math.max(SIZE / iw, SIZE / ih) * state.zoom;
+    var w = iw * scale, h = ih * scale;
+    var x = (SIZE - w) / 2;
+    var y = (SIZE - h) / 2 + (state.yOffset / 100) * (SIZE * 0.35);
+    g.drawImage(photo, x, y, w, h);
+  }
+
+  /* ---------- 배경 지우기 (가장자리부터 번지는 방식) ---------- */
+  function removeBackground(data, tol, brightOnly) {
+    var w = SIZE, h = SIZE;
+    var t = (tol / 100) * 150;
+    if (t <= 0) return;
+    // 배경 기준색: 네 모서리 평균
+    var corners = [[2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3]];
+    var br = 0, bg = 0, bb = 0;
+    corners.forEach(function (p) {
+      var i = (p[1] * w + p[0]) * 4;
+      br += data[i]; bg += data[i + 1]; bb += data[i + 2];
+    });
+    br /= 4; bg /= 4; bb /= 4;
+
+    var visited = new Uint8Array(w * h);
+    var stack = [];
+    var x, y;
+    for (x = 0; x < w; x++) { stack.push(x); stack.push((h - 1) * w + x); }
+    for (y = 0; y < h; y++) { stack.push(y * w); stack.push(y * w + w - 1); }
+
+    while (stack.length) {
+      var idx = stack.pop();
+      if (visited[idx]) continue;
+      visited[idx] = 1;
+      var i4 = idx * 4;
+      var r = data[i4], gg = data[i4 + 1], b = data[i4 + 2], a = data[i4 + 3];
+      if (a === 0) continue;
+      var luma = 0.299 * r + 0.587 * gg + 0.114 * b;
+      if (brightOnly && luma < 120) continue;
+      var dr = r - br, dg = gg - bg, db = b - bb;
+      if (Math.sqrt(dr * dr + dg * dg + db * db) > t) continue;
+      data[i4 + 3] = 0;
+      var px = idx % w;
+      var py = (idx - px) / w;
+      if (px > 0) stack.push(idx - 1);
+      if (px < w - 1) stack.push(idx + 1);
+      if (py > 0) stack.push(idx - w);
+      if (py < h - 1) stack.push(idx + w);
+    }
+  }
+
+  /* ---------- 장식 ---------- */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function drawHeart(g, x, y, s, color) {
+    g.save();
+    g.translate(x, y);
+    g.beginPath();
+    g.moveTo(0, s * 0.42);
+    g.bezierCurveTo(-s * 0.66, -s * 0.1, -s * 0.36, -s * 0.62, 0, -s * 0.2);
+    g.bezierCurveTo(s * 0.36, -s * 0.62, s * 0.66, -s * 0.1, 0, s * 0.42);
+    g.closePath();
+    g.fillStyle = color;
+    g.fill();
+    g.restore();
+  }
+
+  function drawStar(g, x, y, s, color) {
+    g.save();
+    g.translate(x, y);
+    g.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var r = (i % 2 === 0) ? s * 0.5 : s * 0.22;
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      var px = Math.cos(a) * r, py = Math.sin(a) * r;
+      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.closePath();
+    g.fillStyle = color;
+    g.fill();
+    g.restore();
+  }
+
+  function drawSparkle(g, x, y, s, color) {
+    g.save();
+    g.strokeStyle = color;
+    g.lineWidth = Math.max(2, s * 0.16);
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(x - s, y); g.lineTo(x + s, y);
+    g.moveTo(x, y - s); g.lineTo(x, y + s);
+    g.stroke();
+    g.restore();
+  }
+
+  function drawDecorations(g) {
+    var rnd = mulberry32(20261130);
+    var spots = [
+      [86, 128], [520, 150], [70, 372], [534, 402], [130, 528], [468, 536],
+      [300, 62], [206, 96], [402, 98], [60, 250], [546, 268], [172, 466], [430, 470]
+    ];
+    var colors = ['#f4a48b', '#e9c46a', '#8fbf7a', '#f08fb0'];
+    for (var i = 0; i < spots.length; i++) {
+      var p = spots[i];
+      var jitterX = (rnd() - 0.5) * 12;
+      var jitterY = (rnd() - 0.5) * 12;
+      var kind = i % 3;
+      var color = colors[i % colors.length];
+      if (kind === 0) drawHeart(g, p[0] + jitterX, p[1] + jitterY, 30 + rnd() * 16, color);
+      else if (kind === 1) drawStar(g, p[0] + jitterX, p[1] + jitterY, 30 + rnd() * 14, color);
+      else drawSparkle(g, p[0] + jitterX, p[1] + jitterY, 11 + rnd() * 7, color);
+    }
+  }
+
+  /* ---------- 글자 ---------- */
+  function drawText(g) {
+    var text = state.text.trim();
+    if (!text) return;
+    var size = state.textSize;
+    g.save();
+    g.font = '800 ' + size + 'px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+
+    var maxW = SIZE * 0.72;
+    var lines = wrap(g, text, maxW);
+    var lineH = size * 1.15;
+    var totalH = lines.length * lineH;
+    var y;
+    if (state.textPos === 'top') y = 132 + lineH / 2;
+    else if (state.textPos === 'middle') y = SIZE / 2 - totalH / 2 + lineH / 2;
+    else y = SIZE - 92 - totalH + lineH / 2;
+
+    for (var i = 0; i < lines.length; i++) {
+      var ty = y + i * lineH;
+      if (state.outline) {
+        g.lineJoin = 'round';
+        g.miterLimit = 2;
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = Math.max(6, size * 0.20);
+        g.strokeText(lines[i], SIZE / 2, ty);
+      }
+      g.fillStyle = state.textColor;
+      g.fillText(lines[i], SIZE / 2, ty);
+    }
+    g.restore();
+  }
+
+  function wrap(g, text, maxW) {
+    var chars = String(text).split('');
+    var lines = [], cur = '';
+    for (var i = 0; i < chars.length; i++) {
+      var test = cur + chars[i];
+      if (g.measureText(test).width > maxW && cur) { lines.push(cur); cur = chars[i]; }
+      else cur = test;
+    }
+    if (cur) lines.push(cur);
+    return lines.slice(0, 3);
+  }
+
+  /* ---------- 그리기 ---------- */
+  function render() {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+
+    if (!photo) {
+      drawPlaceholder();
+      return;
+    }
+
+    // 1) 사진을 600x600에 채워 넣기
+    var photoCv = document.createElement('canvas');
+    photoCv.width = SIZE; photoCv.height = SIZE;
+    var pg = photoCv.getContext('2d');
+    drawPhoto(pg);
+
+    // 2) 배경 지우기
+    if (state.bgMode !== 'off' && state.bgTol > 0) {
+      try {
+        var img = pg.getImageData(0, 0, SIZE, SIZE);
+        removeBackground(img.data, state.bgTol, state.bgMode === 'bright');
+        pg.putImageData(img, 0, 0);
+      } catch (e) {
+        // 다른 사이트 사진 등으로 픽셀을 읽을 수 없을 때는 그대로 둔다
+      }
+    }
+
+    // 3) 모양대로 자르기
+    var shapeCv = document.createElement('canvas');
+    shapeCv.width = SIZE; shapeCv.height = SIZE;
+    var sg = shapeCv.getContext('2d');
+    sg.save();
+    shapePath(sg, state.shape);
+    sg.clip();
+    sg.drawImage(photoCv, 0, 0);
+    sg.restore();
+
+    // 4) 흰 테두리용 실루엣
+    var border = state.border;
+    if (border > 0) {
+      var silCv = document.createElement('canvas');
+      silCv.width = SIZE; silCv.height = SIZE;
+      var sig = silCv.getContext('2d');
+      sig.drawImage(shapeCv, 0, 0);
+      sig.globalCompositeOperation = 'source-in';
+      sig.fillStyle = '#ffffff';
+      sig.fillRect(0, 0, SIZE, SIZE);
+
+      var rings = [0.34, 0.67, 1];
+      for (var r = 0; r < rings.length; r++) {
+        var rad = border * rings[r];
+        var steps = Math.max(16, Math.round(rad * 1.6));
+        for (var i = 0; i < steps; i++) {
+          var a = (i / steps) * Math.PI * 2;
+          ctx.drawImage(silCv, Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+      }
+    }
+
+    // 5) 사진 붙이기
+    ctx.drawImage(shapeCv, 0, 0);
+
+    // 6) 장식과 글자
+    if (state.deco) drawDecorations(ctx);
+    drawText(ctx);
+  }
+
+  function drawPlaceholder() {
+    ctx.save();
+    ctx.fillStyle = '#f2f4ea';
+    ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.fillStyle = '#8d9b82';
+    ctx.font = '700 40px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('사진을 고르면', SIZE / 2, SIZE / 2 - 18);
+    ctx.fillText('여기에 스티커가 나타나요', SIZE / 2, SIZE / 2 + 44);
+    ctx.restore();
+  }
+
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    window.requestAnimationFrame(function () {
+      pending = false;
+      try { render(); } catch (e) { setStatus('미리보기를 그리지 못했어요. 사진을 다시 골라 주세요.', true); }
+    });
+  }
+
+  function setStatus(msg, isError) {
+    var el = $('st-status');
+    el.textContent = msg || '';
+    el.className = 'status' + (isError ? ' error' : '');
+  }
+
+  /* ---------- 파일 ---------- */
+  function onFile(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    if (!/^image\//.test(file.type)) {
+      setStatus('사진 파일(JPG·PNG)을 골라 주세요.', true);
+      return;
+    }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      photo = img;
+      setStatus('사진을 불러왔어요. 모양과 문구를 바꿔 보세요.');
+      schedule();
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      setStatus('이 사진은 브라우저에서 열 수 없어요. JPG나 PNG로 바꿔 다시 골라 주세요.', true);
+    };
+    img.src = url;
+  }
+
+  function save() {
+    if (!photo) { setStatus('먼저 사진을 골라 주세요.', true); return; }
+    cv.toBlob(function (blob) {
+      if (!blob) { setStatus('그림을 만들지 못했어요. 화면을 캡처해 주세요.', true); return; }
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ai봄-스티커.png';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      setStatus('저장했어요. 다운로드 폴더나 사진첩에서 “ai봄-스티커.png”를 찾아보세요.');
+    }, 'image/png');
+  }
+
+  /* ---------- 연결 ---------- */
+  function boot() {
+    $('st-file').addEventListener('change', onFile);
+
+    var shapes = $('st-shapes');
+    shapes.addEventListener('change', function (e) {
+      if (e.target.name === 'st-shape') { state.shape = e.target.value; schedule(); }
+    });
+
+    $('st-bgmode').addEventListener('change', function (e) { state.bgMode = e.target.value; schedule(); });
+    $('st-bgtol').addEventListener('input', function (e) { state.bgTol = Number(e.target.value); schedule(); });
+    $('st-border').addEventListener('input', function (e) { state.border = Number(e.target.value); schedule(); });
+
+    $('st-text').addEventListener('input', function (e) { state.text = e.target.value; schedule(); });
+    $('st-textcolor').addEventListener('input', function (e) { state.textColor = e.target.value; schedule(); });
+    $('st-textpos').addEventListener('change', function (e) { state.textPos = e.target.value; schedule(); });
+    $('st-textsize').addEventListener('input', function (e) { state.textSize = Number(e.target.value); schedule(); });
+
+    $('st-deco').addEventListener('change', function (e) { state.deco = e.target.checked; schedule(); });
+    $('st-outline').addEventListener('change', function (e) { state.outline = e.target.checked; schedule(); });
+
+    $('st-zoom').addEventListener('input', function (e) { state.zoom = Number(e.target.value); schedule(); });
+    $('st-y').addEventListener('input', function (e) { state.yOffset = Number(e.target.value); schedule(); });
+
+    $('st-quick').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-phrase]');
+      if (!b) return;
+      state.text = b.getAttribute('data-phrase');
+      $('st-text').value = state.text;
+      schedule();
+    });
+
+    $('st-save').addEventListener('click', save);
+    $('st-reset').addEventListener('click', function () {
+      photo = null;
+      $('st-file').value = '';
+      $('st-text').value = '';
+      state.text = '';
+      setStatus('처음 상태로 돌아왔어요. 사진을 다시 골라 주세요.');
+      schedule();
+    });
+
+    render();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

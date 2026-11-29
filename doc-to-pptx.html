@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한글이나 엑셀 주면 파워포인트 만들기 | AI봄</title>
+<meta name="description" content="엑셀(.xlsx·.csv)이나 한글(.hwpx) 문서, 또는 붙여 넣은 글을 실제 파워포인트(.pptx) 파일로 만들어 주는 무료 도구입니다. 브라우저에서 바로 미리 보기와 저장이 됩니다.">
+<link rel="stylesheet" href="assets/life-tools.css?v=20261130-doc2ppt">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer onerror="window.__libFail=(window.__libFail||[]).concat('xlsx')"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer onerror="window.__libFail=(window.__libFail||[]).concat('jszip')"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer onerror="window.__libFail=(window.__libFail||[]).concat('pptxgen')"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="AI봄 홈으로"><img src="assets/logo.png" alt="AI봄">AI봄</a>
+    <nav class="head-nav" aria-label="도구 메뉴">
+      <a class="is-home" href="index.html">← AI봄 홈으로 돌아가기</a>
+      <a href="family-map.html">가족 역사 지도</a>
+      <a href="sticker-maker.html">사진 스티커</a>
+      <a href="doc-to-pptx.html" aria-current="page">문서 → 발표자료</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="tool-hero">
+      <p class="kicker">무료 · 로그인 없이 · 문서는 내 브라우저에서만 처리</p>
+      <h1>한글이나 엑셀 주면 파워포인트 만들기</h1>
+      <p>엑셀 표나 한글 문서를 그대로 올리면, 슬라이드 카드로 먼저 보여 드립니다. 제목과 디자인을 고르고 버튼 한 번이면 실제 <b>.pptx</b> 파일이 내려받아져요. 복사한 글을 붙여 넣어도 됩니다.</p>
+    </section>
+
+    <div class="tool-layout">
+      <section class="panel" aria-labelledby="dp-in-title">
+        <h2 id="dp-in-title">1. 문서 넣기</h2>
+        <p class="panel-sub">아래 세 가지 중 편한 방법 하나면 됩니다.</p>
+
+        <label class="field">
+          <span>파일 올리기</span>
+          <input type="file" id="dp-file" accept=".xlsx,.xls,.csv,.hwpx,.hwp,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+          <small>엑셀 .xlsx · .csv, 한글 .hwpx 를 지원합니다.</small>
+        </label>
+
+        <div class="hint" id="dp-hwp-hint" hidden>
+          <strong>구형 .hwp 파일은 브라우저에서 바로 열 수 없어요.</strong><br>
+          한글에서 <b>다른 이름으로 저장 → .hwpx</b>로 저장한 뒤 다시 올리거나, 문서 내용을 복사해 아래에 붙여 넣어 주세요. (붙여 넣기만 해도 표와 문단이 그대로 들어갑니다.)
+        </div>
+
+        <label class="field">
+          <span>또는 글 붙여 넣기</span>
+          <textarea id="dp-text" style="min-height:170px" placeholder="한글 문서를 열어 전체 선택(Ctrl+A) 후 복사(Ctrl+C)하고 여기에 붙여 넣으세요.&#10;&#10;빈 줄로 문단을 구분하면 슬라이드가 깔끔하게 나뉩니다."></textarea>
+        </label>
+
+        <div class="row">
+          <button type="button" class="btn small" id="dp-sample">예시 글 넣어 보기</button>
+          <button type="button" class="btn small" id="dp-clear">비우기</button>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+
+        <h2>2. 표지 꾸미기</h2>
+        <label class="field">
+          <span>발표 제목</span>
+          <input type="text" id="dp-title" maxlength="60" placeholder="예: 2027년 우리 반 운영 계획">
+        </label>
+        <label class="field">
+          <span>부제 (선택)</span>
+          <input type="text" id="dp-sub" maxlength="80" placeholder="예: 학부모 총회 보고 · 2026.12.05">
+        </label>
+
+        <div class="field">
+          <span>디자인</span>
+          <div class="choice-grid" id="dp-themes">
+            <label><input type="radio" name="dp-theme" value="spring" checked> 따뜻한 봄</label>
+            <label><input type="radio" name="dp-theme" value="navy"> 모던 네이비</label>
+            <label><input type="radio" name="dp-theme" value="white"> 깔끔 화이트</label>
+          </div>
+        </div>
+
+        <button type="button" class="btn primary block" id="dp-build">3. 슬라이드 미리 보기</button>
+        <p class="status" id="dp-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="dp-out-title">
+        <h2 id="dp-out-title">슬라이드 미리 보기</h2>
+        <p class="panel-sub" id="dp-count">아직 만든 슬라이드가 없어요.</p>
+        <div class="slide-preview" id="dp-preview"></div>
+        <div class="map-tools">
+          <button type="button" class="btn primary" id="dp-download" disabled>PPTX 파일로 내려받기</button>
+        </div>
+        <p class="hint" id="dp-tip">
+          <strong>PPT를 열 때</strong> 파워포인트가 “복구” 안내를 띄우는 일은 드물고, 대개 그냥 열립니다. 글꼴은 ‘맑은 고딕’으로 저장되니 윈도우 파워포인트에서 가장 비슷하게 보입니다.
+        </p>
+      </section>
+    </div>
+
+    <p class="tool-note">엑셀은 시트마다 표 슬라이드로, 한글(.hwpx)은 문단과 표를 뽑아 슬라이드로 만듭니다. 문서는 서버로 보내지 않고 이 브라우저 안에서만 처리하며, 새로고침하면 사라집니다. <a href="index.html">AI봄 홈으로</a> · <a href="privacy.html">무료 이용·데이터 안내</a></p>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <strong>AI봄 · 배움의 봄이 오다.</strong>
+    <span>대표 유순미</span>
+    <a href="tel:01023748916">010-2374-8916</a>
+    <a href="mailto:mubich@hanmail.net">mubich@hanmail.net</a>
+    <a href="privacy.html">무료 이용·데이터 안내</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var FONT = '맑은 고딕';
+
+  var THEMES = {
+    spring: { bg: 'FFF9F2', title: '28573D', text: '2E4A3C', accent: 'E2957A', tableHead: 'E7EFDC', line: 'D9DED3' },
+    navy:   { bg: 'F4F6FA', title: '1B2A4A', text: '243447', accent: '4C6EF5', tableHead: 'DCE4F7', line: 'C9D2E4' },
+    white:  { bg: 'FFFFFF', title: '23252B', text: '33363D', accent: '6B7280', tableHead: 'EFF0F2', line: 'D6D8DC' }
+  };
+
+  var slides = [];
+  var theme = 'spring';
+  var busy = false;
+  var bulletNo = 0;
+
+  function setStatus(msg, isError) {
+    var el = $('dp-status');
+    el.textContent = msg || '';
+    el.className = 'status' + (isError ? ' error' : '');
+  }
+
+  function libsReady() {
+    var fail = window.__libFail || [];
+    var missing = [];
+    if (!window.PptxGenJS) missing.push('파워포인트 만들기');
+    return { ok: missing.length === 0, missing: missing, failed: fail };
+  }
+
+  function readerReady(kind) {
+    if (kind === 'excel' && !window.XLSX) return '엑셀을 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.';
+    if (kind === 'hwpx' && !window.JSZip) return '한글 파일을 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.';
+    return '';
+  }
+
+  /* ---------------- 슬라이드 데이터 만들기 ---------------- */
+  function reset() { slides = []; bulletNo = 0; }
+
+  function addBulletSlides(paragraphs, baseTitle) {
+    var chunk = [];
+    var n = 0;
+    if (slides.length >= 60) return;
+    function flush(lines) {
+      n++;
+      bulletNo++;
+      slides.push({
+        type: 'bullets',
+        title: baseTitle ? baseTitle + (n > 1 ? ' (' + n + ')' : '') : '내용 ' + bulletNo,
+        lines: lines
+      });
+    }
+    paragraphs.forEach(function (t) {
+      chunk.push(t);
+      if (chunk.length >= 5) { flush(chunk.slice()); chunk = []; }
+    });
+    if (chunk.length) flush(chunk.slice());
+  }
+
+  function addTableSlides(name, rows) {
+    if (slides.length >= 60) return;
+    var cleaned = rows.filter(function (r) {
+      return r && r.some(function (c) { return String(c == null ? '' : c).trim() !== ''; });
+    }).map(function (r) {
+      return r.slice(0, 8).map(function (c) { return String(c == null ? '' : c).trim(); });
+    });
+    if (!cleaned.length) return;
+
+    var header = cleaned[0];
+    var body = cleaned.slice(1);
+    var cols = Math.max.apply(null, cleaned.map(function (r) { return r.length; }));
+    var per = 9;
+
+    if (!body.length) {
+      slides.push({ type: 'table', title: name || '표', rows: [pad(header, cols)] });
+      return;
+    }
+    var page = 0;
+    for (var i = 0; i < body.length; i += per) {
+      page++;
+      var part = body.slice(i, i + per).map(function (r) { return pad(r, cols); });
+      slides.push({
+        type: 'table',
+        title: (name || '표') + (page > 1 ? ' (' + page + ')' : ''),
+        rows: [pad(header, cols)].concat(part)
+      });
+    }
+  }
+
+  function pad(r, n) {
+    var out = r.slice(0, n);
+    while (out.length < n) out.push('');
+    return out;
+  }
+
+  /* ---------------- 파일별 처리 ---------------- */
+  function readBuffer(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(fr.result); };
+      fr.onerror = function () { reject(fr.error); };
+      fr.readAsArrayBuffer(file);
+    });
+  }
+
+  function decodeText(buf) {
+    var bytes = new Uint8Array(buf);
+    var utf8;
+    try { utf8 = new TextDecoder('utf-8', { fatal: false }).decode(bytes); }
+    catch (e) { utf8 = ''; }
+    if (utf8 && utf8.indexOf('\uFFFD') === -1) return utf8;
+    try { return new TextDecoder('euc-kr').decode(bytes); } catch (e) { return utf8; }
+  }
+
+  function parseExcelBuffer(buf) {
+    var wb = window.XLSX.read(new Uint8Array(buf), { type: 'array' });
+    wb.SheetNames.forEach(function (name) {
+      var ws = wb.Sheets[name];
+      var rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, blankrows: false, defval: '' });
+      addTableSlides(name, rows);
+    });
+  }
+
+  function parseCsvBuffer(buf) {
+    var text = decodeText(buf);
+    var wb = window.XLSX.read(text, { type: 'string' });
+    var name = wb.SheetNames[0] || '표';
+    var rows = window.XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, blankrows: false, defval: '' });
+    addTableSlides('표', rows);
+  }
+
+  function parseHwpText(text) {
+    var blocks = [];
+    var doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('xml');
+    walk(doc.documentElement, blocks);
+    return blocks;
+  }
+
+  function walk(node, out) {
+    for (var i = 0; i < node.childNodes.length; i++) {
+      var c = node.childNodes[i];
+      if (c.nodeType !== 1) continue;
+      var ln = c.localName;
+      if (ln === 'p') {
+        var t = textOf(c).replace(/\s+/g, ' ').trim();
+        if (t) out.push({ kind: 'p', text: t });
+        // 문단 안에 들어 있는 표도 따로 뽑는다 (한글 문서에서 흔한 구조)
+        var tbls = collect(c, 'tbl', []);
+        for (var k = 0; k < tbls.length; k++) out.push({ kind: 'tbl', rows: tableOf(tbls[k]) });
+        continue;
+      }
+      if (ln === 'tbl') {
+        out.push({ kind: 'tbl', rows: tableOf(c) });
+        continue;
+      }
+      walk(c, out);
+    }
+  }
+
+  function textOf(node) {
+    var parts = [];
+    (function rec(n) {
+      for (var i = 0; i < n.childNodes.length; i++) {
+        var c = n.childNodes[i];
+        if (c.nodeType === 3) { parts.push(c.nodeValue); continue; }
+        if (c.nodeType !== 1) continue;
+        if (c.localName === 'tbl') continue;
+        if (c.localName === 't') { parts.push(c.textContent || ''); continue; }
+        rec(c);
+      }
+    })(node);
+    return parts.join('');
+  }
+
+  function collect(node, name, out) {
+    for (var i = 0; i < node.childNodes.length; i++) {
+      var c = node.childNodes[i];
+      if (c.nodeType !== 1) continue;
+      if (c.localName === name) out.push(c);
+      else collect(c, name, out);
+    }
+    return out;
+  }
+
+  function tableOf(tbl) {
+    var trs = collect(tbl, 'tr', []);
+    var rows = trs.map(function (tr) {
+      var tcs = collect(tr, 'tc', []);
+      return tcs.map(function (tc) { return textOf(tc).replace(/\s+/g, ' ').trim(); });
+    });
+    return rows.filter(function (r) { return r.some(function (c) { return c !== ''; }); });
+  }
+
+  function blocksToSlides(blocks) {
+    var bullets = [];
+    var tableNo = 0;
+    blocks.forEach(function (b) {
+      if (b.kind === 'p') {
+        bullets.push(b.text);
+        if (bullets.length >= 5) { addBulletSlides(bullets, ''); bullets = []; }
+      } else if (b.kind === 'tbl') {
+        if (bullets.length) { addBulletSlides(bullets, ''); bullets = []; }
+        tableNo++;
+        addTableSlides('표 ' + tableNo, b.rows);
+      }
+    });
+    if (bullets.length) addBulletSlides(bullets, '');
+  }
+
+  function parseHwpxBuffer(buf) {
+    return window.JSZip.loadAsync(new Uint8Array(buf)).then(function (zip) {
+      var names = Object.keys(zip.files).filter(function (n) {
+        return /(^|\/)section\d*\.xml$/i.test(n) && zip.files[n] && !zip.files[n].dir;
+      }).sort();
+      if (!names.length) throw new Error('nohwpx');
+      var blocks = [];
+      return names.reduce(function (chain, n) {
+        return chain.then(function () {
+          return zip.file(n).async('string').then(function (xml) {
+            blocks = blocks.concat(parseHwpText(xml));
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        blocksToSlides(blocks);
+      });
+    });
+  }
+
+  function textToSlides(text) {
+    var paras = String(text).split(/\n{2,}/).map(function (p) {
+      return p.replace(/[ \t]+/g, ' ').replace(/\n/g, ' ').trim();
+    }).filter(function (p) { return p; });
+    if (paras.length === 1) {
+      paras = String(text).split(/\n/).map(function (p) { return p.trim(); }).filter(function (p) { return p; });
+      paras.forEach(function (p, i) { paras[i] = p; });
+    }
+    addBulletSlides(paras, '');
+  }
+
+  /* ---------------- 파일 처리 ---------------- */
+  function handleFile(file) {
+    if (!file) return;
+    reset();
+    var name = (file.name || '').toLowerCase();
+    $('dp-hwp-hint').hidden = true;
+
+    var kind = /\.(xlsx|xls|csv)$/.test(name) ? 'excel' : (/\.hwpx$/.test(name) ? 'hwpx' : (/\.hwp$/.test(name) ? 'hwp' : null));
+    if (!kind) {
+      setStatus('엑셀(.xlsx·.csv)이나 한글(.hwpx) 파일을 골라 주세요.', true);
+      return;
+    }
+    if (kind === 'hwp') {
+      $('dp-hwp-hint').hidden = false;
+      setStatus('구형 .hwp 파일이에요. 한글에서 .hwpx로 저장하거나, 내용을 복사해 붙여 넣어 주세요.', true);
+      return;
+    }
+    var need = readerReady(kind);
+    if (need) { setStatus(need, true); return; }
+
+    setStatus('문서를 읽는 중이에요…');
+    var job;
+
+    if (kind === 'excel') {
+      job = readBuffer(file).then(name.slice(-4) === '.csv' ? parseCsvBuffer : parseExcelBuffer);
+    } else {
+      job = readBuffer(file).then(parseHwpxBuffer);
+    }
+
+    job.then(function () {
+      if (!slides.length) {
+        setStatus('문서에서 슬라이드로 만들 내용을 찾지 못했어요. 내용을 복사해 아래에 붙여 넣어 보세요.', true);
+        return;
+      }
+      if (!$('dp-title').value) $('dp-title').value = file.name.replace(/\.[^.]+$/, '');
+      rebuild();
+      setStatus(slides.length + '장의 슬라이드를 만들었어요. 미리 보기를 확인하고 내려받으세요.');
+    }).catch(function (err) {
+      var msg = '문서를 읽지 못했어요. ';
+      if (err && err.message === 'nohwpx') msg += '.hwpx 안에서 본문(section)을 찾지 못했습니다. 한글에서 다시 저장하거나 내용을 붙여 넣어 주세요.';
+      else msg += '다른 프로그램에서 연 뒤 다시 저장해 보시고, 내용을 복사해 붙여 넣는 방법도 써 보세요.';
+      setStatus(msg, true);
+    });
+  }
+
+  /* ---------------- 미리 보기 ---------------- */
+  function rebuild() {
+    renderPreview();
+    var n = slides.length;
+    $('dp-count').textContent = n ? ((n + 1) + '장 · 표지 1장 + 내용 ' + n + '장') : '아직 만든 슬라이드가 없어요.';
+    $('dp-download').disabled = n === 0;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function renderPreview() {
+    var box = $('dp-preview');
+    box.innerHTML = '';
+    if (!slides.length) return;
+    var t = THEMES[theme];
+    var title = $('dp-title').value.trim() || '제목 없는 발표';
+    var sub = $('dp-sub').value.trim();
+
+    var html = [];
+    html.push('<article class="slide-card"><p class="slide-no">1. 표지</p><div class="slide-body theme-' + theme + '">' +
+      '<div class="slide-titlecard"><h4>' + esc(title) + '</h4>' +
+      (sub ? '<p>' + esc(sub) + '</p>' : '') +
+      '<p style="font-size:10px;margin-top:8px">AI봄에서 만든 발표 자료</p></div></div></article>');
+
+    slides.forEach(function (s, i) {
+      var inner;
+      if (s.type === 'bullets') {
+        inner = '<h4>' + esc(s.title) + '</h4><ul>' + s.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
+      } else {
+        var rows = s.rows.slice(0, 5);
+        inner = '<h4>' + esc(s.title) + '</h4><table>' + rows.map(function (r, ri) {
+          var tag = ri === 0 ? 'th' : 'td';
+          return '<tr>' + r.slice(0, 5).map(function (c) { return '<' + tag + '>' + esc(c) + '</' + tag + '>'; }).join('') + '</tr>';
+        }).join('') + '</table>' + (s.rows.length > 5 ? '<p style="font-size:9px;margin-top:4px">… ' + (s.rows.length - 1) + '행</p>' : '');
+      }
+      html.push('<article class="slide-card"><p class="slide-no">' + (i + 2) + '. 내용</p><div class="slide-body theme-' + theme + '">' + inner + '</div></article>');
+    });
+
+    box.innerHTML = html.join('');
+  }
+
+  /* ---------------- PPTX 만들기 ---------------- */
+  function buildPptx() {
+    if (busy) return;
+    var libs = libsReady();
+    if (!libs.ok) { setStatus('도구를 불러오지 못했어요 (' + libs.missing.join(', ') + '). 인터넷 연결을 확인해 주세요.', true); return; }
+    if (!slides.length) { setStatus('먼저 슬라이드 미리 보기를 만들어 주세요.', true); return; }
+
+    busy = true;
+    $('dp-download').disabled = true;
+    setStatus('파워포인트 파일을 만드는 중이에요…');
+
+    setTimeout(function () {
+      try {
+        var t = THEMES[theme];
+        var pptx = new window.PptxGenJS();
+        pptx.layout = 'LAYOUT_16x9';
+        pptx.title = $('dp-title').value.trim() || 'AI봄 발표 자료';
+
+        /* 표지 */
+        var s0 = pptx.addSlide();
+        s0.background = { color: t.bg };
+        s0.addShape('rect', { x: 0, y: 0, w: 10, h: 0.18, fill: { color: t.accent } });
+        s0.addText($('dp-title').value.trim() || '제목 없는 발표', {
+          x: 0.7, y: 1.45, w: 8.6, h: 1.5, fontSize: 34, bold: true, color: t.title, fontFace: FONT, valign: 'top'
+        });
+        s0.addShape('rect', { x: 0.72, y: 3.05, w: 1.1, h: 0.06, fill: { color: t.accent } });
+        var sub = $('dp-sub').value.trim();
+        if (sub) {
+          s0.addText(sub, { x: 0.7, y: 3.25, w: 8.6, h: 0.8, fontSize: 17, color: t.text, fontFace: FONT });
+        }
+        s0.addText('AI봄에서 만든 발표 자료', { x: 0.7, y: 4.85, w: 8.6, h: 0.4, fontSize: 11, color: t.text, fontFace: FONT });
+
+        /* 내용 */
+        slides.forEach(function (s) {
+          var sl = pptx.addSlide();
+          sl.background = { color: t.bg };
+          sl.addShape('rect', { x: 0, y: 0, w: 10, h: 0.12, fill: { color: t.accent } });
+          sl.addText(s.title, { x: 0.55, y: 0.34, w: 8.9, h: 0.62, fontSize: 22, bold: true, color: t.title, fontFace: FONT });
+
+          if (s.type === 'bullets') {
+            sl.addText(s.lines.map(function (l) {
+              return { text: l, options: { bullet: true, breakLine: true } };
+            }), {
+              x: 0.6, y: 1.1, w: 8.8, h: 4.0, fontSize: 15, color: t.text, fontFace: FONT,
+              lineSpacingMultiple: 1.3, valign: 'top', fit: 'shrink'
+            });
+          } else {
+            var cols = s.rows[0].length;
+            var colW = 8.9 / cols;
+            var body = s.rows.map(function (r, ri) {
+              return r.map(function (c) {
+                return {
+                  text: c,
+                  options: ri === 0
+                    ? { bold: true, fill: { color: t.tableHead }, color: t.title }
+                    : { color: t.text }
+                };
+              });
+            });
+            sl.addTable(body, {
+              x: 0.55, y: 1.1, w: 8.9, colW: new Array(cols).fill(colW),
+              fontFace: FONT, fontSize: cols > 5 ? 10 : 12, border: { pt: 0.6, color: t.line },
+              valign: 'middle', autoPage: false, rowH: 0.34, margin: 0.06
+            });
+          }
+          sl.addText(String(slides.indexOf(s) + 2), {
+            x: 9.1, y: 5.05, w: 0.6, h: 0.3, fontSize: 10, color: t.text, fontFace: FONT, align: 'right'
+          });
+        });
+
+        pptx.writeFile({ fileName: pptFileName() }).then(function () {
+          busy = false;
+          $('dp-download').disabled = false;
+          setStatus('내려받았어요. 다운로드 폴더에서 .pptx 파일을 열어 보세요.');
+        }).catch(function () {
+          busy = false;
+          $('dp-download').disabled = false;
+          setStatus('파일을 저장하지 못했어요. 브라우저의 다운로드 차단을 풀고 다시 눌러 주세요.', true);
+        });
+      } catch (e) {
+        busy = false;
+        $('dp-download').disabled = false;
+        setStatus('파일을 만들다가 문제가 생겼어요. 슬라이드를 다시 만든 뒤 한 번 더 눌러 주세요.', true);
+      }
+    }, 60);
+  }
+
+  function pptFileName() {
+    var base = ($('dp-title').value.trim() || 'AI봄 발표자료').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+    return (base || 'AI봄 발표자료') + '.pptx';
+  }
+
+  /* ---------------- 연결 ---------------- */
+  function boot() {
+    $('dp-file').addEventListener('change', function (e) {
+      handleFile(e.target.files && e.target.files[0]);
+    });
+
+    $('dp-themes').addEventListener('change', function (e) {
+      if (e.target.name === 'dp-theme') { theme = e.target.value; renderPreview(); }
+    });
+    $('dp-title').addEventListener('input', renderPreview);
+    $('dp-sub').addEventListener('input', renderPreview);
+
+    $('dp-build').addEventListener('click', function () {
+      var pasted = $('dp-text').value.trim();
+      reset();
+      if (pasted) {
+        textToSlides(pasted);
+      }
+      if (!slides.length) {
+        setStatus('파일에 문서를 올리거나, 글을 붙여 넣어 주세요.', true);
+        return;
+      }
+      rebuild();
+      setStatus(slides.length + '장의 슬라이드를 만들었어요. 디자인을 바꿔 보고 내려받으세요.');
+    });
+
+    $('dp-sample').addEventListener('click', function () {
+      $('dp-text').value = [
+        '우리 반 1학기 운영 계획',
+        '아이들이 스스로 하루를 계획하는 반을 만듭니다.',
+        '등교 후 10분 독서로 하루를 엽니다.',
+        '모둠 이름과 역할은 아이들이 직접 정합니다.',
+        '매주 금요일에는 한 주를 돌아보는 시간을 갖습니다.',
+        '학부모님께는 매달 마지막 주에 소식지를 보냅니다.',
+        '2학기에는 마을 어른을 모시고 이야기 듣는 수업을 엽니다.'
+      ].join('\n\n');
+      if (!$('dp-title').value) $('dp-title').value = '우리 반 1학기 운영 계획';
+      setStatus('예시 글을 넣었어요. “슬라이드 미리 보기”를 눌러 보세요.');
+    });
+
+    $('dp-clear').addEventListener('click', function () {
+      $('dp-text').value = '';
+      $('dp-file').value = '';
+      $('dp-title').value = '';
+      $('dp-sub').value = '';
+      reset();
+      renderPreview();
+      rebuild();
+      setStatus('비웠어요.');
+    });
+
+    $('dp-download').addEventListener('click', buildPptx);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.addEventListener('load', function () {
+    var libs = libsReady();
+    if (!libs.ok) setStatus('내려받기 도구(' + libs.missing.join(', ') + ')를 불러오지 못했어요. 미리 보기는 되지만 파일 저장은 안 됩니다. 인터넷 연결을 확인해 주세요.', true);
+  });
+})();
+</script>
+</body>
+</html>

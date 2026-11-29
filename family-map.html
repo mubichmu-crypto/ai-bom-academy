@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>리얼 가족 역사 지도 만들기 | AI봄</title>
+<meta name="description" content="가족 이름, 지역, 연도, 한 줄 사연만 넣으면 지도 위에 번호 마커와 이동 경로가 그려지고, 이야기 재생과 이미지 저장까지 되는 무료 도구입니다.">
+<link rel="stylesheet" href="assets/life-tools.css?v=20261130-family">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="window.__leafletFailed=true"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="AI봄 홈으로"><img src="assets/logo.png" alt="AI봄">AI봄</a>
+    <nav class="head-nav" aria-label="도구 메뉴">
+      <a class="is-home" href="index.html">← AI봄 홈으로 돌아가기</a>
+      <a href="family-map.html" aria-current="page">가족 역사 지도</a>
+      <a href="sticker-maker.html">사진 스티커</a>
+      <a href="doc-to-pptx.html">문서 → 발표자료</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="tool-hero">
+      <p class="kicker">무료 · 로그인 없이 · 내 기기에서 만들고 저장</p>
+      <h1>리얼 가족 역사 지도 만들기</h1>
+      <p>가족의 이름, 살던 지역, 그해의 연도, 한 줄 사연을 적어 보세요. 연도 순서대로 지도 위에 번호가 찍히고, 한 곳에서 다른 곳으로 옮겨 간 길이 점선으로 이어집니다. 만든 지도는 그림 파일로 저장하거나 그대로 인쇄할 수 있어요.</p>
+    </section>
+
+    <div class="tool-layout">
+      <!-- 입력 -->
+      <section class="panel is-form" aria-labelledby="fm-form-title">
+        <h2 id="fm-form-title">1. 가족 이야기 한 줄씩 넣기</h2>
+        <p class="panel-sub">한 사람이 여러 곳에 살았다면, 곳마다 따로 넣어 주세요.</p>
+
+        <form id="fm-form" autocomplete="off">
+          <label class="field">
+            <span>가족 이름 또는 별명</span>
+            <input type="text" id="fm-name" maxlength="20" placeholder="예: 할머니, 아버지, 나">
+          </label>
+
+          <label class="field">
+            <span>지역</span>
+            <input type="text" id="fm-place" list="fm-places" maxlength="40" placeholder="예: 전남 화순, 서울 도봉구, 오사카">
+            <small>목록에서 고르면 지도 위치가 바로 잡혀요. 목록에 없는 곳은 이름을 그대로 적으면 찾아봅니다.</small>
+          </label>
+          <datalist id="fm-places"></datalist>
+
+          <div class="row">
+            <label class="field">
+              <span>연도</span>
+              <input type="number" id="fm-year" min="1800" max="2100" step="1" placeholder="예: 1962">
+            </label>
+            <label class="field">
+              <span>연도가 기억 안 나면</span>
+              <button type="button" class="btn small block" id="fm-year-near">올해로 채우기</button>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>한 줄 사연 (선택)</span>
+            <textarea id="fm-story" maxlength="200" placeholder="예: 열여덟 살에 무명을 짜며 살림을 꾸렸어요."></textarea>
+          </label>
+
+          <button type="submit" class="btn primary block" id="fm-add">지도에 추가하기</button>
+          <p class="status" id="fm-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="hint">
+          <strong>처음이세요?</strong> 예시를 먼저 불러 와서 어떻게 나오는지 보세요.
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="btn small" id="fm-sample">예시 불러오기</button>
+          <button type="button" class="btn small" id="fm-clear">모두 지우기</button>
+        </div>
+        <p class="hint">적은 내용은 내 브라우저(이 기기)에만 저장됩니다. 서버로 보내지 않아요.</p>
+      </section>
+
+      <!-- 지도 -->
+      <section class="panel" aria-labelledby="fm-map-title">
+        <h2 id="fm-map-title">2. 지도에서 길을 따라가 보기</h2>
+        <p class="panel-sub" id="fm-count">아직 넣은 이야기가 없어요.</p>
+        <div class="map-holder" id="fm-holder">
+          <div id="fm-map" role="application" aria-label="가족 이동 경로 지도"></div>
+          <svg id="fm-svg" class="map-fallback" viewBox="0 0 800 900" role="img" aria-label="가족 이동 경로 약식 지도" hidden></svg>
+        </div>
+        <div class="map-tools">
+          <button type="button" class="btn primary" id="fm-play">▶ 이야기 재생</button>
+          <button type="button" class="btn" id="fm-stop" disabled>■ 멈춤</button>
+          <button type="button" class="btn" id="fm-image">그림 파일로 저장</button>
+          <button type="button" class="btn" id="fm-print">인쇄하기</button>
+        </div>
+        <p class="map-legend">번호는 연도가 이른 순서입니다. 점선은 가족이 옮겨 간 길이에요.</p>
+      </section>
+    </div>
+
+    <section class="timeline" aria-labelledby="fm-list-title">
+      <h2 id="fm-list-title">3. 카드로 다시 읽기</h2>
+      <ul class="tl-list" id="fm-list"></ul>
+      <p class="tl-empty" id="fm-empty">왼쪽에서 첫 이야기를 넣으면 여기에 카드가 쌓입니다.</p>
+    </section>
+
+    <p class="tool-note">지도 타일은 OpenStreetMap을 씁니다. 인터넷이 느리거나 막혀 있으면 약식 지도로 대신 보여 줍니다. <a href="index.html">AI봄 홈으로</a> · <a href="privacy.html">무료 이용·데이터 안내</a></p>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <strong>AI봄 · 배움의 봄이 오다.</strong>
+    <span>대표 유순미</span>
+    <a href="tel:01023748916">010-2374-8916</a>
+    <a href="mailto:mubich@hanmail.net">mubich@hanmail.net</a>
+    <a href="privacy.html">무료 이용·데이터 안내</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 지역 좌표 목록 (위도, 경도) ---------- */
+  var PLACES = {
+    /* 서울 */
+    '서울 종로구':[37.5735,126.9790],'서울 중구':[37.5636,126.9975],'서울 용산구':[37.5326,126.9900],
+    '서울 성동구':[37.5633,127.0369],'서울 광진구':[37.5385,127.0823],'서울 동대문구':[37.5744,127.0395],
+    '서울 중랑구':[37.6063,127.0927],'서울 성북구':[37.5894,127.0167],'서울 강북구':[37.6396,127.0257],
+    '서울 도봉구':[37.6688,127.0471],'서울 노원구':[37.6542,127.0568],'서울 은평구':[37.6027,126.9291],
+    '서울 서대문구':[37.5791,126.9368],'서울 마포구':[37.5663,126.9019],'서울 양천구':[37.5169,126.8664],
+    '서울 강서구':[37.5509,126.8495],'서울 구로구':[37.4954,126.8874],'서울 금천구':[37.4569,126.8956],
+    '서울 영등포구':[37.5264,126.8963],'서울 동작구':[37.5124,126.9393],'서울 관악구':[37.4784,126.9516],
+    '서울 서초구':[37.4837,127.0324],'서울 강남구':[37.5172,127.0473],'서울 송파구':[37.5145,127.1059],
+    '서울 강동구':[37.5301,127.1238],
+    /* 광역시 */
+    '부산':[35.1796,129.0756],'대구':[35.8714,128.6014],'인천':[37.4563,126.7052],
+    '광주':[35.1595,126.8526],'대전':[36.3504,127.3845],'울산':[35.5384,129.3114],'세종':[36.4800,127.2890],
+    /* 부산 */
+    '부산 중구':[35.1064,129.0323],'부산 서구':[35.0979,129.0244],'부산 동구':[35.1293,129.0454],
+    '부산 영도구':[35.0912,129.0679],'부산 부산진구':[35.1628,129.0532],'부산 동래구':[35.2049,129.0837],
+    '부산 남구':[35.1366,129.0845],'부산 북구':[35.1972,129.0083],'부산 해운대구':[35.1631,129.1636],
+    '부산 사하구':[35.1046,128.9746],'부산 금정구':[35.2431,129.0922],'부산 강서구':[35.2122,128.9806],
+    '부산 연제구':[35.1762,129.0797],'부산 수영구':[35.1454,129.1132],'부산 사상구':[35.1526,128.9912],
+    '부산 기장군':[35.2446,129.2223],
+    /* 인천 */
+    '인천 중구':[37.4737,126.6218],'인천 동구':[37.4739,126.6432],'인천 미추홀구':[37.4634,126.6505],
+    '인천 연수구':[37.4102,126.6782],'인천 남동구':[37.4473,126.7314],'인천 부평구':[37.5070,126.7219],
+    '인천 계양구':[37.5372,126.7378],'인천 서구':[37.5450,126.6758],'인천 강화군':[37.7465,126.4881],
+    /* 경기 */
+    '경기 수원':[37.2636,127.0286],'경기 성남':[37.4199,127.1266],'경기 의정부':[37.7381,127.0338],
+    '경기 안양':[37.3943,126.9568],'경기 부천':[37.5034,126.7660],'경기 광명':[37.4785,126.8646],
+    '경기 평택':[36.9921,127.1129],'경기 동두천':[37.9037,127.0607],'경기 안산':[37.3219,126.8309],
+    '경기 고양':[37.6584,126.8320],'경기 과천':[37.4292,126.9876],'경기 구리':[37.5943,127.1296],
+    '경기 남양주':[37.6360,127.2165],'경기 오산':[37.1498,127.0772],'경기 시흥':[37.3799,126.8032],
+    '경기 군포':[37.3617,126.9352],'경기 의왕':[37.3446,126.9685],'경기 하남':[37.5393,127.2148],
+    '경기 용인':[37.2411,127.1776],'경기 파주':[37.7599,126.7802],'경기 이천':[37.2720,127.4350],
+    '경기 안성':[37.0080,127.2797],'경기 김포':[37.6153,126.7156],'경기 화성':[37.1995,126.8312],
+    '경기 양주':[37.7853,127.0458],'경기 포천':[37.8949,127.2003],'경기 여주':[37.2984,127.6370],
+    '경기 연천':[38.0966,127.0748],'경기 가평':[37.8315,127.5097],'경기 양평':[37.4917,127.4874],
+    /* 강원 */
+    '강원 춘천':[37.8813,127.7300],'강원 원주':[37.3422,127.9202],'강원 강릉':[37.7519,128.8761],
+    '강원 동해':[37.5247,129.1143],'강원 태백':[37.1641,128.9856],'강원 속초':[38.2070,128.5918],
+    '강원 삼척':[37.4500,129.1650],'강원 홍천':[37.6970,127.8888],'강원 횡성':[37.4915,127.9855],
+    '강원 영월':[37.1837,128.4616],'강원 평창':[37.3705,128.3900],'강원 정선':[37.3806,128.6609],
+    '강원 철원':[38.1467,127.3134],'강원 화천':[38.1062,127.7080],'강원 양구':[38.1095,127.9899],
+    '강원 인제':[38.0696,128.1705],'강원 양양':[38.0754,128.6191],
+    /* 충북 */
+    '충북 청주':[36.6424,127.4890],'충북 충주':[36.9910,127.9259],'충북 제천':[37.1326,128.1910],
+    '충북 보은':[36.4894,127.7298],'충북 옥천':[36.3065,127.5714],'충북 영동':[36.1750,127.7834],
+    '충북 진천':[36.8553,127.4354],'충북 음성':[36.9402,127.6906],'충북 단양':[36.9845,128.3657],
+    /* 충남 */
+    '충남 천안':[36.8151,127.1139],'충남 공주':[36.4465,127.1190],'충남 보령':[36.3334,126.6128],
+    '충남 아산':[36.7898,127.0019],'충남 서산':[36.7848,126.4503],'충남 논산':[36.1872,127.0987],
+    '충남 계룡':[36.2745,127.2486],'충남 당진':[36.8899,126.6459],'충남 금산':[36.1088,127.4881],
+    '충남 부여':[36.2756,126.9098],'충남 서천':[36.0803,126.6911],'충남 청양':[36.4592,126.8022],
+    '충남 홍성':[36.6013,126.6607],'충남 예산':[36.6826,126.8489],'충남 태안':[36.7456,126.2980],
+    /* 전북 */
+    '전북 전주':[35.8242,127.1480],'전북 군산':[35.9676,126.7369],'전북 익산':[35.9483,126.9576],
+    '전북 정읍':[35.5699,126.8559],'전북 남원':[35.4164,127.3905],'전북 김제':[35.8036,126.8809],
+    '전북 완주':[35.9047,127.1620],'전북 진안':[35.7917,127.4249],'전북 무주':[36.0068,127.6607],
+    '전북 장수':[35.6474,127.5211],'전북 임실':[35.6178,127.2890],'전북 순창':[35.3744,127.1375],
+    '전북 고창':[35.4356,126.7020],'전북 부안':[35.7316,126.7331],
+    /* 전남 */
+    '전남 목포':[34.8118,126.3922],'전남 여수':[34.7604,127.6622],'전남 순천':[34.9506,127.4872],
+    '전남 나주':[35.0160,126.7108],'전남 광양':[34.9407,127.6959],'전남 담양':[35.3211,126.9882],
+    '전남 곡성':[35.2820,127.2919],'전남 구례':[35.2025,127.4628],'전남 고흥':[34.6112,127.2849],
+    '전남 보성':[34.7715,127.0800],'전남 화순':[35.0645,126.9864],'전남 장흥':[34.6816,126.9069],
+    '전남 강진':[34.6420,126.7672],'전남 해남':[34.5736,126.5990],'전남 영암':[34.8001,126.6967],
+    '전남 무안':[34.9904,126.4815],'전남 함평':[35.0658,126.5166],'전남 영광':[35.2773,126.5120],
+    '전남 장성':[35.3019,126.7849],'전남 완도':[34.3110,126.7550],'전남 진도':[34.4868,126.2633],
+    '전남 신안':[34.8331,126.3510],
+    /* 경북 */
+    '경북 포항':[36.0190,129.3435],'경북 경주':[35.8562,129.2247],'경북 김천':[36.1398,128.1136],
+    '경북 안동':[36.5684,128.7294],'경북 구미':[36.1195,128.3446],'경북 영주':[36.8057,128.6240],
+    '경북 영천':[35.9733,128.9387],'경북 상주':[36.4109,128.1591],'경북 문경':[36.5866,128.1867],
+    '경북 경산':[35.8251,128.7415],'경북 의성':[36.3527,128.6970],'경북 청송':[36.4362,129.0570],
+    '경북 영양':[36.6667,129.1125],'경북 영덕':[36.4150,129.3655],'경북 청도':[35.6473,128.7340],
+    '경북 고령':[35.7255,128.2629],'경북 성주':[35.9190,128.2830],'경북 칠곡':[35.9956,128.4019],
+    '경북 예천':[36.6576,128.4529],'경북 봉화':[36.8931,128.7325],'경북 울진':[36.9931,129.4003],
+    '경북 울릉도':[37.4844,130.9057],'경북 독도':[37.2424,131.8650],
+    /* 경남 */
+    '경남 창원':[35.2279,128.6818],'경남 진주':[35.1800,128.1076],'경남 통영':[34.8544,128.4331],
+    '경남 사천':[35.0037,128.0643],'경남 김해':[35.2342,128.8896],'경남 밀양':[35.5037,128.7463],
+    '경남 거제':[34.8806,128.6211],'경남 양산':[35.3350,129.0373],'경남 의령':[35.3222,128.2617],
+    '경남 함안':[35.2726,128.4065],'경남 창녕':[35.5446,128.4921],'경남 남해':[34.8376,127.8926],
+    '경남 하동':[35.0673,127.7513],'경남 산청':[35.4150,127.8734],'경남 함양':[35.5205,127.7252],
+    '경남 거창':[35.6866,127.9096],'경남 합천':[35.5666,128.1658],
+    /* 제주 */
+    '제주 제주시':[33.4996,126.5312],'제주 서귀포':[33.2541,126.5600],'제주 성산':[33.4586,126.9200],
+    /* 해외 */
+    '일본 도쿄':[35.6812,139.7671],'일본 오사카':[34.6937,135.5023],'일본 교토':[35.0116,135.7681],
+    '일본 후쿠오카':[33.5904,130.4017],'일본 삿포로':[43.0618,141.3545],'일본 나고야':[35.1815,136.9066],
+    '일본 오키나와':[26.2124,127.6809],'일본 히로시마':[34.3853,132.4553],
+    '중국 베이징':[39.9042,116.4074],'중국 상하이':[31.2304,121.4737],'중국 칭다오':[36.0671,120.3826],
+    '중국 선양':[41.8057,123.4315],'중국 옌지':[42.9048,129.5081],'중국 다롄':[38.9140,121.6147],
+    '대만 타이베이':[25.0330,121.5654],'홍콩':[22.3193,114.1694],
+    '태국 방콕':[13.7563,100.5018],'베트남 하노이':[21.0278,105.8342],'베트남 호찌민':[10.8231,106.6297],
+    '베트남 다낭':[16.0544,108.2022],'필리핀 마닐라':[14.5995,120.9842],'필리핀 세부':[10.3157,123.8854],
+    '싱가포르':[1.3521,103.8198],'말레이시아 쿠알라룸푸르':[3.1390,101.6869],'인도네시아 발리':[-8.6705,115.2126],
+    '인도네시아 자카르타':[-6.2088,106.8456],'인도 뉴델리':[28.6139,77.2090],'아랍에미리트 두바이':[25.2048,55.2708],
+    '터키 이스탄불':[41.0082,28.9784],'러시아 모스크바':[55.7558,37.6173],
+    '영국 런던':[51.5072,-0.1276],'프랑스 파리':[48.8566,2.3522],'독일 베를린':[52.5200,13.4050],
+    '독일 프랑크푸르트':[50.1109,8.6821],'네덜란드 암스테르담':[52.3676,4.9041],'스위스 취리히':[47.3769,8.5417],
+    '오스트리아 비엔나':[48.2082,16.3738],'이탈리아 로마':[41.9028,12.4964],'스페인 마드리드':[40.4168,-3.7038],
+    '스페인 바르셀로나':[41.3874,2.1686],'폴란드 바르샤바':[52.2297,21.0122],
+    '이집트 카이로':[30.0444,31.2357],'남아프리카공화국 요하네스버그':[-26.2041,28.0473],'케냐 나이로비':[-1.2921,36.8219],
+    '세네갈 다카르':[14.7167,-17.4677],
+    '호주 시드니':[-33.8688,151.2093],'호주 멜버른':[-37.8136,144.9631],'뉴질랜드 오클랜드':[-36.8485,174.7633],
+    '미국 호놀룰루':[21.3069,-157.8583],'미국 로스앤젤레스':[34.0522,-118.2437],'미국 샌프란시스코':[37.7749,-122.4194],
+    '미국 시애틀':[47.6062,-122.3321],'미국 시카고':[41.8781,-87.6298],'미국 뉴욕':[40.7128,-74.0060],
+    '미국 워싱턴':[38.9072,-77.0369],'캐나다 토론토':[43.6532,-79.3832],'캐나다 밴쿠버':[49.2827,-123.1207],
+    '멕시코 멕시코시티':[19.4326,-99.1332],'브라질 상파울루':[-23.5505,-46.6333],'아르헨티나 부에노스아이레스':[-34.6037,-58.3816],
+    '페루 리마':[-12.0464,-77.0428],'칠레 산티아고':[-33.4489,-70.6693],'쿠바 하바나':[23.1136,-82.3666]
+  };
+
+  var ALIAS = {};
+  (function buildAlias() {
+    var name;
+    for (name in PLACES) {
+      if (!Object.prototype.hasOwnProperty.call(PLACES, name)) continue;
+      var parts = name.split(' ');
+      var last = parts[parts.length - 1];
+      if (!ALIAS[last]) ALIAS[last] = name; else ALIAS[last] = '__dup__';
+    }
+  })();
+
+  function norm(s) {
+    var t = String(s || '').replace(/\s+/g, '').replace(/[()]/g, '');
+    t = t.replace(/서울특별시|서울시/g, '서울')
+      .replace(/부산광역시/g, '부산').replace(/대구광역시/g, '대구').replace(/인천광역시/g, '인천')
+      .replace(/광주광역시/g, '광주').replace(/대전광역시/g, '대전').replace(/울산광역시/g, '울산')
+      .replace(/세종특별자치시|세종시/g, '세종')
+      .replace(/경기도/g, '경기').replace(/강원특별자치도|강원도/g, '강원')
+      .replace(/충청북도/g, '충북').replace(/충청남도/g, '충남')
+      .replace(/전라북도/g, '전북').replace(/전라남도/g, '전남')
+      .replace(/경상북도/g, '경북').replace(/경상남도/g, '경남')
+      .replace(/제주특별자치도|제주도/g, '제주');
+    return t.replace(/시$|군$|구$|도$/, '');
+  }
+
+  var LOOKUP = {};
+  (function buildLookup() {
+    var name;
+    for (name in PLACES) {
+      if (!Object.prototype.hasOwnProperty.call(PLACES, name)) continue;
+      LOOKUP[norm(name)] = name;
+      LOOKUP[norm(name.replace(/ /g, ''))] = name;
+    }
+    for (name in ALIAS) {
+      if (!Object.prototype.hasOwnProperty.call(ALIAS, name)) continue;
+      if (ALIAS[name] !== '__dup__' && !LOOKUP[norm(name)]) LOOKUP[norm(name)] = ALIAS[name];
+    }
+  })();
+
+  function findPlace(q) {
+    if (!q) return null;
+    var key = norm(q);
+    if (LOOKUP[key]) return LOOKUP[key];
+    // '전남 화순군' 처럼 접미사가 붙은 경우 한 번 더 시도
+    var stripped = key.replace(/(읍|면|동|리)$/, '');
+    if (LOOKUP[stripped]) return LOOKUP[stripped];
+    return null;
+  }
+
+  /* ---------- 상태 ---------- */
+  var STORE = 'aibom.familyMap.v2';
+  var entries = [];
+  var map = null, markerLayer = null, pathLine = null, markerIndex = [];
+  var mapReady = false;
+  var playing = false, playTimer = null, playIndex = 0, sorted = [];
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function uid() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function sortedEntries() {
+    return entries.slice().sort(function (a, b) {
+      if (a.year !== b.year) return a.year - b.year;
+      return (a.added || 0) - (b.added || 0);
+    });
+  }
+
+  /* ---------- 저장 ---------- */
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(entries)); } catch (e) { /* 저장 못 해도 화면은 계속 */ }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (Object.prototype.toString.call(data) === '[object Array]') {
+        entries = data.filter(function (e) { return e && e.year; }).map(function (e) {
+          return {
+            id: e.id || uid(), name: e.name || '', place: e.place || '',
+            year: Number(e.year) || 0, story: e.story || '',
+            lat: (typeof e.lat === 'number') ? e.lat : null,
+            lng: (typeof e.lng === 'number') ? e.lng : null,
+            added: e.added || 0
+          };
+        });
+      }
+    } catch (e) { entries = []; }
+  }
+
+  /* ---------- 입력 ---------- */
+  function fillDatalist() {
+    var dl = $('fm-places');
+    var frag = document.createDocumentFragment();
+    var name;
+    for (name in PLACES) {
+      if (!Object.prototype.hasOwnProperty.call(PLACES, name)) continue;
+      var opt = document.createElement('option');
+      opt.value = name;
+      frag.appendChild(opt);
+    }
+    dl.appendChild(frag);
+  }
+
+  function setStatus(msg, isError) {
+    var el = $('fm-status');
+    el.textContent = msg || '';
+    el.className = 'status' + (isError ? ' error' : '');
+  }
+
+  /* ---------- 추가 ---------- */
+  function addEntry(ev) {
+    if (ev) ev.preventDefault();
+    var name = $('fm-name').value.trim();
+    var place = $('fm-place').value.trim();
+    var year = parseInt($('fm-year').value, 10);
+    var story = $('fm-story').value.trim();
+
+    if (!place) { setStatus('지역을 적어 주세요. 예: 전남 화순, 서울 도봉구', true); $('fm-place').focus(); return; }
+    if (!year || year < 1800 || year > 2100) { setStatus('연도를 4자리로 적어 주세요. 예: 1962', true); $('fm-year').focus(); return; }
+
+    var key = findPlace(place);
+    if (key) {
+      var c = PLACES[key];
+      pushEntry(name, key, year, story, c[0], c[1]);
+      setStatus('“' + key + '” 위치로 추가했어요.');
+      return;
+    }
+
+    // 목록에 없는 곳: 인터넷 지도에서 한 번 찾아봅니다.
+    setStatus('목록에 없는 지역이라 지도에서 위치를 찾아보는 중이에요…');
+    var btn = $('fm-add');
+    btn.disabled = true;
+    lookupOnline(place).then(function (hit) {
+      btn.disabled = false;
+      if (hit) {
+        pushEntry(name, place, year, story, hit[0], hit[1]);
+        setStatus('“' + place + '” 위치를 찾아 추가했어요.');
+      } else {
+        pushEntry(name, place, year, story, null, null);
+        setStatus('이야기는 추가했지만 지도 위치는 찾지 못했어요. 다른 이름으로 적으면 찾을 수 있어요.', true);
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      pushEntry(name, place, year, story, null, null);
+      setStatus('이야기는 추가했지만 지도 위치는 찾지 못했어요. 예: “전남 화순”처럼 도를 함께 적어 보세요.', true);
+    });
+  }
+
+  function pushEntry(name, place, year, story, lat, lng) {
+    entries.push({
+      id: uid(), name: name || '', place: place, year: year, story: story,
+      lat: (typeof lat === 'number' ? lat : null), lng: (typeof lng === 'number' ? lng : null),
+      added: Date.now()
+    });
+    save();
+    $('fm-name').value = '';
+    $('fm-place').value = '';
+    $('fm-story').value = '';
+    $('fm-year').value = '';
+    render();
+    $('fm-name').focus();
+  }
+
+  function lookupOnline(q) {
+    if (!window.fetch) return Promise.resolve(null);
+    var url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ko&q=' + encodeURIComponent(q + ' 대한민국');
+    return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json().then(function (rows) {
+        if (!rows || !rows.length) {
+          // 대한민국을 붙여 실패하면 원래 이름으로 한 번 더
+          return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ko&q=' + encodeURIComponent(q))
+            .then(function (r2) { return r2.ok ? r2.json() : null; })
+            .then(function (rows2) { return (rows2 && rows2.length) ? [parseFloat(rows2[0].lat), parseFloat(rows2[0].lon)] : null; });
+        }
+        return [parseFloat(rows[0].lat), parseFloat(rows[0].lon)];
+      });
+    });
+  }
+
+  /* ---------- 렌더 ---------- */
+  function render() {
+    sorted = sortedEntries();
+    renderList();
+    renderMap();
+    renderCount();
+    if (playing) stopPlay();
+  }
+
+  function renderCount() {
+    var el = $('fm-count');
+    if (!sorted.length) { el.textContent = '아직 넣은 이야기가 없어요.'; return; }
+    var years = sorted.map(function (e) { return e.year; });
+    var first = Math.min.apply(null, years), last = Math.max.apply(null, years);
+    el.textContent = sorted.length + '개의 이야기 · ' + first + '년 ~ ' + last + '년';
+  }
+
+  function renderList() {
+    var ul = $('fm-list');
+    var empty = $('fm-empty');
+    ul.innerHTML = '';
+    empty.hidden = sorted.length > 0;
+
+    sorted.forEach(function (e, i) {
+      var li = document.createElement('li');
+      li.className = 'tl-card';
+      li.id = 'tl-' + e.id;
+
+      var num = document.createElement('span');
+      num.className = 'tl-num';
+      num.textContent = String(i + 1);
+
+      var body = document.createElement('div');
+      var h = document.createElement('h3');
+      h.textContent = e.name || '이름 없음';
+      body.appendChild(h);
+
+      var meta = document.createElement('p');
+      meta.style.margin = '2px 0 0';
+      meta.innerHTML = '<span class="tl-year">' + e.year + '년</span> · <span class="tl-place"></span>';
+      meta.querySelector('.tl-place').textContent = e.place + (e.lat == null ? ' (지도 위치 없음)' : '');
+      body.appendChild(meta);
+
+      if (e.story) {
+        var p = document.createElement('p');
+        p.className = 'tl-story';
+        p.textContent = e.story;
+        body.appendChild(p);
+      }
+
+      var actions = document.createElement('div');
+      actions.className = 'tl-actions';
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn small';
+      del.textContent = '지우기';
+      del.addEventListener('click', function () {
+        entries = entries.filter(function (x) { return x.id !== e.id; });
+        save(); render();
+        setStatus('카드 하나를 지웠어요.');
+      });
+      actions.appendChild(del);
+
+      li.appendChild(num);
+      li.appendChild(body);
+      li.appendChild(actions);
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------- 지도 ---------- */
+  function initMap() {
+    var host = $('fm-map');
+    if (mapReady) return;
+    if (!window.L || window.__leafletFailed) { drawFallback(); return; }
+    try {
+      $('fm-svg').hidden = true;
+      host.hidden = false;
+      map = window.L.map(host, { scrollWheelZoom: false, zoomControl: true }).setView([36.4, 127.8], 7);
+      window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '지도 © OpenStreetMap 만든이들'
+      }).addTo(map);
+      markerLayer = window.L.layerGroup().addTo(map);
+      mapReady = true;
+      setTimeout(function () { try { map.invalidateSize(); } catch (e) {} }, 80);
+      renderMap();
+    } catch (err) {
+      mapReady = false;
+      drawFallback();
+    }
+  }
+
+  function pinIcon(n, active) {
+    return window.L.divIcon({
+      className: 'fm-icon',
+      html: '<div class="fm-pin' + (active ? ' is-active' : '') + '">' + n + '</div>',
+      iconSize: [36, 36],
+      iconAnchor: [18, 18]
+    });
+  }
+
+  function renderMap() {
+    if (mapReady && map) {
+      markerLayer.clearLayers();
+      markerIndex = [];
+      var pts = [];
+      sorted.forEach(function (e, i) {
+        if (e.lat == null || e.lng == null) return;
+        var m = window.L.marker([e.lat, e.lng], { icon: pinIcon(i + 1, false), title: (e.name || '') + ' ' + e.year });
+        m.bindPopup('<strong>' + (i + 1) + '. ' + escapeHtml(e.name || '이름 없음') + '</strong><br>' +
+          e.year + '년 · ' + escapeHtml(e.place) +
+          (e.story ? '<br>' + escapeHtml(e.story) : ''));
+        m.addTo(markerLayer);
+        markerIndex[i] = m;
+        pts.push([e.lat, e.lng]);
+      });
+      if (pathLine) { map.removeLayer(pathLine); pathLine = null; }
+      if (pts.length > 1) {
+        pathLine = window.L.polyline(pts, { color: '#28573d', weight: 3, dashArray: '9 9', opacity: 0.85 }).addTo(map);
+      }
+      if (pts.length === 1) map.setView(pts[0], 9);
+      if (pts.length > 1) map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40] });
+      return;
+    }
+    drawFallback();
+  }
+
+  function drawFallback() {
+    var svg = $('fm-svg');
+    var host = $('fm-map');
+    if (mapReady) return;
+    host.hidden = true;
+    svg.hidden = false;
+
+    var pts = sorted.filter(function (e) { return e.lat != null && e.lng != null; });
+    var W = 800, H = 900;
+    var out = [];
+
+    if (!pts.length) {
+      out.push('<rect width="' + W + '" height="' + H + '" fill="#eef1e6"/>');
+      out.push('<text x="400" y="440" text-anchor="middle" font-size="30" fill="#68765c">지도에 표시할 위치가 아직 없어요</text>');
+      svg.innerHTML = out.join('');
+      return;
+    }
+
+    var allKorea = pts.every(function (e) { return e.lat >= 33 && e.lat <= 38.9 && e.lng >= 124 && e.lng <= 132; });
+    var proj;
+    if (allKorea) {
+      proj = function (lat, lng) { return [ (lng - 124.0) / (132.0 - 124.0) * W, (38.9 - lat) / (38.9 - 33.0) * H ]; };
+      out.push('<rect width="' + W + '" height="' + H + '" fill="#eaf0e4"/>');
+      out.push('<path d="' + koreaPath(proj) + '" fill="#dfe7d4" stroke="#b7c4a6" stroke-width="4"/>');
+      out.push('<ellipse cx="' + proj(33.38, 126.53)[0] + '" cy="' + proj(33.38, 126.53)[1] + '" rx="52" ry="24" fill="#dfe7d4" stroke="#b7c4a6" stroke-width="4"/>');
+    } else {
+      var lats = pts.map(function (e) { return e.lat; }), lngs = pts.map(function (e) { return e.lng; });
+      var minLat = Math.min.apply(null, lats) - 5, maxLat = Math.max.apply(null, lats) + 5;
+      var minLng = Math.min.apply(null, lngs) - 5, maxLng = Math.max.apply(null, lngs) + 5;
+      proj = function (lat, lng) {
+        return [ (lng - minLng) / (maxLng - minLng) * W, (maxLat - lat) / (maxLat - minLat) * H ];
+      };
+      out.push('<rect width="' + W + '" height="' + H + '" fill="#eef1e6"/>');
+      for (var g = 1; g < 10; g++) {
+        out.push('<line x1="' + (W / 10 * g) + '" y1="0" x2="' + (W / 10 * g) + '" y2="' + H + '" stroke="#dde4d3" stroke-width="2"/>');
+        out.push('<line x1="0" y1="' + (H / 10 * g) + '" x2="' + W + '" y2="' + (H / 10 * g) + '" stroke="#dde4d3" stroke-width="2"/>');
+      }
+    }
+
+    var d = pts.map(function (e, i) {
+      var p = proj(e.lat, e.lng);
+      return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+    }).join(' ');
+    if (pts.length > 1) out.push('<path d="' + d + '" fill="none" stroke="#28573d" stroke-width="4" stroke-dasharray="10 10" opacity="0.75"/>');
+
+    sorted.forEach(function (e, i) {
+      if (e.lat == null || e.lng == null) return;
+      var p = proj(e.lat, e.lng);
+      out.push('<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="19" fill="#28573d" stroke="#fff" stroke-width="4"/>');
+      out.push('<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 7).toFixed(1) + '" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">' + (i + 1) + '</text>');
+      out.push('<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 40).toFixed(1) + '" text-anchor="middle" font-size="16" fill="#3c5241">' + escapeHtml(e.place) + '</text>');
+    });
+
+    if (allKorea) out.push('<text x="16" y="884" font-size="14" fill="#7b8770">약식 지도입니다 (인터넷 지도 연결이 막혀 있을 때)</text>');
+    svg.innerHTML = out.join('');
+  }
+
+  function koreaPath(proj) {
+    var pts = [
+      [38.62,128.36],[38.31,127.55],[38.10,127.10],[37.95,126.70],[37.77,126.68],[37.70,126.40],
+      [37.45,126.60],[37.20,126.55],[36.95,126.20],[36.75,126.13],[36.50,126.45],[36.10,126.70],
+      [35.75,126.50],[35.35,126.45],[34.95,126.45],[34.79,126.38],[34.55,126.55],[34.30,126.75],
+      [34.20,127.20],[34.40,127.60],[34.45,127.80],[34.60,128.10],[34.70,128.30],[34.85,128.45],
+      [34.88,128.60],[35.05,129.05],[35.35,129.35],[35.50,129.45],[35.85,129.50],[36.05,129.42],
+      [36.50,129.45],[37.00,129.45],[37.50,129.30],[37.90,129.00],[38.20,128.70],[38.45,128.50]
+    ];
+    return pts.map(function (p, i) {
+      var q = proj(p[0], p[1]);
+      return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+    }).join(' ') + ' Z';
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  /* ---------- 이야기 재생 ---------- */
+  function highlight(i) {
+    var els = document.querySelectorAll('.tl-card');
+    for (var k = 0; k < els.length; k++) els[k].classList.remove('is-active');
+    var card = document.getElementById('tl-' + (sorted[i] && sorted[i].id));
+    if (card) {
+      card.classList.add('is-active');
+      if (card.scrollIntoView) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    markerIndex.forEach(function (m) { if (m && m.getElement) { var el = m.getElement(); if (el) { var p = el.querySelector('.fm-pin'); if (p) p.classList.remove('is-active'); } } });
+    var m = markerIndex[i];
+    if (m && mapReady && map) {
+      try { map.panTo(m.getLatLng(), { animate: true, duration: 0.6 }); } catch (e) {}
+      var pel = m.getElement() && m.getElement().querySelector('.fm-pin');
+      if (pel) pel.classList.add('is-active');
+      m.openPopup();
+    }
+    setStatus(sorted[i].year + '년 · ' + (sorted[i].name || '이름 없음') + ' · ' + sorted[i].place);
+  }
+
+  function stepPlay() {
+    if (!playing) return;
+    if (playIndex >= sorted.length) { stopPlay(); setStatus('이야기 재생이 끝났어요.'); return; }
+    highlight(playIndex);
+    playIndex++;
+    playTimer = setTimeout(stepPlay, 2400);
+  }
+
+  function startPlay() {
+    if (!sorted.length) { setStatus('먼저 이야기를 넣어 주세요.', true); return; }
+    stopPlay(true);
+    playing = true;
+    playIndex = 0;
+    $('fm-play').disabled = true;
+    $('fm-stop').disabled = false;
+    stepPlay();
+  }
+
+  function stopPlay(quiet) {
+    playing = false;
+    if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+    $('fm-play').disabled = false;
+    $('fm-stop').disabled = true;
+    if (!quiet) {
+      var els = document.querySelectorAll('.tl-card');
+      for (var k = 0; k < els.length; k++) els[k].classList.remove('is-active');
+    }
+  }
+
+  /* ---------- 그림 파일 저장 ---------- */
+  function saveImage() {
+    if (!sorted.length) { setStatus('먼저 이야기를 넣어 주세요.', true); return; }
+    var W = 1200;
+    var rows = sorted.length;
+    var rowH = 132;
+    var listTop = 620;
+    var H = listTop + rows * rowH + 120;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+
+    g.fillStyle = '#faf8f0'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#28573d'; g.fillRect(0, 0, W, 14);
+
+    g.fillStyle = '#233f32';
+    g.font = '700 52px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    g.fillText('우리 가족 역사 지도', 70, 110);
+    g.fillStyle = '#5f6f5f';
+    g.font = '28px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    var span = sorted[0].year + '년 ~ ' + sorted[sorted.length - 1].year + '년 · 이야기 ' + rows + '개';
+    g.fillText(span, 70, 156);
+
+    /* 위쪽: 경로 그림 */
+    var bx = 70, by = 190, bw = W - 140, bh = 380;
+    g.fillStyle = '#eef1e6'; g.fillRect(bx, by, bw, bh);
+    var pts = sorted.filter(function (e) { return e.lat != null; });
+    if (pts.length) {
+      var lats = pts.map(function (e) { return e.lat; }), lngs = pts.map(function (e) { return e.lng; });
+      var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+      var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
+      var padLat = Math.max((maxLat - minLat) * 0.18, 0.12);
+      var padLng = Math.max((maxLng - minLng) * 0.18, 0.12);
+      minLat -= padLat; maxLat += padLat; minLng -= padLng; maxLng += padLng;
+      var P = function (e) {
+        return [
+          bx + 40 + (e.lng - minLng) / (maxLng - minLng) * (bw - 80),
+          by + 40 + (maxLat - e.lat) / (maxLat - minLat) * (bh - 100)
+        ];
+      };
+      g.setLineDash([10, 9]);
+      g.strokeStyle = '#7d9470'; g.lineWidth = 4;
+      g.beginPath();
+      pts.forEach(function (e, i) { var p = P(e); if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+      g.stroke();
+      g.setLineDash([]);
+      sorted.forEach(function (e, i) {
+        if (e.lat == null) return;
+        var p = P(e);
+        g.fillStyle = '#28573d';
+        g.beginPath(); g.arc(p[0], p[1], 22, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke();
+        g.fillStyle = '#fff';
+        g.font = '700 22px "Malgun Gothic",sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(i + 1), p[0], p[1] + 1);
+      });
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    } else {
+      g.fillStyle = '#68765c';
+      g.font = '26px "Malgun Gothic",sans-serif';
+      g.fillText('지도 위치가 있는 이야기가 아직 없어요.', bx + 30, by + 60);
+    }
+
+    /* 아래: 카드 목록 */
+    sorted.forEach(function (e, i) {
+      var y = listTop + i * rowH;
+      g.fillStyle = '#fffef9'; g.fillRect(70, y, W - 140, rowH - 22);
+      g.strokeStyle = '#d8dece'; g.lineWidth = 2; g.strokeRect(70, y, W - 140, rowH - 22);
+      g.fillStyle = '#28573d';
+      g.beginPath(); g.arc(120, y + 46, 24, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff'; g.font = '700 24px "Malgun Gothic",sans-serif';
+      g.textAlign = 'center'; g.fillText(String(i + 1), 120, y + 54);
+      g.textAlign = 'left';
+      g.fillStyle = '#233f32'; g.font = '700 30px "Malgun Gothic",sans-serif';
+      g.fillText((e.name || '이름 없음') + ' · ' + e.year + '년', 170, y + 44);
+      g.fillStyle = '#5f6f5f'; g.font = '24px "Malgun Gothic",sans-serif';
+      g.fillText(e.place, 170, y + 78);
+      if (e.story) {
+        g.fillStyle = '#4b5a4f'; g.font = '22px "Malgun Gothic",sans-serif';
+        g.fillText(clip(e.story, 46), 170, y + 106);
+      }
+    });
+
+    g.fillStyle = '#7b8770'; g.font = '22px "Malgun Gothic",sans-serif';
+    g.fillText('AI봄 · 리얼 가족 역사 지도 만들기', 70, H - 40);
+
+    cv.toBlob(function (blob) {
+      if (!blob) { setStatus('그림을 만들지 못했어요. 화면을 인쇄해 주세요.', true); return; }
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '우리가족역사지도.png';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      setStatus('그림 파일을 저장했어요. 사진첩이나 다운로드 폴더를 확인해 주세요.');
+    }, 'image/png');
+  }
+
+  function clip(s, n) {
+    s = String(s || '').replace(/\s+/g, ' ');
+    return s.length > n ? s.slice(0, n - 1) + '…' : s;
+  }
+
+  /* ---------- 예시 ---------- */
+  function loadSample() {
+    var c = function (q) { var k = findPlace(q); return k ? PLACES[k] : [null, null]; };
+    var hs = c('전남 화순'), gj = c('광주'), mp = c('전남 목포'), db = c('서울 도봉구'), nw = c('서울 노원구');
+    entries = [
+      { id: uid(), name: '증조할머니', place: '전남 화순', year: 1932, story: '화순 산골에서 태어나 밭일과 길쌈으로 가족을 먹여 살렸어요.', lat: hs[0], lng: hs[1], added: 1 },
+      { id: uid(), name: '할머니', place: '전남 화순', year: 1955, story: '같은 마을에서 혼례를 올리고 아이 셋을 키웠어요.', lat: hs[0], lng: hs[1], added: 2 },
+      { id: uid(), name: '할아버지', place: '광주', year: 1962, story: '아이들 학교 때문에 장터 곁으로 이사를 했어요.', lat: gj[0], lng: gj[1], added: 3 },
+      { id: uid(), name: '아버지', place: '전남 목포', year: 1968, story: '목포 항구에서 일하며 첫 월급을 모았어요.', lat: mp[0], lng: mp[1], added: 4 },
+      { id: uid(), name: '아버지', place: '서울 도봉구', year: 1978, story: '가족을 이끌고 서울로 올라와 지금 사는 동네에 자리를 잡았어요.', lat: db[0], lng: db[1], added: 5 },
+      { id: uid(), name: '나', place: '서울 노원구', year: 1991, story: '이 동네에서 살림을 꾸리고 아이들을 키웠어요.', lat: nw[0], lng: nw[1], added: 6 }
+    ];
+    save(); render();
+    setStatus('예시를 불러왔어요. 이름과 지역을 내 가족 이야기로 바꿔 보세요.');
+  }
+
+  /* ---------- 초기화 ---------- */
+  function boot() {
+    fillDatalist();
+    load();
+    render();
+
+    $('fm-form').addEventListener('submit', addEntry);
+    $('fm-year-near').addEventListener('click', function () {
+      $('fm-year').value = String(new Date().getFullYear());
+      $('fm-year').focus();
+    });
+    $('fm-sample').addEventListener('click', loadSample);
+    $('fm-clear').addEventListener('click', function () {
+      if (!entries.length) { setStatus('지울 이야기가 없어요.'); return; }
+      if (window.confirm('넣은 이야기를 모두 지울까요? 저장한 그림 파일은 그대로 남습니다.')) {
+        entries = []; save(); render(); setStatus('모두 지웠어요.');
+      }
+    });
+    $('fm-play').addEventListener('click', startPlay);
+    $('fm-stop').addEventListener('click', function () { stopPlay(); setStatus('재생을 멈췄어요.'); });
+    $('fm-image').addEventListener('click', saveImage);
+    $('fm-print').addEventListener('click', function () { window.print(); });
+
+    if (window.L && !window.__leafletFailed) initMap(); else drawFallback();
+  }
+
+  function onLoad() { initMap(); if (mapReady) renderMap(); }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+  window.addEventListener('load', onLoad);
+})();
+</script>
+</body>
+</html>
