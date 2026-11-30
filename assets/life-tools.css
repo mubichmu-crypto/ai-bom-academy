@@ -161,45 +161,57 @@ input[type="file"]{width:100%;font-size:16px;padding:10px 0}
   background:#fff;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.7;white-space:pre-wrap;
 }
 
-/* 그림·동영상 저장 미리보기 창
-   모바일 인앱 브라우저에서 단추 터치가 먹통이 되지 않도록:
-   - 화면을 덮는 틀은 스크롤하지 않고(내용만 스크롤), 단추는 스크롤 영역 밖에 둔다
-   - position:fixed + inset 대신 top/right/bottom/left를 모두 적는다
-   - 아주 높은 z-index와 touch-action:manipulation으로 터치 지연·가로채기를 막는다 */
-.fm-save-modal{
-  position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;
-  background:rgba(20,32,24,.72);display:flex;align-items:flex-start;justify-content:center;
-  padding:12px;overflow:hidden;overscroll-behavior:contain;
-  touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,0);
+/* 그림·동영상 저장 결과는 모달 창이 아니라 페이지 안 카드로 보여 준다
+   (인앱 WebView에서 <dialog>·fixed 오버레이·backdrop이 터치를 가로채
+    단추가 전부 먹통이 되던 문제를 없애기 위해 position:fixed를 쓰지 않는다) */
+.fm-result{
+  margin:14px 0 0;padding:14px;border:1px solid #cfd8c0;border-radius:16px;background:#f7f9ef;
+  scroll-margin-top:10px;touch-action:manipulation;
 }
-.fm-save-modal[hidden]{display:none!important}
-dialog.fm-save-modal{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;color:var(--ink);background:rgba(20,32,24,.72)}
-dialog.fm-save-modal:not([open]){display:none}
-dialog.fm-save-modal::backdrop{background:rgba(20,32,24,.72)}
-body.fm-modal-open{overflow:hidden}
-.fm-save-inner{
-  position:relative;display:flex;flex-direction:column;
-  width:100%;max-width:760px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
-  background:var(--card);border-radius:16px;padding:18px 18px 16px;
-  box-shadow:0 18px 40px rgba(0,0,0,.3);overflow:hidden;
-}
-.fm-save-inner h3{margin:0 40px 8px 0;font-size:21px;color:var(--green-deep)}
-.fm-save-help{margin:0 0 12px;font-size:16px;line-height:1.6;color:#4b5a4f;flex:0 0 auto}
-.fm-save-btns{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;flex:0 0 auto}
-.fm-save-btns .btn{flex:1 1 150px;position:relative;z-index:2;touch-action:manipulation;cursor:pointer}
-.fm-save-btns .btn[hidden]{display:none!important}
-.fm-modal-x{
-  position:absolute;top:8px;right:8px;z-index:3;display:flex;align-items:center;justify-content:center;
+.fm-result[hidden]{display:none!important}
+.fm-result.is-flash{box-shadow:0 0 0 3px rgba(40,87,61,.35)}
+.fm-result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.fm-result-head h3{margin:0;font-size:19px;color:var(--green-deep)}
+.fm-result-x{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;
   width:44px;height:44px;min-height:44px;padding:0;border-radius:22px;border:1px solid #c3cdb8;
   background:#fffef9;color:#3c5241;font:700 20px/1 inherit;cursor:pointer;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
-.fm-save-imgbox{
-  flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;
-  border:1px solid var(--line);border-radius:12px;background:#f3f5ea;padding:6px;
+.fm-result-status{
+  margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#e7efd9;color:#25452f;
+  font-size:15px;font-weight:700;line-height:1.55;
 }
-.fm-save-imgbox img{display:block;width:100%;height:auto;border-radius:8px}
-.fm-save-imgbox video{display:block;width:100%;height:auto;max-height:100%;border-radius:8px;background:#0f1712}
-.fm-save-inner .fm-text-body{flex:1 1 auto;min-height:160px;max-height:none}
+.fm-result-status:empty{display:none}
+.fm-result-status.is-warn{background:#ffe9dd;color:#8c3d1f}
+.fm-result-status.is-ok{background:#e0f0e0;color:#1f5c2e}
+.fm-result-inapp{
+  margin:0 0 10px;padding:12px 14px;border:2px solid #e0913c;border-radius:14px;
+  background:#fff5e2;color:#5c3a12;font-size:15px;line-height:1.65;font-weight:600;
+}
+.fm-result-inapp strong{display:block;margin:0 0 4px;color:#8a4a00;font-size:15.5px;font-weight:800}
+.fm-result-inapp[hidden]{display:none!important}
+.fm-result-btns{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.fm-result-btns .btn{flex:1 1 140px;min-height:48px;font-size:16px;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fm-result-btns .btn[hidden]{display:none!important}
+.fm-result-btns .btn:active,.btn:active{transform:scale(.98);filter:brightness(.93)}
+.fm-result-imgbox{
+  margin:0;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:center;
+}
+.fm-result-imgbox img,.fm-result-imgbox video{display:block;width:100%;height:auto;border-radius:8px;background:#0f1712}
+.fm-result-imgbox img:not([src]){display:none}
+.fm-result-imgbox img{-webkit-touch-callout:default;touch-action:auto}
+.fm-result.is-big .fm-result-imgbox img{width:100%}
+.fm-result-hint{margin:8px 0 0;font-size:14.5px;line-height:1.55;color:#4b5a4f}
+.fm-result-hint b{color:#28573d}
+.fm-linkbtn{
+  display:inline;margin:4px 0 0;padding:6px 2px;border:0;background:none;color:#28573d;
+  font:inherit;font-size:14.5px;font-weight:700;text-decoration:underline;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;min-height:32px;
+}
+.fm-result-note{margin:6px 0 0;font-size:13px;line-height:1.5;color:#8a9384}
+.fm-version{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:#8a9384}
+.fm-result .fm-text-body{min-height:220px;max-height:none}
 
 /* 동영상 만드는 중 진행 표시 */
 .fm-video-progress{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f3f5ea}
@@ -310,11 +322,13 @@ details.tune .tune-body{padding:0 16px 16px}
   .fm-player{padding:12px 14px}
   .fm-player-story{font-size:16px}
   .fm-player-tools .btn{flex:1 1 40%}
-  .fm-save-inner{padding:16px}
+  .fm-result{padding:12px}
+  .fm-result-btns .btn{flex:1 1 45%}
+  .fm-result-head h3{font-size:18px}
 }
 
 @media print{
-  .site-head,.head-nav,.tool-note,.site-foot,.tl-actions,.hero-actions,.map-tools,.fm-player,.fm-save-modal,.fm-saved,.panel.is-form,.status,.sticker-stage .row,.quick-phrases,.hint{display:none!important}
+  .site-head,.head-nav,.tool-note,.site-foot,.tl-actions,.hero-actions,.map-tools,.fm-player,.fm-result,.fm-saved,.fm-version,.panel.is-form,.status,.sticker-stage .row,.quick-phrases,.hint{display:none!important}
   body{background:#fff;font-size:13pt}
   .tool-layout{display:block}
   .panel{border:0;box-shadow:none;padding:0}

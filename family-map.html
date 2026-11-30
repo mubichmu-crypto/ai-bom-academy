@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>리얼 가족 역사 지도 만들기 | AI봄</title>
 <meta name="description" content="가족 이름, 지역, 연도, 한 줄 사연만 넣으면 지도 위에 번호 마커와 이동 경로가 그려지고, 이야기 재생·그림 저장·동영상 저장까지 되는 무료 도구입니다.">
-<link rel="stylesheet" href="assets/life-tools.css?v=20261201-family5">
+<link rel="stylesheet" href="assets/life-tools.css?v=20261201-family6">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="window.__leafletFailed=true"></script>
 </head>
@@ -89,6 +89,21 @@
           <button type="button" class="btn small" id="fm-restore">백업 불러오기</button>
         </div>
         <button type="button" class="btn small block" id="fm-textview" style="margin-top:8px">전체 이야기 글자로 보기</button>
+
+        <!-- 글자 결과: 모달 대신 이 자리에 -->
+        <section class="fm-result" id="fm-text-result" aria-labelledby="fm-text-title" hidden>
+          <div class="fm-result-head">
+            <h3 id="fm-text-title">이야기 전부 글자로</h3>
+            <button type="button" class="fm-result-x" id="fm-text-x" aria-label="닫기">✕</button>
+          </div>
+          <p class="fm-result-note">아래 글자를 길게 눌러 복사하면 메모·카카오톡·메일 어디에든 붙여 넣어 보관할 수 있어요.</p>
+          <div class="fm-result-btns">
+            <button type="button" class="btn small primary" id="fm-text-copy">전체 복사</button>
+            <button type="button" class="btn small" id="fm-text-close">닫기</button>
+          </div>
+          <textarea id="fm-text-body" class="fm-text-body" readonly aria-label="가족 이야기 전체 글자"></textarea>
+          <p class="fm-result-status" id="fm-text-note" role="status" aria-live="polite"></p>
+        </section>
         <input type="file" id="fm-restore-file" accept=".json,application/json" hidden>
         <p class="hint">적은 내용은 내 브라우저(이 기기)에만 저장됩니다. 서버로 보내지 않아요. 화면을 새로 고치거나 앱을 다시 열어도 그대로 남아 있어요. 휴대폰을 바꾸거나 앱을 지우기 전에는 <strong>‘백업 파일로 저장’</strong>을 눌러 두세요.</p>
       </section>
@@ -108,11 +123,59 @@
           <button type="button" class="btn" id="fm-video">🎬 동영상으로 저장</button>
           <button type="button" class="btn" id="fm-print">인쇄하기</button>
         </div>
+        <p class="fm-version" id="fm-version">화면판 v2026-12-01 · 09:00 갱신 (아래 결과는 팝업이 아니라 이 화면 안에 나타납니다)</p>
 
         <div class="fm-video-progress" id="fm-video-progress" hidden>
           <div class="fm-video-bar" aria-hidden="true"><span id="fm-video-fill"></span></div>
           <p class="fm-video-text" id="fm-video-text" role="status" aria-live="polite">동영상을 준비하고 있어요…</p>
         </div>
+
+        <!-- 그림 결과: 모달·오버레이 없이 이 자리에 그대로 -->
+        <section class="fm-result" id="fm-save-result" aria-labelledby="fm-save-title" hidden>
+          <div class="fm-result-head">
+            <h3 id="fm-save-title">그림이 완성됐어요</h3>
+            <button type="button" class="fm-result-x" id="fm-save-x" aria-label="결과 닫기">✕</button>
+          </div>
+          <p class="fm-result-status" id="fm-save-status" role="status" aria-live="polite"></p>
+          <div class="fm-result-inapp" id="fm-save-inapp" hidden>
+            <strong>지금 열린 앱 안 브라우저에서는 파일 다운로드 버튼이 막혀 있어요.</strong>
+            아래 그림을 <b>2초 길게 눌러</b> 저장하거나, <b>오른쪽 위 메뉴(⋮)</b>에서 <b>크롬/삼성 인터넷으로 열기</b>를 골라 주세요.
+          </div>
+          <div class="fm-result-btns">
+            <button type="button" class="btn small primary" id="fm-save-retry">한 번 더 저장</button>
+            <button type="button" class="btn small" id="fm-save-share" hidden>사진첩에 저장·공유</button>
+            <button type="button" class="btn small" id="fm-save-big">그림만 크게 보기</button>
+            <a class="btn small" id="fm-save-open" target="_blank" rel="noopener">새 창에서 열기</a>
+            <button type="button" class="btn small" id="fm-save-close">닫기</button>
+          </div>
+          <div class="fm-result-imgbox"><img id="fm-save-img" alt="가족 역사 지도 그림 미리보기"></div>
+          <p class="fm-result-hint">그림을 <b>2초 길게</b> 누르면 ‘이미지 저장’ 메뉴가 떠요. 그 메뉴가 없으면 오른쪽 위 ⋮ → ‘크롬/삼성 인터넷으로 열기’로 다시 열어 주세요.
+            <button type="button" class="fm-linkbtn" id="fm-save-helpbtn">저장이 안 될 때 안내 보기</button>
+          </p>
+          <p class="fm-result-note" id="fm-save-note"></p>
+        </section>
+
+        <!-- 동영상 결과 -->
+        <section class="fm-result" id="fm-video-result" aria-labelledby="fm-video-title" hidden>
+          <div class="fm-result-head">
+            <h3 id="fm-video-title">동영상이 완성됐어요</h3>
+            <button type="button" class="fm-result-x" id="fm-video-x" aria-label="결과 닫기">✕</button>
+          </div>
+          <p class="fm-result-status" id="fm-video-status" role="status" aria-live="polite"></p>
+          <div class="fm-result-inapp" id="fm-video-inapp" hidden>
+            <strong>지금 열린 앱 안 브라우저에서는 파일 다운로드 버튼이 막혀 있어요.</strong>
+            아래 영상을 <b>길게 눌러</b> 저장하거나, <b>오른쪽 위 메뉴(⋮)</b>에서 <b>크롬/삼성 인터넷으로 열기</b>를 골라 주세요.
+          </div>
+          <div class="fm-result-btns">
+            <button type="button" class="btn small primary" id="fm-video-retry">한 번 더 저장</button>
+            <button type="button" class="btn small" id="fm-video-share" hidden>영상 저장·공유</button>
+            <a class="btn small" id="fm-video-open" target="_blank" rel="noopener">새 창에서 열기</a>
+            <button type="button" class="btn small" id="fm-video-close">닫기</button>
+          </div>
+          <div class="fm-result-imgbox"><video id="fm-video-el" controls playsinline preload="metadata"></video></div>
+          <p class="fm-result-hint">영상이 안 내려받아지면 <b>영상 저장·공유</b>를 누르거나, 오른쪽 위 ⋮ → ‘크롬/삼성 인터넷으로 열기’로 다시 열어 주세요.</p>
+          <p class="fm-result-note" id="fm-video-note"></p>
+        </section>
 
         <div class="fm-player" id="fm-player" hidden>
           <div class="fm-player-top">
@@ -146,52 +209,6 @@
   </div>
 </main>
 
-<dialog class="fm-save-modal" id="fm-save-modal" aria-labelledby="fm-save-title" hidden>
-  <div class="fm-save-inner">
-    <button type="button" class="fm-modal-x" id="fm-save-x" aria-label="닫기">✕</button>
-    <h3 id="fm-save-title">그림이 완성됐어요</h3>
-    <p class="fm-save-help" id="fm-save-help">아래 그림을 <strong>길게 눌러</strong> ‘이미지 저장’을 고르면 사진첩에 저장됩니다. 저장이 안 되면 이 화면을 캡처해도 좋아요.</p>
-    <div class="fm-save-btns">
-      <button type="button" class="btn small primary" id="fm-save-retry">한 번 더 저장</button>
-      <button type="button" class="btn small" id="fm-save-share" hidden>사진첩에 저장·공유</button>
-      <a class="btn small" id="fm-save-open" target="_blank" rel="noopener">새 창에서 열기</a>
-      <button type="button" class="btn small" id="fm-save-close">닫기</button>
-    </div>
-    <div class="fm-save-imgbox"><img id="fm-save-img" alt="가족 역사 지도 그림 미리보기"></div>
-    <p class="fm-player-note" id="fm-save-note"></p>
-  </div>
-</dialog>
-
-<dialog class="fm-save-modal" id="fm-video-modal" aria-labelledby="fm-video-title" hidden>
-  <div class="fm-save-inner">
-    <button type="button" class="fm-modal-x" id="fm-video-x" aria-label="닫기">✕</button>
-    <h3 id="fm-video-title">동영상이 완성됐어요</h3>
-    <p class="fm-save-help" id="fm-video-help">저장을 시작했어요. 아래에서 재생해 확인하고, 휴대폰 사진첩·파일 앱에 없다면 <strong>‘한 번 더 저장’</strong>이나 <strong>‘사진첩에 저장·공유’</strong>를 눌러 주세요.</p>
-    <div class="fm-save-btns">
-      <button type="button" class="btn small primary" id="fm-video-retry">한 번 더 저장</button>
-      <button type="button" class="btn small" id="fm-video-share" hidden>사진첩에 저장·공유</button>
-      <a class="btn small" id="fm-video-open" target="_blank" rel="noopener">새 창에서 열기</a>
-      <button type="button" class="btn small" id="fm-video-close">닫기</button>
-    </div>
-    <div class="fm-save-imgbox"><video id="fm-video-el" controls playsinline preload="metadata"></video></div>
-    <p class="fm-player-note" id="fm-video-note"></p>
-  </div>
-</dialog>
-
-<dialog class="fm-save-modal" id="fm-text-modal" aria-labelledby="fm-text-title" hidden>
-  <div class="fm-save-inner">
-    <button type="button" class="fm-modal-x" id="fm-text-x" aria-label="닫기">✕</button>
-    <h3 id="fm-text-title">이야기 전부 글자로</h3>
-    <p class="fm-save-help">아래 글자를 길게 눌러 복사하면 메모·카카오톡·메일 어디에든 붙여 넣어 보관할 수 있어요.</p>
-    <div class="fm-save-btns">
-      <button type="button" class="btn small primary" id="fm-text-copy">전체 복사</button>
-      <button type="button" class="btn small" id="fm-text-close">닫기</button>
-    </div>
-    <textarea id="fm-text-body" class="fm-text-body" readonly aria-label="가족 이야기 전체 글자"></textarea>
-    <p class="fm-player-note" id="fm-text-note"></p>
-  </div>
-</dialog>
-
 <footer class="site-foot">
   <div class="wrap foot-row">
     <strong>AI봄 · 배움의 봄이 오다.</strong>
@@ -200,6 +217,7 @@
     <a href="mailto:mubich@hanmail.net">mubich@hanmail.net</a>
     <a href="privacy.html">무료 이용·데이터 안내</a>
   </div>
+  <p class="wrap fm-version">가족 역사 지도 · 화면판 v2026-12-01 · 09:00 갱신 · 모달 창 없이 화면 안에서 결과를 보여 주는 판</p>
 </footer>
 
 <script>
@@ -387,66 +405,57 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
-  /* ---------- 결과 창(모달) 공통 ----------
-     모바일 인앱 브라우저에서도 단추가 반드시 눌리도록
-     1) <dialog>가 있으면 화면 맨 위 층(top layer)에 띄운다
-     2) 없으면 예전처럼 fixed 틀에 띄운다
-     3) click이 오지 않는 브라우저를 위해 touchend 보조를 붙인다 */
-  function modalOpen(el) {
-    if (!el) return false;
-    var native = false;
-    el.hidden = false;
+  /* ---------- 결과 카드(모달 아님) 공통 ----------
+     안드로이드 인앱 WebView에서 <dialog>·showModal()·fixed 오버레이·backdrop이
+     터치를 통째로 가로채 페이지 단추가 전부 먹통이 되던 문제 때문에
+     결과는 페이지 안 카드로만 보여 준다. (fixed·backdrop·inert 를 전혀 쓰지 않음) */
+  function showResult(sec) {
+    if (!sec) return;
+    sec.hidden = false;
+    try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    catch (e) { try { sec.scrollIntoView(); } catch (e2) {} }
     try {
-      if (typeof el.showModal === 'function' && !el.open) { el.showModal(); native = true; }
-    } catch (e) { native = false; }
-    if (!native) {
-      el.setAttribute('open', '');
-      try { document.body.classList.add('fm-modal-open'); } catch (e) {}
-    }
-    return native;
-  }
-
-  function modalClose(el) {
-    if (!el) return;
-    try { if (typeof el.close === 'function' && el.open) el.close(); } catch (e) {}
-    try { el.removeAttribute('open'); } catch (e) {}
-    el.hidden = true;
-    try {
-      if (!document.querySelector('.fm-save-modal[open]')) document.body.classList.remove('fm-modal-open');
+      sec.classList.add('is-flash');
+      setTimeout(function () { try { sec.classList.remove('is-flash'); } catch (e) {} }, 1200);
     } catch (e) {}
   }
 
-  /* 단추 누름: click + (click이 안 오는 환경을 위한) touchend 보조 */
-  function bindTap(el, fn) {
+  function hideResult(sec) { if (sec) sec.hidden = true; }
+
+  function setResultStatus(el, msg, kind) {
+    if (!el) return;
+    el.className = 'fm-result-status' + (kind === 'warn' ? ' is-warn' : (kind === 'ok' ? ' is-ok' : ''));
+    el.textContent = msg || '';
+  }
+
+  /* 앱 안 브라우저(WebView)인지 살피고, 그때는 길게 눌러 저장 안내를 띄운다 */
+  function inAppBrowser() {
+    try {
+      var ua = navigator.userAgent || '';
+      if (/;\s*wv\)/.test(ua)) return true;
+      return /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|\bLine\/|DaumApps|everytimeApp|PickleApp|Pickle\//i.test(ua);
+    } catch (e) { return false; }
+  }
+
+  function supportsDownload() {
+    try { return 'download' in document.createElement('a'); } catch (e) { return false; }
+  }
+
+  function syncInAppNotice(el) {
+    if (!el) return;
+    el.hidden = !(inAppBrowser() || !supportsDownload());
+  }
+
+  /* 단추는 표준 click 하나로만 연결한다 (touchend 중복 방지 플래그 없음) */
+  function on(el, fn) {
     if (!el || !el.addEventListener) return;
-    var last = 0;
-    var run = function (ev) {
-      var now = Date.now();
-      if (now - last < 500) return;
-      last = now;
-      try { fn(ev); } catch (e) {}
-    };
-    el.addEventListener('click', run);
-    var sx = 0, sy = 0, moved = false, seq = 0;
-    el.addEventListener('touchstart', function (ev) {
-      moved = false; seq++;
-      var t = ev.touches && ev.touches[0];
-      if (t) { sx = t.clientX; sy = t.clientY; }
-    }, { passive: true });
-    el.addEventListener('touchmove', function (ev) {
-      var t = ev.touches && ev.touches[0];
-      if (!t) return;
-      if (Math.abs(t.clientX - sx) > 12 || Math.abs(t.clientY - sy) > 12) moved = true;
-    }, { passive: true });
-    el.addEventListener('touchend', function () {
-      if (moved) return;
-      var my = seq;
-      setTimeout(function () {
-        if (my !== seq) return;
-        if (Date.now() - last < 500) return;   /* click이 이미 처리됨 */
-        run(null);
-      }, 420);
-    }, { passive: true });
+    el.addEventListener('click', function (ev) {
+      try { fn(ev); } catch (e) {
+        /* 화면에 오류를 남겨 무엇이 막혔는지 알 수 있게 한다 */
+        var box = document.querySelector('.fm-result:not([hidden]) .fm-result-status');
+        if (box) setResultStatus(box, '눌렀지만 처리하지 못했어요: ' + (e && e.message ? e.message : '알 수 없는 오류'), 'warn');
+      }
+    });
   }
 
   function uid() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -1296,6 +1305,16 @@
   /* ---------- 그림 파일 저장 ---------- */
   function saveImage() {
     if (!sorted.length) { mapNote('먼저 이야기를 넣어 주세요.', true); return; }
+    /* 누르자마자 결과 카드를 펼쳐 "눌렸다"는 것이 눈에 보이게 한다 */
+    var sec = $('fm-save-result');
+    var img = $('fm-save-img');
+    if (img) img.removeAttribute('src');
+    if (sec) sec.classList.remove('is-big');
+    if ($('fm-save-big')) $('fm-save-big').textContent = '그림만 크게 보기';
+    syncInAppNotice($('fm-save-inapp'));
+    setResultStatus($('fm-save-status'), '그림을 그리는 중이에요…');
+    showResult(sec);
+
     var W = 1200;
     var rows = sorted.length;
     var rowH = 132;
@@ -1304,6 +1323,10 @@
     var cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
+    if (!g) {
+      setResultStatus($('fm-save-status'), '이 브라우저에서는 그림 그리기(캔버스)가 막혀 있어요. 화면을 캡처해 주세요.', 'warn');
+      return;
+    }
 
     g.fillStyle = '#faf8f0'; g.fillRect(0, 0, W, H);
     g.fillStyle = '#28573d'; g.fillRect(0, 0, W, 14);
@@ -1385,6 +1408,7 @@
 
   var lastImageUrl = null;
   var lastImageBlob = null;
+  var lastCanvas = null;
   var IMAGE_NAME = '우리가족역사지도.png';
 
   function dataUrlToBlob(d) {
@@ -1401,11 +1425,20 @@
 
   /* 캔버스 → Blob. 큰 data URL을 화면에 붙이면 인앱 브라우저가 멈추는 일이 있어 Blob만 쓴다 */
   function finishImageCanvas(cv) {
+    lastCanvas = cv;
     function useBlob(blob) {
-      if (!blob) { mapNote('그림을 만들지 못했어요. ‘인쇄하기’를 누르면 PDF로 저장할 수 있어요.', true); return; }
+      if (!blob) {
+        setResultStatus($('fm-save-status'), '그림을 만들지 못했어요. 잠시 뒤 다시 눌러 보시고, 안 되면 화면을 캡처해 주세요.', 'warn');
+        return;
+      }
       setLastImage(blob);
-      var tried = tryDownloadBlob(blob, IMAGE_NAME);
-      openSaveModal(tried);
+      var img = $('fm-save-img');
+      if (img && lastImageUrl) {
+        img.onload = function () { try { img.onload = null; } catch (e) {} showResult($('fm-save-result')); };
+        img.src = lastImageUrl;
+      }
+      var tried = tryDownloadImage(blob, IMAGE_NAME);
+      showImageResult(tried);
     }
     function fromDataUrl() {
       var d = null;
@@ -1413,8 +1446,11 @@
       useBlob(d ? dataUrlToBlob(d) : null);
     }
     if (typeof cv.toBlob === 'function') {
+      var done = false;
       try {
-        cv.toBlob(function (b) { if (b) useBlob(b); else fromDataUrl(); }, 'image/png');
+        cv.toBlob(function (b) { done = true; if (b) useBlob(b); else fromDataUrl(); }, 'image/png');
+        /* toBlob 콜백이 오지 않는 인앱 브라우저를 위해 1.5초 뒤 data URL로 한 번 더 시도 */
+        setTimeout(function () { if (!done) fromDataUrl(); }, 1500);
         return;
       } catch (e) { /* 아래 data URL 방식으로 */ }
     }
@@ -1428,10 +1464,8 @@
     try { lastImageUrl = URL.createObjectURL(blob); } catch (e) { lastImageUrl = null; }
   }
 
-  function tryDownloadBlob(blob, name) {
-    if (!blob) return false;
-    var url = null;
-    try { url = URL.createObjectURL(blob); } catch (e) { url = null; }
+  /* 한 주소로 내려받기 시도. 눌리지 않으면 false */
+  function tryDownloadUrl(url, name) {
     if (!url) return false;
     try {
       var a = document.createElement('a');
@@ -1443,10 +1477,29 @@
       a.click();
       setTimeout(function () {
         try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
-        try { URL.revokeObjectURL(url); } catch (e) {}
       }, 8000);
       return true;
     } catch (e) { return false; }
+  }
+
+  function tryDownloadBlob(blob, name) {
+    if (!blob) return false;
+    var url = null;
+    try { url = URL.createObjectURL(blob); } catch (e) { url = null; }
+    if (!url) return false;
+    var ok = tryDownloadUrl(url, name);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 30000);
+    return ok;
+  }
+
+  /* 그림은 blob 주소가 막히는 앱 안 브라우저를 위해 data:image/png;base64 도 함께 시도한다 */
+  function tryDownloadImage(blob, name) {
+    var ok = tryDownloadBlob(blob, name);
+    if (supportsDownload() && !inAppBrowser()) return ok;
+    var d = null;
+    try { d = lastCanvas && lastCanvas.toDataURL ? lastCanvas.toDataURL('image/png') : null; } catch (e) { d = null; }
+    if (d) { tryDownloadUrl(d, name); return true; }
+    return ok;
   }
 
   /* 사진첩에 저장·공유 (인앱 브라우저에서 다운로드가 막힐 때 쓸 길) */
@@ -1470,56 +1523,101 @@
     }
   }
 
-  function shareBlob(btn) {
+  function shareBlob(btn, statusId) {
     var blob = btn && btn.__blob;
-    if (!blob) return;
-    var note = $('fm-save-note');
+    var st = $(statusId || 'fm-save-status');
+    if (!blob) {
+      setResultStatus(st, '공유할 파일이 아직 없어요. ‘한 번 더 저장’을 눌러 보세요.', 'warn');
+      return;
+    }
+    setResultStatus(st, '공유 창을 여는 중이에요…');
     try {
       var f = new window.File([blob], btn.__name || 'aibom', { type: blob.type || 'application/octet-stream' });
       var p = navigator.share({ files: [f], title: '우리 가족 역사 지도' });
-      if (p && p.catch) p.catch(function () { if (note) note.textContent = '공유 창을 열지 못했어요. ‘한 번 더 저장’을 눌러 보세요.'; });
+      if (p && p.then) {
+        p.then(function () {
+          setResultStatus(st, '공유 창에서 ‘사진에 저장’이나 카카오톡을 골라 주세요.', 'ok');
+        }, function () {
+          setResultStatus(st, '공유 창을 열지 못했어요. 아래 그림을 2초 길게 눌러 저장해 주세요.', 'warn');
+        });
+      }
     } catch (e) {
-      if (note) note.textContent = '이 브라우저에서는 공유가 막혀 있어요. ‘한 번 더 저장’을 눌러 보세요.';
+      setResultStatus(st, '이 브라우저에서는 공유가 막혀 있어요. 아래 그림을 2초 길게 눌러 저장해 주세요.', 'warn');
     }
   }
 
-  function openSaveModal(tried) {
-    var modal = $('fm-save-modal');
-    if (!modal) return;
+  /* 새 창 열기: 앱 안 브라우저에서 window.open 이 막히면 안내를 띄운다 */
+  function openNewWindow(ev, url, statusId) {
+    if (!url) { if (ev) ev.preventDefault(); return; }
+    var w = null;
+    try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+    if (!w) {
+      if (ev) ev.preventDefault();
+      syncInAppNotice($(statusId === 'fm-video-status' ? 'fm-video-inapp' : 'fm-save-inapp'));
+      setResultStatus($(statusId), '이 앱에서는 새 창이 막혀 있어요. 아래 그림을 2초 길게 눌러 저장하거나, 오른쪽 위 메뉴(⋮)에서 크롬/삼성 인터넷으로 열어 주세요.', 'warn');
+    } else if (ev) {
+      ev.preventDefault();
+      setResultStatus($(statusId), '새 창을 열었어요. 그 창에서 ‘이미지 저장’을 골라 주세요.', 'ok');
+    }
+  }
+
+  function showImageResult(tried) {
     var img = $('fm-save-img');
     if (img && lastImageUrl) img.src = lastImageUrl;
     var open = $('fm-save-open');
-    if (open && lastImageUrl) {
-      open.href = lastImageUrl;
-      open.setAttribute('download', IMAGE_NAME);
-    }
-    var help = $('fm-save-help');
-    if (help) {
-      help.innerHTML = tried
-        ? '저장을 시작했어요. 사진첩에 안 보이면 아래 그림을 길게 눌러 <strong>‘이미지 저장’</strong>을 골라 주세요.'
-        : '아래 그림을 길게 눌러 <strong>‘이미지 저장’</strong>(또는 ‘사진에 저장’)을 골라 주세요. 화면을 캡처해도 좋아요.';
+    if (open) {
+      if (lastImageUrl) { open.href = lastImageUrl; open.setAttribute('download', IMAGE_NAME); }
+      else open.removeAttribute('href');
     }
     updateShareButton($('fm-save-share'), lastImageBlob, IMAGE_NAME, '사진첩에 저장·공유');
+    syncInAppNotice($('fm-save-inapp'));
+    setResultStatus($('fm-save-status'), tried
+      ? '저장을 요청했어요. 사진첩(갤러리)이나 다운로드 폴더를 확인해 주세요. 안 보이면 아래 그림을 2초 길게 눌러 저장하세요.'
+      : '이 브라우저에서는 자동 저장이 막혀 있어요. 아래 그림을 2초 길게 눌러 ‘이미지 저장’(또는 ‘사진에 저장’)을 골라 주세요.',
+      tried ? 'ok' : 'warn');
     var note = $('fm-save-note');
-    if (note) note.textContent = '';
-    modalOpen(modal);
-    mapNote('그림을 만들었어요. 미리보기에서 저장할 수 있어요.');
+    if (note) {
+      note.textContent = '그림 크기 1200×' + (lastCanvas ? lastCanvas.height : '') +
+        ' · 앱 안 브라우저 ' + (inAppBrowser() ? '예' : '아니오') +
+        ' · 공유 기능 ' + (canShareBlob(lastImageBlob, IMAGE_NAME) ? '있음' : '없음') +
+        ' · 저장이 안 되면 화면을 캡처해도 좋아요.';
+    }
+    showResult($('fm-save-result'));
+    mapNote('그림을 만들었어요. 지도 아래 결과 카드에서 저장할 수 있어요.');
   }
 
-  function closeSaveModal() {
-    var modal = $('fm-save-modal');
-    if (!modal) return;
-    modalClose(modal);
-    var img = $('fm-save-img');
-    if (img) img.removeAttribute('src');
+  function closeSaveResult() {
+    hideResult($('fm-save-result'));
+    mapNote('결과 카드를 접었어요. ‘그림 파일로 저장’을 다시 누르면 언제든 볼 수 있어요.');
   }
 
   function retryImageDownload() {
-    var ok = tryDownloadBlob(lastImageBlob, IMAGE_NAME);
-    var note = $('fm-save-note');
-    if (note) note.textContent = ok
-      ? '저장을 다시 시작했어요. 사진첩·파일 앱을 확인해 주세요.'
-      : '이 브라우저에서는 내려받기가 막혀 있어요. 그림을 길게 눌러 저장해 주세요.';
+    var btn = $('fm-save-retry');
+    syncInAppNotice($('fm-save-inapp'));
+    setResultStatus($('fm-save-status'), '저장을 요청했어요… 잠시만 기다려 주세요.');
+    if (btn) btn.disabled = true;
+    var ok = tryDownloadImage(lastImageBlob, IMAGE_NAME);
+    setTimeout(function () {
+      if (btn) btn.disabled = false;
+      setResultStatus($('fm-save-status'), ok
+        ? '저장을 다시 요청했어요. 사진첩(갤러리)·다운로드 폴더를 확인해 주세요. 화면이 그대로면 아래 그림을 2초 길게 눌러 저장하세요.'
+        : '이 브라우저에서는 자동 저장이 막혀 있어요. 아래 그림을 2초 길게 눌러 ‘이미지 저장’을 골라 주세요.',
+        ok ? 'ok' : 'warn');
+    }, 900);
+    showResult($('fm-save-result'));
+  }
+
+  function toggleBigImage() {
+    var sec = $('fm-save-result');
+    if (!sec) return;
+    var big = sec.classList.toggle('is-big');
+    var btn = $('fm-save-big');
+    if (btn) btn.textContent = big ? '원래 크기로' : '그림만 크게 보기';
+    if (big) {
+      setResultStatus($('fm-save-status'), '그림을 크게 폈어요. 화면 가득 보이면 2초 길게 눌러 ‘이미지 저장’을 골라 주세요.');
+      var box = sec.querySelector('.fm-result-imgbox');
+      if (box) { try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { box.scrollIntoView(); } catch (e2) {} } }
+    }
   }
 
   function clip(s, n) {
@@ -2381,6 +2479,11 @@
     updateVideoProgress(0, 0);
     var tx = $('fm-video-text');
     if (tx) tx.textContent = '지도 그림을 준비하고 있어요…';
+    /* 누르자마자 진행 막대를 화면에 보이게 해 "눌렸다"를 알린다 */
+    hideResult($('fm-video-result'));
+    var prog = $('fm-video-progress');
+    if (prog) { try { prog.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { prog.scrollIntoView(); } catch (e2) {} } }
+    mapNote('동영상을 만들기 시작했어요. 만드는 동안 이 화면을 닫지 마세요.');
 
     /* 소리는 사용자가 누른 이 순간에 시작해 두어야 막히지 않는다 */
     if (!vAc) {
@@ -2563,30 +2666,36 @@
         (/mp4/i.test(type) ? 'MP4' : 'WebM') + ' 파일';
     }
     var tried = tryDownloadBlob(blob, vName);
-    var help = $('fm-video-help');
-    if (help) {
-      help.innerHTML = tried
-        ? '저장을 시작했어요. 아래에서 재생해 확인하고, 휴대폰 사진첩·파일 앱에 없다면 <strong>‘한 번 더 저장’</strong>이나 <strong>‘사진첩에 저장·공유’</strong>를 눌러 주세요.'
-        : '아래에서 재생해 확인해 보세요. 이 브라우저에서는 내려받기가 막혀 있어 <strong>‘사진첩에 저장·공유’</strong>를 눌러 주세요.';
-    }
-    modalOpen($('fm-video-modal'));
-    mapNote('동영상을 만들었어요. 미리보기에서 확인해 보세요.');
+    syncInAppNotice($('fm-video-inapp'));
+    setResultStatus($('fm-video-status'), tried
+      ? '저장을 요청했어요. 아래에서 재생해 확인하고, 사진첩·파일 앱에 없다면 ‘한 번 더 저장’이나 ‘영상 저장·공유’를 눌러 주세요.'
+      : '이 브라우저에서는 자동 저장이 막혀 있어요. ‘영상 저장·공유’를 누르거나, 오른쪽 위 메뉴(⋮)에서 크롬/삼성 인터넷으로 열어 주세요.',
+      tried ? 'ok' : 'warn');
+    showResult($('fm-video-result'));
+    mapNote('동영상을 만들었어요. 지도 아래 결과 카드에서 확인해 보세요.');
   }
 
-  function closeVideoModal() {
-    modalClose($('fm-video-modal'));
+  function closeVideoResult() {
+    hideResult($('fm-video-result'));
     var el = $('fm-video-el');
     if (el) { try { el.pause(); } catch (e) {} }
+    mapNote('결과 카드를 접었어요. ‘동영상으로 저장’을 다시 누르면 새로 만들 수 있어요.');
   }
 
   function retryVideoDownload() {
+    var btn = $('fm-video-retry');
+    syncInAppNotice($('fm-video-inapp'));
+    setResultStatus($('fm-video-status'), '저장을 요청했어요… 잠시만 기다려 주세요.');
+    if (btn) btn.disabled = true;
     var ok = tryDownloadBlob(vBlob, vName);
-    var note = $('fm-video-note');
-    if (note) {
-      note.textContent = ok
-        ? '저장을 다시 시작했어요. 사진첩·파일 앱을 확인해 주세요.'
-        : '이 브라우저에서는 내려받기가 막혀 있어요. ‘영상 저장·공유’를 눌러 보세요.';
-    }
+    setTimeout(function () {
+      if (btn) btn.disabled = false;
+      setResultStatus($('fm-video-status'), ok
+        ? '저장을 다시 요청했어요. 사진첩·파일 앱을 확인해 주세요. 화면이 그대로면 ‘영상 저장·공유’를 눌러 보세요.'
+        : '이 브라우저에서는 자동 저장이 막혀 있어요. ‘영상 저장·공유’를 누르거나, 오른쪽 위 메뉴(⋮)에서 크롬/삼성 인터넷으로 열어 주세요.',
+        ok ? 'ok' : 'warn');
+    }, 900);
+    showResult($('fm-video-result'));
   }
 
   /* ---------- 백업 파일 ---------- */
@@ -2661,16 +2770,15 @@
   function openTextView() {
     sorted = sortedEntries();
     if (!sorted.length) { setStatus('먼저 이야기를 넣어 주세요.', true); return; }
-    var modal = $('fm-text-modal');
     $('fm-text-body').value = buildPlainText();
-    $('fm-text-note').textContent = '';
-    modalOpen(modal);
+    setResultStatus($('fm-text-note'), '글자 ' + $('fm-text-body').value.length + '자 · ‘전체 복사’를 누르면 한 번에 복사돼요.', 'ok');
+    showResult($('fm-text-result'));
     var ta = $('fm-text-body');
     try { ta.focus(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
   }
 
   function closeTextView() {
-    modalClose($('fm-text-modal'));
+    hideResult($('fm-text-result'));
   }
 
   function copyAllText() {
@@ -2763,42 +2871,40 @@
       setStatus('수정을 그만됐어요. 저장된 이야기는 그대로입니다.');
     });
     $('fm-textview').addEventListener('click', openTextView);
-    bindTap($('fm-text-copy'), copyAllText);
-    bindTap($('fm-text-close'), closeTextView);
-    bindTap($('fm-text-x'), closeTextView);
+    on($('fm-text-copy'), copyAllText);
+    on($('fm-text-close'), closeTextView);
+    on($('fm-text-x'), closeTextView);
     $('fm-image').addEventListener('click', saveImage);
-    $('fm-print').addEventListener('click', function () { window.print(); });
+    on($('fm-print'), function () {
+      mapNote('인쇄 창을 여는 중이에요… 창이 안 뜨면 이 앱 안 브라우저에서는 인쇄가 막혀 있어요. 오른쪽 위 ⋮에서 크롬/삼성 인터넷으로 열어 주세요.', true);
+      try { window.print(); } catch (e) {}
+    });
 
     /* 동영상 만들기: click 그대로 (소리·녹화가 사용자 손짓 안에서 시작되어야 함) */
     $('fm-video').addEventListener('click', startVideoSave);
 
-    bindTap($('fm-save-close'), closeSaveModal);
-    bindTap($('fm-save-x'), closeSaveModal);
-    bindTap($('fm-save-retry'), retryImageDownload);
-    bindTap($('fm-save-share'), function () { shareBlob($('fm-save-share')); });
-
-    bindTap($('fm-video-close'), closeVideoModal);
-    bindTap($('fm-video-x'), closeVideoModal);
-    bindTap($('fm-video-retry'), retryVideoDownload);
-    bindTap($('fm-video-share'), function () { shareBlob($('fm-video-share')); });
-
-    /* 모달 띄우기·닫기: 바깥 어두운 곳을 눌러도 닫히게 */
-    var modalList = [
-      { id: 'fm-save-modal', close: closeSaveModal },
-      { id: 'fm-video-modal', close: closeVideoModal },
-      { id: 'fm-text-modal', close: closeTextView }
-    ];
-    modalList.forEach(function (m) {
-      var el = $(m.id);
-      if (!el) return;
-      el.addEventListener('click', function (ev) { if (ev.target === el) m.close(); });
-      el.addEventListener('close', function () {
-        el.hidden = true;
-        try {
-          if (!document.querySelector('.fm-save-modal[open]')) document.body.classList.remove('fm-modal-open');
-        } catch (e) {}
-      });
+    /* 결과 카드 단추: 모두 표준 click 하나로만 연결 */
+    on($('fm-save-close'), closeSaveResult);
+    on($('fm-save-x'), closeSaveResult);
+    on($('fm-save-retry'), retryImageDownload);
+    on($('fm-save-share'), function () { shareBlob($('fm-save-share'), 'fm-save-status'); });
+    on($('fm-save-big'), toggleBigImage);
+    on($('fm-save-helpbtn'), function () {
+      var box = $('fm-save-inapp');
+      if (!box) return;
+      box.hidden = !box.hidden;
+      setResultStatus($('fm-save-status'), box.hidden
+        ? '안내를 접었어요. 그림을 2초 길게 눌러 보세요.'
+        : '지금 열린 앱 안 브라우저에서는 파일 다운로드 버튼이 막혀 있어요. 아래 그림을 2초 길게 눌러 저장하거나, 오른쪽 위 메뉴(⋮)에서 크롬/삼성 인터넷으로 열어 주세요.',
+        box.hidden ? '' : 'warn');
     });
+    on($('fm-save-open'), function (ev) { openNewWindow(ev, lastImageUrl, 'fm-save-status'); });
+
+    on($('fm-video-close'), closeVideoResult);
+    on($('fm-video-x'), closeVideoResult);
+    on($('fm-video-retry'), retryVideoDownload);
+    on($('fm-video-share'), function () { shareBlob($('fm-video-share'), 'fm-video-status'); });
+    on($('fm-video-open'), function (ev) { openNewWindow(ev, vUrl, 'fm-video-status'); });
 
     if (canSpeak) {
       try { window.speechSynthesis.getVoices(); } catch (e) {}
@@ -2840,9 +2946,9 @@
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Escape') return;
-      if ($('fm-save-modal') && !$('fm-save-modal').hidden) closeSaveModal();
-      if ($('fm-video-modal') && !$('fm-video-modal').hidden) closeVideoModal();
-      if ($('fm-text-modal') && !$('fm-text-modal').hidden) closeTextView();
+      if ($('fm-save-result') && !$('fm-save-result').hidden) closeSaveResult();
+      if ($('fm-video-result') && !$('fm-video-result').hidden) closeVideoResult();
+      if ($('fm-text-result') && !$('fm-text-result').hidden) closeTextView();
     });
   }
 
