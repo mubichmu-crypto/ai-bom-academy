@@ -24,7 +24,7 @@
 </div>
 <script>
   /* B: Leaflet을 못 불러온 환경을 흥내 낸다 */
-  fetch('family-map.html').then(function (r) { return r.text(); }).then(function (t) {
+  fetch('family-map.html?v=' + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
     var out = t.replace(/<script[^>]*unpkg\.com\/leaflet[^>]*><\/script>/g, '');
     document.getElementById('frameB').srcdoc = out;
   });

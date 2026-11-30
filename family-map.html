@@ -745,18 +745,17 @@
   function popupMaxWidth() {
     var w = 320;
     try { if (map && map.getSize) w = map.getSize().x; } catch (e) {}
-    var mw = Math.min(300, Math.max(190, w - 46));
-    return mw;
+    return Math.min(300, Math.max(188, w - 64));
   }
 
-  function popupHtml(g) {
+  function popupHtml(g, compact) {
     return g.items.map(function (it) {
       var e = it.e;
       return '<div class="fm-pop">' +
         '<div class="fm-pop-head"><span class="fm-pop-no">' + it.n + '</span>' +
         '<strong>' + escapeHtml(e.name || '이름 없음') + '</strong>' +
         '<span class="fm-pop-meta">' + e.year + '년 · ' + escapeHtml(e.place) + '</span></div>' +
-        (e.story ? '<p class="fm-pop-story">' + escapeHtml(e.story) + '</p>' : '') +
+        (!compact && e.story ? '<p class="fm-pop-story">' + escapeHtml(e.story) + '</p>' : '') +
         '</div>';
     }).join('');
   }
@@ -782,14 +781,16 @@
         });
         m.bindPopup(window.L.popup({
           maxWidth: maxW,
-          minWidth: Math.min(180, maxW),
+          minWidth: Math.min(170, maxW),
           autoPan: true,
-          autoPanPaddingTopLeft: window.L.point(10, 10),
-          autoPanPaddingBottomRight: window.L.point(10, 44),
+          autoPanPaddingTopLeft: window.L.point(46, 12),
+          autoPanPaddingBottomRight: window.L.point(12, 44),
           keepInView: true,
           closeButton: true,
           className: 'fm-popup'
-        }).setContent(popupHtml(g)));
+        }).setContent(popupHtml(g, false)));
+        m.__full = popupHtml(g, false);
+        m.__brief = popupHtml(g, true);
         m.addTo(markerLayer);
         g.items.forEach(function (it) { markerIndex[it.n - 1] = m; });
         pts.push([g.lat, g.lng]);
@@ -1026,6 +1027,10 @@
       if (done || token !== panToken) return;
       done = true;
       try { map.off('moveend', open); } catch (e) {}
+      /* 재생 중에는 이름·연도만 짧게 띄우고, 사연은 아래 이야기 판에서 읽는다 */
+      try {
+        if (m.__brief && m.__full) m.setPopupContent(playing ? m.__brief : m.__full);
+      } catch (e) {}
       try { m.openPopup(); } catch (e) {}
     };
     try {
@@ -1138,11 +1143,21 @@
     playStep(n);
   }
 
+  function restorePopups() {
+    if (!(markerLayer && markerLayer.eachLayer)) return;
+    try {
+      markerLayer.eachLayer(function (mm) {
+        if (mm.getPopup && mm.__full) mm.setPopupContent(mm.__full);
+      });
+    } catch (e) {}
+  }
+
   function finishPlay() {
     playing = false;
     clearPlayTimer();
     clearSafety();
     cancelSpeech();
+    restorePopups();
     updatePlayButtons();
     mapNote('이야기 재생이 끝났어요. ' + sorted.length + '개의 이야기를 모두 봤어요.');
     playerNote('마지막 이야기까지 다 봤어요. ‘← 이전’으로 다시 볼 수 있어요.');
@@ -1154,6 +1169,7 @@
     clearSafety();
     cancelSpeech();
     panToken++;
+    restorePopups();
     updatePlayButtons();
     if (!quiet) {
       var els = document.querySelectorAll('.tl-card');
