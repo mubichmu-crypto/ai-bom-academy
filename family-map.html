@@ -1577,9 +1577,9 @@
       tried ? 'ok' : 'warn');
     var note = $('fm-save-note');
     if (note) {
-      note.textContent = '그림 크기 1200×' + (lastCanvas ? lastCanvas.height : '') +
-        ' · 앱 안 브라우저 ' + (inAppBrowser() ? '예' : '아니오') +
-        ' · 공유 기능 ' + (canShareBlob(lastImageBlob, IMAGE_NAME) ? '있음' : '없음') +
+      note.textContent = '그림 1200×' + (lastCanvas ? lastCanvas.height : '') + ' · 지금 화면은 ' +
+        (inAppBrowser() ? '앱 안 브라우저예요' : '크롬·인터넷 브라우저예요') +
+        (canShareBlob(lastImageBlob, IMAGE_NAME) ? ' (공유 기능 있음)' : '') +
         ' · 저장이 안 되면 화면을 캡처해도 좋아요.';
     }
     showResult($('fm-save-result'));
