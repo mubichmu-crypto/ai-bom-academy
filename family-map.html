@@ -2429,20 +2429,28 @@
     });
   }
 
-  /* 실제로 그려진 첫 장면의 지도 칸이 거의 한 색이면(타일이 안 그려진 경우)
-     안전한 약식 지도로 바꾸고 다시 그린다. */
+  /* 지도 칸이 바탕색 그대로인지 센다. 지도 타일이 실제로 그려졌다면 바탕색과 다른
+     화소가 많고, 아무것도 안 그려졌으면 거의 모두 바탕색이다. */
+  function mapAreaBlank() {
+    var m = VLAY.map, d, q, same = 0, total = 0;
+    try { d = vCtx.getImageData(m.x, m.y, m.w, m.h).data; } catch (e) { return true; }
+    for (q = 0; q < d.length; q += 4 * 17) {
+      var idx = q / 4;
+      var py = Math.floor(idx / m.w);
+      var t = (m.y + py) / V_H;
+      var R = Math.round(251 + (241 - 251) * t);
+      var G = Math.round(250 + (238 - 250) * t);
+      var B = Math.round(242 + (225 - 242) * t);
+      total++;
+      if (Math.abs(d[q] - R) <= 5 && Math.abs(d[q + 1] - G) <= 5 && Math.abs(d[q + 2] - B) <= 5) same++;
+    }
+    return total > 0 && same > total * 0.6;
+  }
+
+  /* 지도 타일이 그려지지 않았으면 안전한 약식 지도로 바꾸고 다시 그린다. */
   function ensureMapVisible() {
     if (!vMapLayer) return;
-    var m = VLAY.map, d, q, l, minL = 255, maxL = 0;
-    try {
-      d = vCtx.getImageData(m.x + 6, m.y + 6, m.w - 12, m.h - 12).data;
-      for (q = 0; q < d.length; q += 4 * 19) {
-        l = (d[q] * 3 + d[q + 1] * 6 + d[q + 2]) / 10;
-        if (l < minL) minL = l;
-        if (l > maxL) maxL = l;
-      }
-      if (maxL - minL >= 22) return;
-    } catch (e) { /* 읽지 못하면 아래에서 약식 지도로 */ }
+    if (!mapAreaBlank()) return;
     vMapLayer = null;
     var pts = vSorted.map(function (e) {
       return (e.lat == null || e.lng == null) ? null : [e.lat, e.lng];
