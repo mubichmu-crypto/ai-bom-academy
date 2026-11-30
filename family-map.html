@@ -371,13 +371,16 @@
   }
 
   /* ---------- 저장 ---------- */
+  var dirty = false;
+
   function save(silent) {
     var ok = false;
     try {
       localStorage.setItem(STORE, JSON.stringify(entries));
       ok = true;
+      dirty = false;
       lastSavedAt = Date.now();
-    } catch (e) { ok = false; }
+    } catch (e) { ok = false; dirty = true; }
     if (!silent) showSaved(ok);
     return ok;
   }
@@ -1572,15 +1575,32 @@
     if (window.L && !window.__leafletFailed) initMap(); else { drawFallback(); tryUpgrade(); }
   }
 
-  /* 들아가기 직전과 화면을 벗어날 때 한 번 더 저장 */
+  /* 들아가기 직전과 화면을 벗어날 때: 저장하지 못한 것이 있을 때만 저장 */
   function flushSave() {
-    try { save(true); saveDraft(); } catch (e) {}
+    try {
+      if (dirty) save(true);
+      if ($('fm-name').value || $('fm-place').value || $('fm-year').value || $('fm-story').value) saveDraft();
+    } catch (e) {}
     cancelSpeech();
   }
   window.addEventListener('pagehide', flushSave);
   window.addEventListener('beforeunload', flushSave);
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') { try { save(true); saveDraft(); } catch (e) {} }
+    if (document.visibilityState !== 'hidden') return;
+    try {
+      if (dirty) save(true);
+      if ($('fm-name').value || $('fm-place').value || $('fm-year').value || $('fm-story').value) saveDraft();
+    } catch (e) {}
+  });
+
+  /* 다른 창·탭에서 내용이 바뀌면 그 내용을 따라간다 (엣 내용으로 덮어쓰지 않게) */
+  window.addEventListener('storage', function (ev) {
+    if (!ev || ev.key !== STORE || ev.newValue == null) return;
+    if (playing) stopPlay(true);
+    if (editingId && !findEntry(editingId)) endEdit();
+    load();
+    render();
+    setStatus('다른 창에서 바뀐 내용을 불러왔어요.');
   });
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('keydown', function (ev) {
