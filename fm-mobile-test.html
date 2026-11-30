@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>모바일 폭 점검 (임시)</title>
+<style>
+  body{margin:0;background:#222;font:14px/1.4 sans-serif;color:#fff}
+  .row{display:flex;gap:12px;padding:12px;align-items:flex-start}
+  .col{width:390px}
+  iframe{width:390px;height:844px;border:0;background:#fff;display:block}
+  h2{font-size:14px;margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="col">
+    <h2>A. 실제 지 도 (390px)</h2>
+    <iframe id="frameA" src="family-map.html"></iframe>
+  </div>
+  <div class="col">
+    <h2>B. 약식 지도 대체 (390px)</h2>
+    <iframe id="frameB"></iframe>
+  </div>
+</div>
+<script>
+  /* B: Leaflet을 못 불러온 환경을 흥내 낸다 */
+  fetch('family-map.html').then(function (r) { return r.text(); }).then(function (t) {
+    var out = t.replace(/<script[^>]*unpkg\.com\/leaflet[^>]*><\/script>/g, '');
+    document.getElementById('frameB').srcdoc = out;
+  });
+</script>
+</body>
+</html>
