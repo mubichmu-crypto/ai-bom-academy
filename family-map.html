@@ -1646,6 +1646,19 @@
         left--;
         if (left > 0) return;
         clearTimeout(timer);
+        if (!bad) {
+          /* 진짜 지도 그림인지 확인: 거의 한 색이면(빈 타일·차단) 쓰지 않는다 */
+          try {
+            var d = g.getImageData(0, 0, cv.width, cv.height).data;
+            var minL = 255, maxL = 0;
+            for (var q = 0; q < d.length; q += 4 * 37) {
+              var lum = (d[q] * 3 + d[q + 1] * 6 + d[q + 2]) / 10;
+              if (lum < minL) minL = lum;
+              if (lum > maxL) maxL = lum;
+            }
+            if (maxL - minL < 14) bad = true;
+          } catch (e) { bad = true; }
+        }
         finish(bad ? null : cv);
       }
       for (var tx = tx0; tx <= tx1; tx++) {
@@ -1660,8 +1673,10 @@
             var img = new Image();
             img.crossOrigin = 'anonymous';
             img.onload = function () {
-              try { if (img.naturalWidth) g.drawImage(img, tx * 256 - view.ox, ty * 256 - view.oy); }
-              catch (e) { oneDone(true); return; }
+              try {
+                if (img.naturalWidth < 200 || img.naturalHeight < 200) { oneDone(true); return; }
+                g.drawImage(img, tx * 256 - view.ox, ty * 256 - view.oy);
+              } catch (e) { oneDone(true); return; }
               oneDone(false);
             };
             img.onerror = function () {
@@ -1736,7 +1751,7 @@
     }
     var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
     var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
-    if (allKorea && (maxLat - minLat) >= 0.9 && (maxLng - minLng) >= 0.9) {
+    if (allKorea && Math.max(maxLat - minLat, (maxLng - minLng) * 1.4) >= 0.8) {
       return {
         kind: 'korea',
         project: function (lat, lng) {
@@ -1759,7 +1774,7 @@
   function vGrid(g, step) {
     var m = VLAY.map;
     g.save();
-    g.strokeStyle = 'rgba(150,170,150,.22)';
+    g.strokeStyle = 'rgba(146,168,146,.32)';
     g.lineWidth = 1.5;
     for (var x = m.x + step; x < m.x + m.w; x += step) {
       g.beginPath(); g.moveTo(x, m.y); g.lineTo(x, m.y + m.h); g.stroke();
@@ -1772,11 +1787,11 @@
 
   function drawSafeBackground(g, view) {
     var m = VLAY.map, i, q;
-    g.fillStyle = '#e6efe8';
+    g.fillStyle = '#ecf1e6';
     g.fillRect(m.x, m.y, m.w, m.h);
     if (!view) { vGrid(g, 64); return; }
     if (view.kind === 'korea') {
-      g.fillStyle = '#e2ece9';
+      g.fillStyle = '#dfeae7';
       g.fillRect(m.x, m.y, m.w, m.h);
       vGrid(g, 74);
       g.beginPath();
@@ -1785,17 +1800,17 @@
         if (i) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y);
       }
       g.closePath();
-      g.fillStyle = '#e9efdd';
+      g.fillStyle = '#e6efd6';
       g.fill();
-      g.strokeStyle = '#bfcdb1';
+      g.strokeStyle = '#aec2a0';
       g.lineWidth = 3;
       g.stroke();
       q = view.project(33.38, 126.53);
       g.beginPath();
       if (typeof g.ellipse === 'function') g.ellipse(q.x, q.y, 42, 20, 0, 0, Math.PI * 2);
       else g.arc(q.x, q.y, 26, 0, Math.PI * 2);
-      g.fillStyle = '#e9efdd'; g.fill();
-      g.strokeStyle = '#bfcdb1'; g.stroke();
+      g.fillStyle = '#e6efd6'; g.fill();
+      g.strokeStyle = '#aec2a0'; g.stroke();
     } else {
       vGrid(g, 62);
       var rg = g.createRadialGradient(m.x + m.w / 2, m.y + m.h / 2, 40, m.x + m.w / 2, m.y + m.h / 2, m.w * 0.7);
@@ -1928,25 +1943,36 @@
       }
       g.textAlign = 'left'; g.textBaseline = 'alphabetic';
 
-      /* 장소 이름: 지금 이야기의 핀에만 붙여 글자가 겹치지 않게 한다 */
+      /* 장소 이름: 지금 이야기의 핀에만, 흰 바탕 위에 또박또박 */
       var label = isCur ? String(vSorted[k].place || '') : '';
       if (label) {
         g.font = '700 17px ' + VFONT;
         var tw = g.measureText(label).width;
-        var lx = pt.x - tw / 2, ly = pt.y + 47;
-        var clash = false;
-        for (var ci = 0; ci < labels.length; ci++) {
-          var d = labels[ci];
-          if (Math.abs(d.x - lx) < (d.w + tw) / 2 + 8 && Math.abs(d.y - ly) < 20) { clash = true; break; }
+        var pad = 9, bh = 27, bw = tw + pad * 2;
+        var lx = pt.x - bw / 2, ly = pt.y + 30;
+        for (var pass = 0; pass < 3; pass++) {
+          var hit = false;
+          for (var q2 = 0; q2 < n; q2++) {
+            var o2 = vPins[q2] || vPos[q2];
+            if (!o2 || o2 === pt) continue;
+            var cx2 = Math.max(lx, Math.min(o2.x, lx + bw));
+            var cy2 = Math.max(ly, Math.min(o2.y, ly + bh));
+            var ddx = o2.x - cx2, ddy = o2.y - cy2;
+            if (ddx * ddx + ddy * ddy < 24 * 24) { hit = true; break; }
+          }
+          if (!hit) break;
+          ly += bh + 8;
         }
-        if (!clash) {
-          labels.push({ x: lx, y: ly, w: tw });
-          g.lineWidth = 4;
-          g.strokeStyle = 'rgba(255,255,255,.92)';
-          g.strokeText(label, lx, ly);
-          g.fillStyle = '#2f4a37';
-          g.fillText(label, lx, ly);
-        }
+        g.fillStyle = 'rgba(255,255,255,.9)';
+        pathRound(g, lx, ly, bw, bh, 9);
+        g.fill();
+        g.strokeStyle = 'rgba(160,180,150,.55)';
+        g.lineWidth = 1.5;
+        g.stroke();
+        g.fillStyle = '#2f4a37';
+        g.textAlign = 'left';
+        g.textBaseline = 'alphabetic';
+        g.fillText(label, lx + pad, ly + 19);
       }
     }
 
