@@ -127,6 +127,8 @@
   var theme = 'spring';
   var busy = false;
   var bulletNo = 0;
+  var truncated = false;
+  var MAX_SLIDES = 40;
 
   function setStatus(msg, isError) {
     var el = $('dp-status');
@@ -159,12 +161,12 @@
   }
 
   /* ---------------- 슬라이드 데이터 만들기 ---------------- */
-  function reset() { slides = []; bulletNo = 0; }
+  function reset() { slides = []; bulletNo = 0; truncated = false; }
 
   function addBulletSlides(paragraphs, baseTitle) {
     var chunk = [];
     var n = 0;
-    if (slides.length >= 60) return;
+    if (slides.length >= MAX_SLIDES) { truncated = true; return; }
     function flush(lines) {
       n++;
       bulletNo++;
@@ -182,7 +184,7 @@
   }
 
   function addTableSlides(name, rows) {
-    if (slides.length >= 60) return;
+    if (slides.length >= MAX_SLIDES) { truncated = true; return; }
     var cleaned = rows.filter(function (r) {
       return r && r.some(function (c) { return String(c == null ? '' : c).trim() !== ''; });
     }).map(function (r) {
@@ -193,7 +195,17 @@
     var header = cleaned[0];
     var body = cleaned.slice(1);
     var cols = Math.max.apply(null, cleaned.map(function (r) { return r.length; }));
-    var per = 9;
+    // 칸에 글이 많으면 슬라이드에 들어가게 줄이고, 한 칸이 너무 길면 잘라 준다
+    cleaned = cleaned.map(function (r) {
+      return r.map(function (c) { return c.length > 200 ? c.slice(0, 197) + '…' : c; });
+    });
+    header = cleaned[0];
+    body = cleaned.slice(1);
+    var longest = 0;
+    cleaned.forEach(function (r) {
+      r.forEach(function (c) { if (c.length > longest) longest = c.length; });
+    });
+    var per = longest > 150 ? 4 : (longest > 70 ? 7 : 9);
 
     if (!body.length) {
       slides.push({ type: 'table', title: name || '표', rows: [pad(header, cols)] });
@@ -201,6 +213,7 @@
     }
     var page = 0;
     for (var i = 0; i < body.length; i += per) {
+      if (slides.length >= MAX_SLIDES) { truncated = true; break; }
       page++;
       var part = body.slice(i, i + per).map(function (r) { return pad(r, cols); });
       slides.push({
@@ -405,7 +418,7 @@
       }
       if (!$('dp-title').value) $('dp-title').value = file.name.replace(/\.[^.]+$/, '');
       rebuild();
-      setStatus(slides.length + '장의 슬라이드를 만들었어요. 미리 보기를 확인하고 내려받으세요.');
+      setStatus(slides.length + '장의 슬라이드를 만들었어요. 미리 보기를 확인하고 내려받으세요.' + (truncated ? ' (분량이 많아 앞 ' + MAX_SLIDES + '장까지만 만들었어요)' : ''));
     }).catch(function (err) {
       var msg = '문서를 읽지 못했어요. ';
       if (err && err.message === 'nohwpx') msg += '.hwpx 안에서 본문(section)을 찾지 못했습니다. 한글에서 다시 저장하거나 내용을 붙여 넣어 주세요.';
@@ -580,7 +593,7 @@
         return;
       }
       rebuild();
-      setStatus(slides.length + '장의 슬라이드를 만들었어요. 디자인을 바꿔 보고 내려받으세요.');
+      setStatus(slides.length + '장의 슬라이드를 만들었어요. 디자인을 바꿔 보고 내려받으세요.' + (truncated ? ' (분량이 많아 앞 ' + MAX_SLIDES + '장까지만 만들었어요)' : ''));
     });
 
     $('dp-sample').addEventListener('click', function () {
