@@ -98,14 +98,17 @@ input[type="file"]{width:100%;font-size:16px;padding:10px 0}
   position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#eef1e6;
 }
 #fm-map{width:100%;height:440px}
+#fm-map[hidden]{display:none}
 .map-holder .map-fallback{width:100%;height:440px;display:block}
+.map-holder .map-fallback[hidden]{display:none}
 .map-tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
 .map-legend{font-size:14px;color:var(--muted);margin:10px 0 0}
 .leaflet-container{font:16px/1.5 "Pretendard",system-ui,"Malgun Gothic",sans-serif}
 .fm-pin{
-  display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;
-  background:var(--green);color:#fff;font-weight:800;font-size:16px;border:3px solid #fff;
-  box-shadow:0 2px 6px rgba(30,50,35,.35);
+  display:flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 8px;
+  border-radius:18px;box-sizing:border-box;
+  background:var(--green);color:#fff;font-weight:800;font-size:15px;border:3px solid #fff;
+  box-shadow:0 2px 6px rgba(30,50,35,.35);white-space:nowrap;
 }
 .fm-pin.is-active{background:var(--coral);color:#3b2318;transform:scale(1.18)}
 .fm-pin.is-active,.fm-pin{transition:transform .2s}
