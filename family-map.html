@@ -1027,9 +1027,10 @@
       if (done || token !== panToken) return;
       done = true;
       try { map.off('moveend', open); } catch (e) {}
-      /* 재생 중에는 이름·연도만 짧게 띄우고, 사연은 아래 이야기 판에서 읽는다 */
+      /* 재생 중에는 지금 이야기 하나만 짧게 띄우고, 사연은 아래 이야기 판에서 읽는다 */
       try {
-        if (m.__brief && m.__full) m.setPopupContent(playing ? m.__brief : m.__full);
+        if (playing && sorted[i]) m.setPopupContent(popupHtml({ items: [{ e: sorted[i], n: i + 1 }] }, true));
+        else if (m.__full) m.setPopupContent(m.__full);
       } catch (e) {}
       try { m.openPopup(); } catch (e) {}
     };
