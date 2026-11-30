@@ -1546,7 +1546,7 @@
   var vCanvas = null, vCtx = null, vView = null, vMapLayer = null, vPos = [], vPins = [];
   var vRecorder = null, vStream = null, vMusic = null, vChunks = [];
   var vUrl = null, vBlob = null, vName = '우리가족역사지도.webm';
-  var vRaf = 0, vStart = 0, vSafety = 0;
+  var vRaf = 0, vStart = 0, vSafety = 0, vAc = null, vCfg = null;
 
   function vNow() {
     return (window.performance && window.performance.now) ? window.performance.now() : Date.now();
@@ -2152,14 +2152,11 @@
     o1.stop(at + dur + 0.05); o2.stop(at + dur + 0.05);
   }
 
-  function startPiano(totalMs) {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    var ac;
-    try { ac = new AC(); } catch (e) { return null; }
+  function startPiano(ac, totalMs) {
+    if (!ac) return null;
     var dest = null;
     try { dest = ac.createMediaStreamDestination(); } catch (e) { dest = null; }
-    if (!dest) { try { ac.close(); } catch (e) {} return null; }
+    if (!dest) return null;
     try { if (ac.state === 'suspended' && ac.resume) ac.resume(); } catch (e) {}
 
     var master = ac.createGain();
@@ -2188,7 +2185,7 @@
       }
       pianoNote(ac, master, mtof(ch[2] + 12), at + 1.75, 1.9, 0.045);
     }
-    return { stream: dest.stream, ac: ac };
+    return { stream: dest.stream };
   }
 
   /* --- 녹화 --- */
@@ -2200,18 +2197,89 @@
     } catch (e) { return false; }
   }
 
-  function pickVideoMime(withAudio) {
-    var list = withAudio
-      ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4;codecs=h264,aac',
-         'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
-      : ['video/mp4;codecs=avc1.42E01E', 'video/mp4',
-         'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-    for (var i = 0; i < list.length; i++) {
-      try {
-        if (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(list[i])) return list[i];
-      } catch (e) {}
+  /* 영상 형식 후보: MP4(소리 포함) → WebM(소리 포함) → 소리 없는 MP4/WebM 순서.
+     브라우저가 '지원한다'고 해도 실제로는 인코더가 없어 첫 녹화가 실패하는 경우가 있어
+     (예: Windows에서 MP4+AAC 오류), 짧게 미리 녹화해 보고 되는 형식을 고른다. */
+  function videoConfigs(withMusic) {
+    var list = [];
+    if (withMusic) {
+      list.push({ kind: 'mp4', audio: true, opts: { mimeType: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', videoBitsPerSecond: 4500000, audioBitsPerSecond: 128000 } });
+      list.push({ kind: 'webm', audio: true, opts: { mimeType: 'video/webm;codecs=vp9,opus', videoBitsPerSecond: 4500000, audioBitsPerSecond: 128000 } });
+      list.push({ kind: 'webm', audio: true, opts: { mimeType: 'video/webm;codecs=vp8,opus', videoBitsPerSecond: 4500000, audioBitsPerSecond: 128000 } });
     }
-    return '';
+    list.push({ kind: 'mp4', audio: false, opts: { mimeType: 'video/mp4;codecs=avc1.42E01E', videoBitsPerSecond: 4500000 } });
+    list.push({ kind: 'webm', audio: false, opts: { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 4500000 } });
+    list.push({ kind: 'webm', audio: false, opts: { mimeType: 'video/webm', videoBitsPerSecond: 4500000 } });
+    return list.filter(function (c) {
+      try {
+        if (!window.MediaRecorder.isTypeSupported) return true;
+        return MediaRecorder.isTypeSupported(c.opts.mimeType);
+      } catch (e) { return true; }
+    });
+  }
+
+  /* 0.8초짜리 시험 녹화: 실제로 데이터가 나오는지 확인 */
+  function probeConfig(cfg) {
+    return new Promise(function (resolve) {
+      var done = false;
+      function end(ok) { if (!done) { done = true; resolve(ok); } }
+      var cv = null, stream = null, rec = null, timer = null, paint = null;
+      try {
+        cv = document.createElement('canvas');
+        cv.width = 160; cv.height = 284;
+        var g = cv.getContext('2d');
+        g.fillStyle = '#efe9db'; g.fillRect(0, 0, 160, 284);
+        stream = cv.captureStream(12);
+      } catch (e) { end(false); return; }
+      if (cfg.audio && vAc) {
+        try {
+          var dest = vAc.createMediaStreamDestination();
+          var osc = vAc.createOscillator();
+          var gg = vAc.createGain();
+          gg.gain.value = 0.001;
+          osc.connect(gg); gg.connect(dest); osc.start();
+          stream.addTrack(dest.stream.getAudioTracks()[0]);
+        } catch (e) { end(false); return; }
+      }
+      var got = 0, bad = false;
+      try {
+        rec = new MediaRecorder(stream, cfg.opts);
+      } catch (e) { end(false); return; }
+      rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) got += ev.data.size; };
+      rec.onerror = function () { bad = true; };
+      try { rec.start(150); } catch (e) { end(false); return; }
+      paint = setInterval(function () {
+        try {
+          var gg2 = cv.getContext('2d');
+          gg2.fillStyle = (Date.now() % 200 < 100) ? '#e8e2d2' : '#eee8d8';
+          gg2.fillRect(0, 0, 160, 284);
+        } catch (e) {}
+      }, 70);
+      timer = setTimeout(function () {
+        clearInterval(paint);
+        try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {}
+        setTimeout(function () {
+          if (bad) end('fail');
+          else if (got > 0) end('ok');
+          else end('quiet');   /* 오류는 없었지만 아직 데이터가 없는 경우 */
+        }, 300);
+      }, 900);
+    });
+  }
+
+  function pickWorkingConfig(withMusic) {
+    var list = videoConfigs(withMusic);
+    var i = 0, quietCfg = null;
+    function next() {
+      if (i >= list.length) return Promise.resolve(quietCfg);
+      var cfg = list[i++];
+      return probeConfig(cfg).then(function (st) {
+        if (st === 'ok') return cfg;
+        if (st === 'quiet' && !quietCfg) quietCfg = cfg;
+        return next();
+      }, function () { return next(); });
+    }
+    return next();
   }
 
   function updateVideoProgress(idx, ms) {
@@ -2239,11 +2307,21 @@
     if (pr) pr.disabled = !!on;
   }
 
+  function closeAudioCtx() {
+    var ac = vAc;
+    vAc = null;
+    if (!ac) return;
+    try {
+      var p = ac.close();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
   function failVideo(msg) {
     clearTimeout(vSafety);
     if (vRaf) { try { cancelAnimationFrame(vRaf); } catch (e) {} vRaf = 0; }
-    if (vMusic && vMusic.ac) { try { vMusic.ac.close(); } catch (e) {} }
     vMusic = null;
+    closeAudioCtx();
     if (vRecorder) { vRecorder.onstop = null; vRecorder.ondataavailable = null; }
     try { if (vRecorder && vRecorder.state !== 'inactive') vRecorder.stop(); } catch (e) {}
     vRecorder = null;
@@ -2278,10 +2356,26 @@
     var tx = $('fm-video-text');
     if (tx) tx.textContent = '지도 그림을 준비하고 있어요…';
 
-    var start = function () { beginRecording(); };
+    /* 소리는 사용자가 누른 이 순간에 시작해 두어야 막히지 않는다 */
+    if (!vAc) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) { vAc = new AC(); if (vAc.state === 'suspended' && vAc.resume) vAc.resume(); }
+      } catch (e) { vAc = null; }
+    }
+
+    var step2 = function () {
+      if (tx) tx.textContent = '영상 저장 방식을 확인하고 있어요…';
+      pickWorkingConfig(!!vAc).then(function (cfg) {
+        if (!cfg) { failVideo('이 브라우저에서는 동영상 녹화를 시작할 수 없어요. ‘그림 파일로 저장’을 이용해 주세요.'); return; }
+        beginRecording(cfg);
+      }, function () {
+        failVideo('이 브라우저에서는 동영상 녹화를 시작할 수 없어요. ‘그림 파일로 저장’을 이용해 주세요.');
+      });
+    };
     try {
-      prepareVideoSurface().then(start, start);
-    } catch (e) { start(); }
+      prepareVideoSurface().then(step2, step2);
+    } catch (e) { step2(); }
   }
 
   function prepareVideoSurface() {
@@ -2309,24 +2403,23 @@
     });
   }
 
-  function beginRecording() {
-    var stream = null, rec = null, mime = '', music = null;
+  function beginRecording(cfg) {
+    var stream = null, rec = null, music = null;
+    vCfg = cfg;
     try { stream = vCanvas.captureStream(30); } catch (e) { stream = null; }
     if (!stream) { failVideo('이 브라우저에서는 화면을 녹화할 수 없어요.'); return; }
-    try { music = startPiano(vTotalMs); } catch (e) { music = null; }
-    vMusic = music;
-    if (music && music.stream && stream.addTrack) {
-      try {
-        var at = music.stream.getAudioTracks();
-        for (var i = 0; i < at.length; i++) stream.addTrack(at[i]);
-      } catch (e) {}
+    if (cfg.audio) {
+      try { music = startPiano(vAc, vTotalMs); } catch (e) { music = null; }
+      vMusic = music;
+      if (music && music.stream && stream.addTrack) {
+        try {
+          var at = music.stream.getAudioTracks();
+          for (var i = 0; i < at.length; i++) stream.addTrack(at[i]);
+        } catch (e) {}
+      }
     }
-    mime = pickVideoMime(!!(music && music.stream));
-    var opts = { videoBitsPerSecond: 4500000 };
-    if (mime) opts.mimeType = mime;
-    if (music && music.stream) opts.audioBitsPerSecond = 128000;
     try {
-      rec = new MediaRecorder(stream, opts);
+      rec = new MediaRecorder(stream, cfg.opts);
     } catch (e) {
       try { rec = new MediaRecorder(stream); } catch (e2) { failVideo('이 브라우저에서는 동영상 녹화를 시작할 수 없어요.'); return; }
     }
@@ -2373,8 +2466,8 @@
   function finishVideo() {
     clearTimeout(vSafety);
     if (vRaf) { try { cancelAnimationFrame(vRaf); } catch (e) {} vRaf = 0; }
-    if (vMusic && vMusic.ac) { try { vMusic.ac.close(); } catch (e) {} }
     vMusic = null;
+    closeAudioCtx();
     vBusy = false;
     setVideoBusyUI(false);
 
