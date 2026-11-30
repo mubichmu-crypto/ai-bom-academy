@@ -93,6 +93,8 @@
   async function render() {
     $('font-scale-value').textContent = $('font-scale').value + '%';
     $('print-conditions').textContent = orderConditions();
+    const photomonHint = $('photomon-size-hint');
+    if (photomonHint) photomonHint.textContent = photomonSizeHint();
     const id = ++renderId;
     ready = false;
     editWarning.hidden=true;
@@ -117,6 +119,16 @@
     for (const button of [$('download-banner-png'),$('download-banner-svg')]) button.disabled = !ready;
   }
   function download(blob, name) { const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000); }
+  function photomonSizeHint() {
+    const [w, h] = dimensions();
+    if (!Number.isFinite(w) || !Number.isFinite(h)) return '규격을 확인해 주세요.';
+    const parts = [];
+    if ([70, 90, 120].includes(h)) parts.push(`지금 규격 ${w} × ${h}cm는 비즈프린트에서 폭 ${h}cm · 길이 ${w}cm로 주문합니다.`);
+    else parts.push(`지금 규격 ${w} × ${h}cm는 비즈프린트 당일출고 현수막의 폭(70·90·120cm)에 없습니다. 주문 전에 ${h}cm 폭 주문 가능 여부를 업체에 확인하세요.`);
+    if (w > 800) parts.push('길이는 800cm까지만 주문할 수 있습니다.');
+    else if (w < 100) parts.push('길이는 100cm부터 주문할 수 있습니다.');
+    return parts.join(' ');
+  }
   function orderConditions() { const [w,h]=dimensions(); return `현수막 인쇄 주문\n규격: ${w} × ${h}cm\n수량: 1장\n마감: 양쪽 막대 끼우기\n부자재: 설치용 끈 포함\n금속링(아일렛): 불필요\n배송: 택배\n업체별 마감 가능 여부·파일 접수 규격·최종 가격은 주문 전 확인`; }
   $('copy-print-conditions').addEventListener('click',()=>copy(orderConditions(),'print-copy-status'));
   ['banner-font','font-scale','banner-background'].forEach(id=>$(id).addEventListener('input',render));
