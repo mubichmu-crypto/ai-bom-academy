@@ -6,9 +6,9 @@
 <title>한글이나 엑셀 주면 파워포인트 만들기 | AI봄</title>
 <meta name="description" content="엑셀(.xlsx·.csv)이나 한글(.hwpx) 문서, 또는 붙여 넣은 글을 실제 파워포인트(.pptx) 파일로 만들어 주는 무료 도구입니다. 브라우저에서 바로 미리 보기와 저장이 됩니다.">
 <link rel="stylesheet" href="assets/life-tools.css?v=20261130-doc2ppt">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer onerror="window.__libFail=(window.__libFail||[]).concat('xlsx')"></script>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer onerror="window.__libFail=(window.__libFail||[]).concat('jszip')"></script>
-<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer onerror="window.__libFail=(window.__libFail||[]).concat('pptxgen')"></script>
+<script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="window.__libFail=(window.__libFail||[]).concat('xlsx')"></script>
+<script async src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" onerror="window.__libFail=(window.__libFail||[]).concat('jszip')"></script>
+<script async src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" onerror="window.__libFail=(window.__libFail||[]).concat('pptxgen')"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -139,6 +139,17 @@
     var missing = [];
     if (!window.PptxGenJS) missing.push('파워포인트 만들기');
     return { ok: missing.length === 0, missing: missing, failed: fail };
+  }
+
+  function waitFor(check, timeout) {
+    return new Promise(function (resolve) {
+      var t0 = Date.now();
+      (function tick() {
+        if (check()) return resolve(true);
+        if (Date.now() - t0 > timeout) return resolve(false);
+        setTimeout(tick, 250);
+      })();
+    });
   }
 
   function readerReady(kind) {
@@ -368,8 +379,15 @@
       setStatus('구형 .hwp 파일이에요. 한글에서 .hwpx로 저장하거나, 내용을 복사해 붙여 넣어 주세요.', true);
       return;
     }
-    var need = readerReady(kind);
-    if (need) { setStatus(need, true); return; }
+    var loaded = kind === 'excel' ? !!window.XLSX : !!window.JSZip;
+    if (!loaded) {
+      setStatus('문서를 읽는 도구를 불러오는 중이에요… 잠시만 기다려 주세요.');
+      waitFor(function () { return kind === 'excel' ? !!window.XLSX : !!window.JSZip; }, 20000).then(function (ok) {
+        if (ok) { handleFile(file); return; }
+        setStatus(readerReady(kind), true);
+      });
+      return;
+    }
 
     setStatus('문서를 읽는 중이에요…');
     var job;
@@ -444,8 +462,14 @@
   /* ---------------- PPTX 만들기 ---------------- */
   function buildPptx() {
     if (busy) return;
-    var libs = libsReady();
-    if (!libs.ok) { setStatus('도구를 불러오지 못했어요 (' + libs.missing.join(', ') + '). 인터넷 연결을 확인해 주세요.', true); return; }
+    if (!window.PptxGenJS) {
+      setStatus('내려받기 도구를 불러오는 중이에요… 잠시만 기다려 주세요.');
+      waitFor(function () { return !!window.PptxGenJS; }, 20000).then(function (ok) {
+        if (ok) buildPptx();
+        else setStatus('내려받기 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.', true);
+      });
+      return;
+    }
     if (!slides.length) { setStatus('먼저 슬라이드 미리 보기를 만들어 주세요.', true); return; }
 
     busy = true;
@@ -591,7 +615,7 @@
   else boot();
   window.addEventListener('load', function () {
     var libs = libsReady();
-    if (!libs.ok) setStatus('내려받기 도구(' + libs.missing.join(', ') + ')를 불러오지 못했어요. 미리 보기는 되지만 파일 저장은 안 됩니다. 인터넷 연결을 확인해 주세요.', true);
+    if (!libs.ok) setStatus('내려받기 도구를 아직 불러오는 중이에요. 인터넷이 느리면 조금 걸릴 수 있습니다.', true);
   });
 })();
 </script>

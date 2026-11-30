@@ -7,7 +7,7 @@
 <meta name="description" content="가족 이름, 지역, 연도, 한 줄 사연만 넣으면 지도 위에 번호 마커와 이동 경로가 그려지고, 이야기 재생과 이미지 저장까지 되는 무료 도구입니다.">
 <link rel="stylesheet" href="assets/life-tools.css?v=20261130-family">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="window.__leafletFailed=true"></script>
+<script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="window.__leafletFailed=true"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -836,10 +836,18 @@
     $('fm-image').addEventListener('click', saveImage);
     $('fm-print').addEventListener('click', function () { window.print(); });
 
-    if (window.L && !window.__leafletFailed) initMap(); else drawFallback();
+    if (window.L && !window.__leafletFailed) initMap(); else { drawFallback(); tryUpgrade(); }
   }
 
   function onLoad() { initMap(); if (mapReady) renderMap(); }
+
+  /* 네트워크가 느려 지도 라이브러리가 늦게 와도, 오면 약식 지도에서 실제 지도로 바꾼다 */
+  var upgradeTries = 0;
+  function tryUpgrade() {
+    if (mapReady || upgradeTries++ > 40) return;
+    if (window.L && !window.__leafletFailed) { initMap(); renderMap(); return; }
+    setTimeout(tryUpgrade, 500);
+  }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
