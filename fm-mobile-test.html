@@ -23,7 +23,9 @@
   </div>
 </div>
 <script>
-  /* B: Leaflet을 못 불러온 환경을 흥내 낸다 */
+  var stamp = Date.now();
+  document.getElementById('frameA').src = 'family-map.html?m=' + stamp;
+  /* B: Leaflet을 못 불어온 환경을 홍내 낸다 */</new_string>
   fetch('family-map.html?v=' + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
     var out = t.replace(/<script[^>]*unpkg\.com\/leaflet[^>]*><\/script>/g, '');
     document.getElementById('frameB').srcdoc = out;
