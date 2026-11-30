@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>리얼 가족 역사 지도 만들기 | AI봄</title>
-<meta name="description" content="가족 이름, 지역, 연도, 한 줄 사연만 넣으면 지도 위에 번호 마커와 이동 경로가 그려지고, 이야기 재생과 이미지 저장까지 되는 무료 도구입니다.">
-<link rel="stylesheet" href="assets/life-tools.css?v=20261201-family3">
+<meta name="description" content="가족 이름, 지역, 연도, 한 줄 사연만 넣으면 지도 위에 번호 마커와 이동 경로가 그려지고, 이야기 재생·그림 저장·동영상 저장까지 되는 무료 도구입니다.">
+<link rel="stylesheet" href="assets/life-tools.css?v=20261201-family5">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="window.__leafletFailed=true"></script>
 </head>
@@ -29,7 +29,7 @@
     <section class="tool-hero">
       <p class="kicker">무료 · 로그인 없이 · 내 기기에서 만들고 저장</p>
       <h1>리얼 가족 역사 지도 만들기</h1>
-      <p>가족의 이름, 살던 지역, 그해의 연도, 한 줄 사연을 적어 보세요. 연도 순서대로 지도 위에 번호가 찍히고, 한 곳에서 다른 곳으로 옮겨 간 길이 점선으로 이어집니다. 만든 지도는 그림 파일로 저장하거나 그대로 인쇄할 수 있어요.</p>
+      <p>가족의 이름, 살던 지역, 그해의 연도, 한 줄 사연을 적어 보세요. 연도 순서대로 지도 위에 번호가 찍히고, 한 곳에서 다른 곳으로 옮겨 간 길이 점선으로 이어집니다. 만든 지도는 그림 파일로 저장하거나 그대로 인쇄할 수 있고, 가족에게 보여 줄 <strong>동영상</strong>으로도 만들 수 있어요.</p>
     </section>
 
     <div class="tool-layout">
@@ -105,7 +105,13 @@
           <button type="button" class="btn primary" id="fm-play">▶ 이야기 재생</button>
           <button type="button" class="btn" id="fm-stop" disabled>■ 멈춤</button>
           <button type="button" class="btn" id="fm-image">그림 파일로 저장</button>
+          <button type="button" class="btn" id="fm-video">🎬 동영상으로 저장</button>
           <button type="button" class="btn" id="fm-print">인쇄하기</button>
+        </div>
+
+        <div class="fm-video-progress" id="fm-video-progress" hidden>
+          <div class="fm-video-bar" aria-hidden="true"><span id="fm-video-fill"></span></div>
+          <p class="fm-video-text" id="fm-video-text" role="status" aria-live="polite">동영상을 준비하고 있어요…</p>
         </div>
 
         <div class="fm-player" id="fm-player" hidden>
@@ -140,21 +146,41 @@
   </div>
 </main>
 
-<div class="fm-save-modal" id="fm-save-modal" hidden role="dialog" aria-modal="true" aria-labelledby="fm-save-title">
+<dialog class="fm-save-modal" id="fm-save-modal" aria-labelledby="fm-save-title" hidden>
   <div class="fm-save-inner">
+    <button type="button" class="fm-modal-x" id="fm-save-x" aria-label="닫기">✕</button>
     <h3 id="fm-save-title">그림이 완성됐어요</h3>
     <p class="fm-save-help" id="fm-save-help">아래 그림을 <strong>길게 눌러</strong> ‘이미지 저장’을 고르면 사진첩에 저장됩니다. 저장이 안 되면 이 화면을 캡처해도 좋아요.</p>
     <div class="fm-save-btns">
       <button type="button" class="btn small primary" id="fm-save-retry">한 번 더 저장</button>
+      <button type="button" class="btn small" id="fm-save-share" hidden>사진첩에 저장·공유</button>
       <a class="btn small" id="fm-save-open" target="_blank" rel="noopener">새 창에서 열기</a>
       <button type="button" class="btn small" id="fm-save-close">닫기</button>
     </div>
     <div class="fm-save-imgbox"><img id="fm-save-img" alt="가족 역사 지도 그림 미리보기"></div>
+    <p class="fm-player-note" id="fm-save-note"></p>
   </div>
-</div>
+</dialog>
 
-<div class="fm-save-modal" id="fm-text-modal" hidden role="dialog" aria-modal="true" aria-labelledby="fm-text-title">
+<dialog class="fm-save-modal" id="fm-video-modal" aria-labelledby="fm-video-title" hidden>
   <div class="fm-save-inner">
+    <button type="button" class="fm-modal-x" id="fm-video-x" aria-label="닫기">✕</button>
+    <h3 id="fm-video-title">동영상이 완성됐어요</h3>
+    <p class="fm-save-help" id="fm-video-help">저장을 시작했어요. 아래에서 재생해 확인하고, 휴대폰 사진첩·파일 앱에 없다면 <strong>‘한 번 더 저장’</strong>이나 <strong>‘사진첩에 저장·공유’</strong>를 눌러 주세요.</p>
+    <div class="fm-save-btns">
+      <button type="button" class="btn small primary" id="fm-video-retry">한 번 더 저장</button>
+      <button type="button" class="btn small" id="fm-video-share" hidden>사진첩에 저장·공유</button>
+      <a class="btn small" id="fm-video-open" target="_blank" rel="noopener">새 창에서 열기</a>
+      <button type="button" class="btn small" id="fm-video-close">닫기</button>
+    </div>
+    <div class="fm-save-imgbox"><video id="fm-video-el" controls playsinline preload="metadata"></video></div>
+    <p class="fm-player-note" id="fm-video-note"></p>
+  </div>
+</dialog>
+
+<dialog class="fm-save-modal" id="fm-text-modal" aria-labelledby="fm-text-title" hidden>
+  <div class="fm-save-inner">
+    <button type="button" class="fm-modal-x" id="fm-text-x" aria-label="닫기">✕</button>
     <h3 id="fm-text-title">이야기 전부 글자로</h3>
     <p class="fm-save-help">아래 글자를 길게 눌러 복사하면 메모·카카오톡·메일 어디에든 붙여 넣어 보관할 수 있어요.</p>
     <div class="fm-save-btns">
@@ -164,7 +190,7 @@
     <textarea id="fm-text-body" class="fm-text-body" readonly aria-label="가족 이야기 전체 글자"></textarea>
     <p class="fm-player-note" id="fm-text-note"></p>
   </div>
-</div>
+</dialog>
 
 <footer class="site-foot">
   <div class="wrap foot-row">
@@ -360,6 +386,68 @@
   var draftEditingId = null;
 
   var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- 결과 창(모달) 공통 ----------
+     모바일 인앱 브라우저에서도 단추가 반드시 눌리도록
+     1) <dialog>가 있으면 화면 맨 위 층(top layer)에 띄운다
+     2) 없으면 예전처럼 fixed 틀에 띄운다
+     3) click이 오지 않는 브라우저를 위해 touchend 보조를 붙인다 */
+  function modalOpen(el) {
+    if (!el) return false;
+    var native = false;
+    el.hidden = false;
+    try {
+      if (typeof el.showModal === 'function' && !el.open) { el.showModal(); native = true; }
+    } catch (e) { native = false; }
+    if (!native) {
+      el.setAttribute('open', '');
+      try { document.body.classList.add('fm-modal-open'); } catch (e) {}
+    }
+    return native;
+  }
+
+  function modalClose(el) {
+    if (!el) return;
+    try { if (typeof el.close === 'function' && el.open) el.close(); } catch (e) {}
+    try { el.removeAttribute('open'); } catch (e) {}
+    el.hidden = true;
+    try {
+      if (!document.querySelector('.fm-save-modal[open]')) document.body.classList.remove('fm-modal-open');
+    } catch (e) {}
+  }
+
+  /* 단추 누름: click + (click이 안 오는 환경을 위한) touchend 보조 */
+  function bindTap(el, fn) {
+    if (!el || !el.addEventListener) return;
+    var last = 0;
+    var run = function (ev) {
+      var now = Date.now();
+      if (now - last < 500) return;
+      last = now;
+      try { fn(ev); } catch (e) {}
+    };
+    el.addEventListener('click', run);
+    var sx = 0, sy = 0, moved = false, seq = 0;
+    el.addEventListener('touchstart', function (ev) {
+      moved = false; seq++;
+      var t = ev.touches && ev.touches[0];
+      if (t) { sx = t.clientX; sy = t.clientY; }
+    }, { passive: true });
+    el.addEventListener('touchmove', function (ev) {
+      var t = ev.touches && ev.touches[0];
+      if (!t) return;
+      if (Math.abs(t.clientX - sx) > 12 || Math.abs(t.clientY - sy) > 12) moved = true;
+    }, { passive: true });
+    el.addEventListener('touchend', function () {
+      if (moved) return;
+      var my = seq;
+      setTimeout(function () {
+        if (my !== seq) return;
+        if (Date.now() - last < 500) return;   /* click이 이미 처리됨 */
+        run(null);
+      }, 420);
+    }, { passive: true });
+  }
 
   function uid() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
@@ -885,16 +973,17 @@
     }
   }
 
+  var KOREA_OUTLINE = [
+    [38.62,128.36],[38.31,127.55],[38.10,127.10],[37.95,126.70],[37.77,126.68],[37.70,126.40],
+    [37.45,126.60],[37.20,126.55],[36.95,126.20],[36.75,126.13],[36.50,126.45],[36.10,126.70],
+    [35.75,126.50],[35.35,126.45],[34.95,126.45],[34.79,126.38],[34.55,126.55],[34.30,126.75],
+    [34.20,127.20],[34.40,127.60],[34.45,127.80],[34.60,128.10],[34.70,128.30],[34.85,128.45],
+    [34.88,128.60],[35.05,129.05],[35.35,129.35],[35.50,129.45],[35.85,129.50],[36.05,129.42],
+    [36.50,129.45],[37.00,129.45],[37.50,129.30],[37.90,129.00],[38.20,128.70],[38.45,128.50]
+  ];
+
   function koreaPath(proj) {
-    var pts = [
-      [38.62,128.36],[38.31,127.55],[38.10,127.10],[37.95,126.70],[37.77,126.68],[37.70,126.40],
-      [37.45,126.60],[37.20,126.55],[36.95,126.20],[36.75,126.13],[36.50,126.45],[36.10,126.70],
-      [35.75,126.50],[35.35,126.45],[34.95,126.45],[34.79,126.38],[34.55,126.55],[34.30,126.75],
-      [34.20,127.20],[34.40,127.60],[34.45,127.80],[34.60,128.10],[34.70,128.30],[34.85,128.45],
-      [34.88,128.60],[35.05,129.05],[35.35,129.35],[35.50,129.45],[35.85,129.50],[36.05,129.42],
-      [36.50,129.45],[37.00,129.45],[37.50,129.30],[37.90,129.00],[38.20,128.70],[38.45,128.50]
-    ];
-    return pts.map(function (p, i) {
+    return KOREA_OUTLINE.map(function (p, i) {
       var q = proj(p[0], p[1]);
       return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
     }).join(' ') + ' Z';
@@ -1291,17 +1380,11 @@
     g.fillStyle = '#7b8770'; g.font = '22px "Malgun Gothic",sans-serif';
     g.fillText('AI봄 · 리얼 가족 역사 지도 만들기', 70, H - 40);
 
-    var dataUrl = null;
-    try { dataUrl = cv.toDataURL('image/png'); } catch (err) { dataUrl = null; }
-    if (!dataUrl) {
-      mapNote('그림을 만들지 못했어요. ‘인쇄하기’를 누르면 PDF로 저장할 수 있어요.', true);
-      return;
-    }
-    var tried = tryDownloadImage(dataUrl);
-    openSaveModal(dataUrl, tried);
+    finishImageCanvas(cv);
   }
 
   var lastImageUrl = null;
+  var lastImageBlob = null;
   var IMAGE_NAME = '우리가족역사지도.png';
 
   function dataUrlToBlob(d) {
@@ -1316,58 +1399,1041 @@
     } catch (e) { return null; }
   }
 
-  function tryDownloadImage(dataUrl) {
-    var url = dataUrl, revoke = false;
-    try {
-      var blob = dataUrlToBlob(dataUrl);
-      if (blob && window.URL && URL.createObjectURL) { url = URL.createObjectURL(blob); revoke = true; }
-    } catch (e) {}
+  /* 캔버스 → Blob. 큰 data URL을 화면에 붙이면 인앱 브라우저가 멈추는 일이 있어 Blob만 쓴다 */
+  function finishImageCanvas(cv) {
+    function useBlob(blob) {
+      if (!blob) { mapNote('그림을 만들지 못했어요. ‘인쇄하기’를 누르면 PDF로 저장할 수 있어요.', true); return; }
+      setLastImage(blob);
+      var tried = tryDownloadBlob(blob, IMAGE_NAME);
+      openSaveModal(tried);
+    }
+    function fromDataUrl() {
+      var d = null;
+      try { d = cv.toDataURL('image/png'); } catch (e) { d = null; }
+      useBlob(d ? dataUrlToBlob(d) : null);
+    }
+    if (typeof cv.toBlob === 'function') {
+      try {
+        cv.toBlob(function (b) { if (b) useBlob(b); else fromDataUrl(); }, 'image/png');
+        return;
+      } catch (e) { /* 아래 data URL 방식으로 */ }
+    }
+    fromDataUrl();
+  }
+
+  function setLastImage(blob) {
+    lastImageBlob = blob;
+    if (lastImageUrl) { try { URL.revokeObjectURL(lastImageUrl); } catch (e) {} }
+    lastImageUrl = null;
+    try { lastImageUrl = URL.createObjectURL(blob); } catch (e) { lastImageUrl = null; }
+  }
+
+  function tryDownloadBlob(blob, name) {
+    if (!blob) return false;
+    var url = null;
+    try { url = URL.createObjectURL(blob); } catch (e) { url = null; }
+    if (!url) return false;
     try {
       var a = document.createElement('a');
       a.href = url;
-      a.download = IMAGE_NAME;
+      a.download = name;
       a.rel = 'noopener';
       a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
       setTimeout(function () {
         try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
-        if (revoke) { try { URL.revokeObjectURL(url); } catch (e) {} }
-      }, 5000);
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 8000);
       return true;
     } catch (e) { return false; }
   }
 
-  function openSaveModal(dataUrl, tried) {
-    lastImageUrl = dataUrl;
+  /* 사진첩에 저장·공유 (인앱 브라우저에서 다운로드가 막힐 때 쓸 길) */
+  function canShareBlob(blob, name) {
+    try {
+      if (!blob || !navigator.canShare || !navigator.share || !window.File) return false;
+      var f = new window.File([blob], name, { type: blob.type || 'application/octet-stream' });
+      return !!navigator.canShare({ files: [f] });
+    } catch (e) { return false; }
+  }
+
+  function updateShareButton(btn, blob, name, label) {
+    if (!btn) return;
+    btn.__blob = blob || null;
+    btn.__name = name || 'aibom';
+    if (canShareBlob(blob, name)) {
+      btn.hidden = false;
+      btn.textContent = label || '사진첩에 저장·공유';
+    } else {
+      btn.hidden = true;
+    }
+  }
+
+  function shareBlob(btn) {
+    var blob = btn && btn.__blob;
+    if (!blob) return;
+    var note = $('fm-save-note');
+    try {
+      var f = new window.File([blob], btn.__name || 'aibom', { type: blob.type || 'application/octet-stream' });
+      var p = navigator.share({ files: [f], title: '우리 가족 역사 지도' });
+      if (p && p.catch) p.catch(function () { if (note) note.textContent = '공유 창을 열지 못했어요. ‘한 번 더 저장’을 눌러 보세요.'; });
+    } catch (e) {
+      if (note) note.textContent = '이 브라우저에서는 공유가 막혀 있어요. ‘한 번 더 저장’을 눌러 보세요.';
+    }
+  }
+
+  function openSaveModal(tried) {
     var modal = $('fm-save-modal');
     if (!modal) return;
-    $('fm-save-img').src = dataUrl;
+    var img = $('fm-save-img');
+    if (img && lastImageUrl) img.src = lastImageUrl;
     var open = $('fm-save-open');
-    open.href = dataUrl;
-    open.setAttribute('download', IMAGE_NAME);
-    $('fm-save-help').textContent = tried
-      ? '저장을 시작했어요. 사진첩에 안 보이면 아래 그림을 길게 눌러 ‘이미지 저장’을 골라 주세요.'
-      : '아래 그림을 길게 눌러 ‘이미지 저장’(또는 ‘사진에 저장’)을 골라 주세요. 화면을 캡처해도 좋아요.';
-    modal.hidden = false;
-    try { document.body.style.overflow = 'hidden'; } catch (e) {}
+    if (open && lastImageUrl) {
+      open.href = lastImageUrl;
+      open.setAttribute('download', IMAGE_NAME);
+    }
+    var help = $('fm-save-help');
+    if (help) {
+      help.innerHTML = tried
+        ? '저장을 시작했어요. 사진첩에 안 보이면 아래 그림을 길게 눌러 <strong>‘이미지 저장’</strong>을 골라 주세요.'
+        : '아래 그림을 길게 눌러 <strong>‘이미지 저장’</strong>(또는 ‘사진에 저장’)을 골라 주세요. 화면을 캡처해도 좋아요.';
+    }
+    updateShareButton($('fm-save-share'), lastImageBlob, IMAGE_NAME, '사진첩에 저장·공유');
+    var note = $('fm-save-note');
+    if (note) note.textContent = '';
+    modalOpen(modal);
     mapNote('그림을 만들었어요. 미리보기에서 저장할 수 있어요.');
-    var close = $('fm-save-close');
-    if (close && close.focus) { try { close.focus(); } catch (e) {} }
   }
 
   function closeSaveModal() {
     var modal = $('fm-save-modal');
     if (!modal) return;
-    modal.hidden = true;
-    try { document.body.style.overflow = ''; } catch (e) {}
+    modalClose(modal);
     var img = $('fm-save-img');
     if (img) img.removeAttribute('src');
+  }
+
+  function retryImageDownload() {
+    var ok = tryDownloadBlob(lastImageBlob, IMAGE_NAME);
+    var note = $('fm-save-note');
+    if (note) note.textContent = ok
+      ? '저장을 다시 시작했어요. 사진첩·파일 앱을 확인해 주세요.'
+      : '이 브라우저에서는 내려받기가 막혀 있어요. 그림을 길게 눌러 저장해 주세요.';
   }
 
   function clip(s, n) {
     s = String(s || '').replace(/\s+/g, ' ');
     return s.length > n ? s.slice(0, n - 1) + '…' : s;
+  }
+
+  /* ---------- 동영상으로 저장 (Canvas + MediaRecorder) ----------
+     서버 없이 브라우저 안에서만 만든다.
+     - 720×1280 세로형, 위에 제목, 가운데 지도(점선 경로·번호 핀), 아래 자막 카드
+     - 잔잔한 피아노 코드를 Web Audio로 만들어 영상 소리로 함께 담는다
+     - MP4를 지원하면 MP4, 아니면 WebM으로 저장 */
+  var V_W = 720, V_H = 1280;
+  var VFONT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+  var VLAY = {
+    map: { x: 44, y: 204, w: 632, h: 566 },
+    card: { x: 44, y: 796, w: 632, h: 352 },
+    bar: { x: 44, y: 1168, w: 632, h: 8 },
+    foot: 1216
+  };
+
+  var vBusy = false;
+  var vSorted = [], vScenes = [], vDurs = [], vTotalMs = 0;
+  var vCanvas = null, vCtx = null, vView = null, vMapLayer = null, vPos = [], vPins = [];
+  var vRecorder = null, vStream = null, vMusic = null, vChunks = [];
+  var vUrl = null, vBlob = null, vName = '우리가족역사지도.webm';
+  var vRaf = 0, vStart = 0, vSafety = 0;
+
+  function vNow() {
+    return (window.performance && window.performance.now) ? window.performance.now() : Date.now();
+  }
+  function vEase(t) { t = Math.max(0, Math.min(1, t)); return 1 - Math.pow(1 - t, 2.2); }
+  function clamp01(t) { return Math.max(0, Math.min(1, t)); }
+
+  function pathRound(g, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    g.beginPath();
+    if (typeof g.roundRect === 'function') {
+      try { g.roundRect(x, y, w, h, r); return; } catch (e) {}
+    }
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y); g.arcTo(x + w, y, x + w, y + r, r);
+    g.lineTo(x + w, y + h - r); g.arcTo(x + w, y + h, x + w - r, y + h, r);
+    g.lineTo(x + r, y + h); g.arcTo(x, y + h, x, y + h - r, r);
+    g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r);
+    g.closePath();
+  }
+
+  function wrapLines(g, text, maxW, maxLines) {
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!t) return [];
+    var lines = [], line = '', i, ch, test;
+    for (i = 0; i < t.length; i++) {
+      ch = t.charAt(i);
+      test = line + ch;
+      if (g.measureText(test).width > maxW && line) {
+        lines.push(line);
+        line = ch;
+        if (lines.length >= maxLines) break;
+      } else { line = test; }
+    }
+    if (lines.length < maxLines && line) lines.push(line);
+    if (lines.length >= maxLines && i < t.length) {
+      var last = lines[maxLines - 1];
+      while (last.length > 1 && g.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+      lines[maxLines - 1] = last + '…';
+    }
+    return lines;
+  }
+
+  /* --- 좌표 → 화면 --- */
+  function wX(lng, z) { return (lng + 180) / 360 * 256 * Math.pow(2, z); }
+  function wY(lat, z) {
+    var s = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180);
+    return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * Math.pow(2, z);
+  }
+  function wLat(y, z) {
+    var n = Math.PI - 2 * Math.PI * y / (256 * Math.pow(2, z));
+    return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  }
+  function wLng(x, z) { return x / (256 * Math.pow(2, z)) * 360 - 180; }
+
+  function chooseTileView(pts) {
+    var lats = [], lngs = [];
+    pts.forEach(function (p) { if (p) { lats.push(p[0]); lngs.push(p[1]); } });
+    if (!lats.length) return null;
+    var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+    var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
+    var padLat = Math.max((maxLat - minLat) * 0.35, 0.55);
+    var padLng = Math.max((maxLng - minLng) * 0.35, 0.55);
+    minLat -= padLat; maxLat += padLat; minLng -= padLng; maxLng += padLng;
+    var m = VLAY.map, z, zz = null;
+    for (z = 11; z >= 3; z--) {
+      if ((wX(maxLng, z) - wX(minLng, z)) <= m.w && (wY(minLat, z) - wY(maxLat, z)) <= m.h) { zz = z; break; }
+    }
+    if (zz == null) return null;
+    var cx = (wX(minLng, zz) + wX(maxLng, zz)) / 2;
+    var cy = (wY(minLat, zz) + wY(maxLat, zz)) / 2;
+    var ox = cx - m.w / 2, oy = cy - m.h / 2;
+    return {
+      kind: 'tile', z: zz, ox: ox, oy: oy,
+      project: function (lat, lng) {
+        return { x: m.x + wX(lng, zz) - ox, y: m.y + wY(lat, zz) - oy };
+      }
+    };
+  }
+
+  /* 실제 지도 타일: crossOrigin으로 받아 온 타일만 그린다. 하나라도 실패하면 통째로 쓰지 않고
+     안전한 약식 지도로 바꿔 화면이 '오염(tainted)'되는 일이 절대 없게 한다. */
+  function loadTileLayer(view) {
+    return new Promise(function (resolve) {
+      var m = VLAY.map, z = view.z, settled = false;
+      function finish(val) { if (settled) return; settled = true; resolve(val); }
+      var timer = setTimeout(function () { finish(null); }, 4500);
+      var tx0 = Math.floor(view.ox / 256), tx1 = Math.floor((view.ox + m.w - 1) / 256);
+      var ty0 = Math.floor(view.oy / 256), ty1 = Math.floor((view.oy + m.h - 1) / 256);
+      if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 30) { clearTimeout(timer); finish(null); return; }
+      var cv = document.createElement('canvas');
+      cv.width = m.w; cv.height = m.h;
+      var g = cv.getContext('2d');
+      var left = (tx1 - tx0 + 1) * (ty1 - ty0 + 1), bad = false;
+      function oneDone(isBad) {
+        if (isBad) bad = true;
+        left--;
+        if (left > 0) return;
+        clearTimeout(timer);
+        finish(bad ? null : cv);
+      }
+      for (var tx = tx0; tx <= tx1; tx++) {
+        for (var ty = ty0; ty <= ty1; ty++) {
+          (function (tx, ty) {
+            var urls = [
+              'https://a.tile.openstreetmap.org/' + z + '/' + tx + '/' + ty + '.png',
+              'https://b.tile.openstreetmap.org/' + z + '/' + tx + '/' + ty + '.png',
+              'https://tile.openstreetmap.org/' + z + '/' + tx + '/' + ty + '.png'
+            ];
+            var tries = 0;
+            var img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = function () {
+              try { if (img.naturalWidth) g.drawImage(img, tx * 256 - view.ox, ty * 256 - view.oy); }
+              catch (e) { oneDone(true); return; }
+              oneDone(false);
+            };
+            img.onerror = function () {
+              tries++;
+              if (tries < urls.length) { img.src = urls[tries]; return; }
+              oneDone(true);
+            };
+            img.src = urls[0];
+          })(tx, ty);
+        }
+      }
+    });
+  }
+
+  /* 같은 자리에 겹치는 번호 핀은 작은 원 위로 흩어 놓아 숫자가 다 보이게 한다 */
+  function layoutPins(pos) {
+    var n = pos.length, i, j;
+    var parent = [];
+    for (i = 0; i < n; i++) parent.push(i);
+    function find(a) { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; }
+    function uni(a, b) { var ra = find(a), rb = find(b); if (ra !== rb) parent[rb] = ra; }
+    for (i = 0; i < n; i++) {
+      if (!pos[i]) continue;
+      for (j = i + 1; j < n; j++) {
+        if (!pos[j]) continue;
+        var dx = pos[j].x - pos[i].x, dy = pos[j].y - pos[i].y;
+        if (Math.sqrt(dx * dx + dy * dy) < 58) uni(i, j);
+      }
+    }
+    var groups = {}, order = [];
+    for (i = 0; i < n; i++) {
+      if (!pos[i]) continue;
+      var r = find(i);
+      if (!groups[r]) { groups[r] = []; order.push(r); }
+      groups[r].push(i);
+    }
+    var out = [];
+    for (i = 0; i < n; i++) out.push(null);
+    for (i = 0; i < order.length; i++) {
+      var mem = groups[order[i]];
+      if (mem.length === 1) {
+        var k = mem[0];
+        out[k] = { x: pos[k].x, y: pos[k].y, ax: pos[k].x, ay: pos[k].y, alone: true };
+        continue;
+      }
+      var cx = 0, cy = 0;
+      for (j = 0; j < mem.length; j++) { cx += pos[mem[j]].x; cy += pos[mem[j]].y; }
+      cx /= mem.length; cy /= mem.length;
+      var rad = mem.length === 2 ? 36 : (mem.length === 3 ? 44 : 50);
+      for (j = 0; j < mem.length; j++) {
+        var a = -Math.PI / 2 + j * (2 * Math.PI / mem.length);
+        out[mem[j]] = {
+          x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad,
+          ax: cx, ay: cy, alone: false
+        };
+      }
+    }
+    return out;
+  }
+
+  /* 지도 타일을 못 쓰는 환경에서도 안전하게 그리는 약식 지도 */
+  function makeSafeView(pts) {
+    var m = VLAY.map;
+    var lats = [], lngs = [], allKorea = true;
+    pts.forEach(function (p) {
+      if (!p) return;
+      lats.push(p[0]); lngs.push(p[1]);
+      if (!(p[0] >= 32.9 && p[0] <= 39.0 && p[1] >= 124.0 && p[1] <= 132.0)) allKorea = false;
+    });
+    if (!lats.length) {
+      return { kind: 'grid', project: function (lat, lng) { return { x: m.x + m.w / 2, y: m.y + m.h / 2 }; } };
+    }
+    var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+    var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
+    if (allKorea && (maxLat - minLat) >= 0.9 && (maxLng - minLng) >= 0.9) {
+      return {
+        kind: 'korea',
+        project: function (lat, lng) {
+          return { x: m.x + (lng - 124.0) / 8.0 * m.w, y: m.y + (38.9 - lat) / 5.9 * m.h };
+        }
+      };
+    }
+    var spanLat = Math.max(maxLat - minLat, 0.45) * 1.35;
+    var spanLng = Math.max(maxLng - minLng, 0.45) * 1.35;
+    var cLat = (minLat + maxLat) / 2, cLng = (minLng + maxLng) / 2;
+    var sx = m.w / spanLng, sy = m.h / spanLat, s = Math.min(sx, sy) * 0.86;
+    return {
+      kind: 'grid',
+      project: function (lat, lng) {
+        return { x: m.x + m.w / 2 + (lng - cLng) * s, y: m.y + m.h / 2 - (lat - cLat) * s };
+      }
+    };
+  }
+
+  function vGrid(g, step) {
+    var m = VLAY.map;
+    g.save();
+    g.strokeStyle = 'rgba(150,170,150,.22)';
+    g.lineWidth = 1.5;
+    for (var x = m.x + step; x < m.x + m.w; x += step) {
+      g.beginPath(); g.moveTo(x, m.y); g.lineTo(x, m.y + m.h); g.stroke();
+    }
+    for (var y = m.y + step; y < m.y + m.h; y += step) {
+      g.beginPath(); g.moveTo(m.x, y); g.lineTo(m.x + m.w, y); g.stroke();
+    }
+    g.restore();
+  }
+
+  function drawSafeBackground(g, view) {
+    var m = VLAY.map, i, q;
+    g.fillStyle = '#e6efe8';
+    g.fillRect(m.x, m.y, m.w, m.h);
+    if (!view) { vGrid(g, 64); return; }
+    if (view.kind === 'korea') {
+      g.fillStyle = '#e2ece9';
+      g.fillRect(m.x, m.y, m.w, m.h);
+      vGrid(g, 74);
+      g.beginPath();
+      for (i = 0; i < KOREA_OUTLINE.length; i++) {
+        q = view.project(KOREA_OUTLINE[i][0], KOREA_OUTLINE[i][1]);
+        if (i) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y);
+      }
+      g.closePath();
+      g.fillStyle = '#e9efdd';
+      g.fill();
+      g.strokeStyle = '#bfcdb1';
+      g.lineWidth = 3;
+      g.stroke();
+      q = view.project(33.38, 126.53);
+      g.beginPath();
+      if (typeof g.ellipse === 'function') g.ellipse(q.x, q.y, 42, 20, 0, 0, Math.PI * 2);
+      else g.arc(q.x, q.y, 26, 0, Math.PI * 2);
+      g.fillStyle = '#e9efdd'; g.fill();
+      g.strokeStyle = '#bfcdb1'; g.stroke();
+    } else {
+      vGrid(g, 62);
+      var rg = g.createRadialGradient(m.x + m.w / 2, m.y + m.h / 2, 40, m.x + m.w / 2, m.y + m.h / 2, m.w * 0.7);
+      rg.addColorStop(0, 'rgba(255,255,255,.55)');
+      rg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = rg;
+      g.fillRect(m.x, m.y, m.w, m.h);
+    }
+  }
+
+  function vRangeText() {
+    if (!vSorted.length) return '';
+    var a = vSorted[0].year, b = vSorted[vSorted.length - 1].year;
+    return a + '년 ~ ' + b + '년 · 이야기 ' + vSorted.length + '개';
+  }
+
+  function drawVideoMap(g, sc, p, ms) {
+    var m = VLAY.map, n = vSorted.length, k, pt;
+    g.save();
+    pathRound(g, m.x, m.y, m.w, m.h, 26);
+    g.clip();
+
+    if (vMapLayer) {
+      g.drawImage(vMapLayer, m.x, m.y);
+      g.fillStyle = 'rgba(250,248,240,.14)';
+      g.fillRect(m.x, m.y, m.w, m.h);
+    } else {
+      drawSafeBackground(g, vView);
+    }
+
+    var anim = vEase((p - 0.05) / 0.45);
+    var head = -1, cur = -1;
+    if (sc.kind === 'intro') head = -1;
+    else if (sc.kind === 'outro') head = n - 1;
+    else {
+      cur = sc.i;
+      head = (sc.i === 0) ? 0 : (sc.i - 1 + anim);
+    }
+
+    /* 점선 경로 */
+    if (head > 0) {
+      var full = Math.floor(head);
+      g.save();
+      g.setLineDash([13, 10]);
+      g.lineWidth = 5;
+      g.lineCap = 'round';
+      g.strokeStyle = 'rgba(39,86,60,.72)';
+      g.beginPath();
+      var started = false;
+      for (k = 0; k <= full && k < n; k++) {
+        pt = vPos[k];
+        if (!pt) continue;
+        if (!started) { g.moveTo(pt.x, pt.y); started = true; } else g.lineTo(pt.x, pt.y);
+      }
+      if (head > full && full + 1 < n && vPos[full] && vPos[full + 1]) {
+        var a1 = vPos[full], b1 = vPos[full + 1], f1 = head - full;
+        if (!started) g.moveTo(a1.x, a1.y);
+        g.lineTo(a1.x + (b1.x - a1.x) * f1, a1.y + (b1.y - a1.y) * f1);
+      }
+      g.stroke();
+      g.restore();
+    }
+
+    /* 번호 핀: 같은 자리에 몰린 곳은 흩어 놓고, 진짜 위치에 작은 점과 가는 줄을 둔다 */
+    var labels = [];
+    for (k = 0; k < n; k++) {
+      if (vPins[k] && !vPins[k].alone) {
+        g.strokeStyle = 'rgba(39,86,60,.32)';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(vPins[k].ax, vPins[k].ay);
+        g.lineTo(vPins[k].x, vPins[k].y);
+        g.stroke();
+      }
+    }
+    for (k = 0; k < n; k++) {
+      if (vPins[k] && !vPins[k].alone) {
+        g.fillStyle = 'rgba(39,86,60,.55)';
+        g.beginPath(); g.arc(vPins[k].ax, vPins[k].ay, 4, 0, Math.PI * 2); g.fill();
+      }
+    }
+    for (k = 0; k < n; k++) {
+      pt = vPins[k] || vPos[k];
+      if (!pt) continue;
+      var reached = (head >= k - 0.001);
+      var isCur = (sc.kind === 'entry' && sc.i === k);
+      var popT = 1;
+      if (isCur) {
+        popT = (sc.i === 0) ? vEase((p - 0.04) / 0.30) : vEase((anim - 0.45) / 0.55);
+        popT = clamp01(popT);
+      }
+
+      if (!reached && !isCur) {
+        g.globalAlpha = 0.24;
+        g.fillStyle = '#28573d';
+        g.beginPath(); g.arc(pt.x, pt.y, 21, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 1;
+        g.fillStyle = '#233f32';
+        g.font = '700 19px ' + VFONT;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(k + 1), pt.x, pt.y + 1);
+        continue;
+      }
+
+      if (isCur) {
+        g.save();
+        g.globalAlpha = popT;
+        var ringT = (ms % 1500) / 1500;
+        g.globalAlpha = popT * 0.35 * (1 - ringT);
+        g.strokeStyle = '#d4835f';
+        g.lineWidth = 4;
+        g.beginPath(); g.arc(pt.x, pt.y, 28 + ringT * 30, 0, Math.PI * 2); g.stroke();
+        g.globalAlpha = popT;
+        g.fillStyle = '#e2957a';
+        g.beginPath(); g.arc(pt.x, pt.y, 27 * (0.55 + 0.45 * popT), 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.stroke();
+        g.fillStyle = '#3b2318';
+        g.font = '800 25px ' + VFONT;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(k + 1), pt.x, pt.y + 1);
+        g.restore();
+      } else {
+        g.fillStyle = '#28573d';
+        g.beginPath(); g.arc(pt.x, pt.y, 26, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.stroke();
+        g.fillStyle = '#ffffff';
+        g.font = '800 24px ' + VFONT;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(k + 1), pt.x, pt.y + 1);
+      }
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+
+      /* 장소 이름: 지금 이야기의 핀에만 붙여 글자가 겹치지 않게 한다 */
+      var label = isCur ? String(vSorted[k].place || '') : '';
+      if (label) {
+        g.font = '700 17px ' + VFONT;
+        var tw = g.measureText(label).width;
+        var lx = pt.x - tw / 2, ly = pt.y + 47;
+        var clash = false;
+        for (var ci = 0; ci < labels.length; ci++) {
+          var d = labels[ci];
+          if (Math.abs(d.x - lx) < (d.w + tw) / 2 + 8 && Math.abs(d.y - ly) < 20) { clash = true; break; }
+        }
+        if (!clash) {
+          labels.push({ x: lx, y: ly, w: tw });
+          g.lineWidth = 4;
+          g.strokeStyle = 'rgba(255,255,255,.92)';
+          g.strokeText(label, lx, ly);
+          g.fillStyle = '#2f4a37';
+          g.fillText(label, lx, ly);
+        }
+      }
+    }
+
+    /* 지금 움직이는 점 */
+    if (sc.kind === 'entry' && sc.i > 0 && anim < 1 && vPos[sc.i - 1] && vPos[sc.i]) {
+      var a2 = vPos[sc.i - 1], b2 = vPos[sc.i], f2 = anim;
+      var mx = a2.x + (b2.x - a2.x) * f2, my = a2.y + (b2.y - a2.y) * f2;
+      g.fillStyle = 'rgba(226,149,122,.35)';
+      g.beginPath(); g.arc(mx, my, 17, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#e2957a';
+      g.beginPath(); g.arc(mx, my, 9, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.stroke();
+    }
+
+    g.restore();
+
+    g.strokeStyle = 'rgba(120,140,115,.45)';
+    g.lineWidth = 2;
+    pathRound(g, m.x + 1, m.y + 1, m.w - 2, m.h - 2, 25);
+    g.stroke();
+
+    g.fillStyle = 'rgba(90,110,90,.75)';
+    g.font = '500 15px ' + VFONT;
+    g.textAlign = 'right';
+    g.fillText(vMapLayer ? '지도 © OpenStreetMap' : '약식 지도', m.x + m.w - 14, m.y + m.h - 12);
+    g.textAlign = 'left';
+  }
+
+  function drawIntroCard(g, ms) {
+    var c = VLAY.card;
+    var a = vEase((ms - 220) / 420);
+    if (a <= 0) return;
+    g.save();
+    g.globalAlpha = a;
+    g.fillStyle = '#fffdf6';
+    pathRound(g, c.x, c.y, c.w, c.h, 26); g.fill();
+    g.strokeStyle = '#dfe4d2'; g.lineWidth = 2;
+    pathRound(g, c.x, c.y, c.w, c.h, 26); g.stroke();
+    g.textAlign = 'center';
+    g.fillStyle = '#28573d';
+    g.font = '800 42px ' + VFONT;
+    g.fillText('가족의 발자취를 따라', V_W / 2, c.y + 96);
+    g.fillStyle = '#4b5a4f';
+    g.font = '600 26px ' + VFONT;
+    g.fillText(vRangeText(), V_W / 2, c.y + 152);
+    g.fillStyle = '#7a6a5c';
+    g.font = '500 24px ' + VFONT;
+    g.fillText('번호 순서대로 한 곳씩 이어집니다', V_W / 2, c.y + 226);
+    g.fillStyle = '#a08c78';
+    g.font = '500 21px ' + VFONT;
+    g.fillText('잠시 후 시작합니다', V_W / 2, c.y + 282);
+    g.textAlign = 'left';
+    g.restore();
+  }
+
+  function drawOutroCard(g, ms) {
+    var c = VLAY.card;
+    var a = vEase(ms / 500);
+    g.save();
+    g.globalAlpha = a;
+    g.fillStyle = '#fffdf6';
+    pathRound(g, c.x, c.y, c.w, c.h, 26); g.fill();
+    g.strokeStyle = '#dfe4d2'; g.lineWidth = 2;
+    pathRound(g, c.x, c.y, c.w, c.h, 26); g.stroke();
+    g.textAlign = 'center';
+    g.fillStyle = '#28573d';
+    g.font = '800 42px ' + VFONT;
+    g.fillText('우리 가족의 길', V_W / 2, c.y + 100);
+    g.fillStyle = '#4b5a4f';
+    g.font = '600 26px ' + VFONT;
+    g.fillText('이야기 ' + vSorted.length + '개 · ' + vSorted[0].year + '년 → ' + vSorted[vSorted.length - 1].year + '년', V_W / 2, c.y + 156);
+    g.fillStyle = '#7a6a5c';
+    g.font = '500 24px ' + VFONT;
+    g.fillText('AI봄과 함께 만든 가족 역사 지도', V_W / 2, c.y + 232);
+    g.fillStyle = '#a08c78';
+    g.font = '500 21px ' + VFONT;
+    g.fillText('소중한 이야기를 오래 간직하세요', V_W / 2, c.y + 286);
+    g.textAlign = 'left';
+    g.restore();
+  }
+
+  function drawEntryCard(g, i, ms, dur) {
+    var c = VLAY.card, e = vSorted[i];
+    var a = vEase((ms - 60) / 380);
+    var dy = (1 - a) * 22;
+    g.save();
+    g.globalAlpha = a;
+    g.translate(0, dy);
+    g.fillStyle = '#fffdf6';
+    pathRound(g, c.x, c.y, c.w, c.h, 26); g.fill();
+    g.strokeStyle = '#dfe4d2'; g.lineWidth = 2;
+    pathRound(g, c.x, c.y, c.w, c.h, 26); g.stroke();
+
+    var bx = c.x + 62, by = c.y + 66;
+    g.fillStyle = '#28573d';
+    g.beginPath(); g.arc(bx, by, 30, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff';
+    g.font = '800 30px ' + VFONT;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(i + 1), bx, by + 1);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+
+    g.fillStyle = '#233f32';
+    g.font = '800 38px ' + VFONT;
+    g.fillText(clip(e.name || '이름 없음', 13), c.x + 110, c.y + 80);
+
+    g.fillStyle = '#5f6f5f';
+    g.font = '600 24px ' + VFONT;
+    g.fillText(e.year + '년 · ' + clip(e.place, 20), c.x + 110, c.y + 118);
+
+    g.strokeStyle = '#e4e8d8'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(c.x + 30, c.y + 148); g.lineTo(c.x + c.w - 30, c.y + 148); g.stroke();
+
+    g.fillStyle = '#2d3d33';
+    g.font = '500 29px ' + VFONT;
+    var lines = wrapLines(g, e.story || (e.place + '에서 보낸 ' + e.year + '년의 이야기'), c.w - 64, 4);
+    for (var k = 0; k < lines.length; k++) g.fillText(lines[k], c.x + 32, c.y + 198 + k * 44);
+    g.restore();
+  }
+
+  function drawFrame(idx, ms) {
+    var g = vCtx;
+    if (!g) return;
+    var sc = vScenes[idx] || vScenes[0];
+    var dur = vDurs[idx] || 1;
+    var p = clamp01(ms / dur);
+
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.clearRect(0, 0, V_W, V_H);
+    var bg = g.createLinearGradient(0, 0, 0, V_H);
+    bg.addColorStop(0, '#fbfaf2');
+    bg.addColorStop(1, '#f1eee1');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, V_W, V_H);
+    g.fillStyle = '#28573d';
+    g.fillRect(0, 0, V_W, 12);
+
+    var headA = (sc.kind === 'intro') ? vEase(ms / 480) : 1;
+    g.globalAlpha = headA;
+    g.textAlign = 'left';
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = '#233f32';
+    g.font = '800 46px ' + VFONT;
+    g.fillText('우리 가족 역사 지도', VLAY.map.x + 4, 122);
+    g.fillStyle = '#5f6f5f';
+    g.font = '500 26px ' + VFONT;
+    g.fillText(vRangeText(), VLAY.map.x + 4, 166);
+    g.globalAlpha = 1;
+
+    drawVideoMap(g, sc, p, ms);
+
+    if (sc.kind === 'intro') drawIntroCard(g, ms);
+    else if (sc.kind === 'outro') drawOutroCard(g, ms);
+    else drawEntryCard(g, sc.i, ms, dur);
+
+    var b = VLAY.bar;
+    var all = clamp01((idx + p) / vScenes.length);
+    g.fillStyle = '#e2e7d8';
+    pathRound(g, b.x, b.y, b.w, b.h, 4); g.fill();
+    g.fillStyle = '#28573d';
+    pathRound(g, b.x, b.y, Math.max(8, b.w * all), b.h, 4); g.fill();
+
+    g.fillStyle = '#7b8770';
+    g.font = '500 20px ' + VFONT;
+    g.textAlign = 'center';
+    g.fillText('AI봄 · 리얼 가족 역사 지도 만들기', V_W / 2, VLAY.foot);
+    g.textAlign = 'left';
+  }
+
+  /* --- 장면과 길이 --- */
+  function buildScenes() {
+    var list = [{ kind: 'intro' }];
+    vSorted.forEach(function (e, i) { list.push({ kind: 'entry', i: i }); });
+    list.push({ kind: 'outro' });
+    return list;
+  }
+
+  function sceneMs(sc) {
+    if (sc.kind === 'intro') return 2500;
+    if (sc.kind === 'outro') return 2700;
+    var len = (vSorted[sc.i].story || '').length;
+    return Math.min(5400, Math.max(3200, 2400 + len * 45));
+  }
+
+  /* --- 피아노 배경음 (Web Audio) --- */
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  function pianoNote(ac, out, freq, at, dur, vel) {
+    var g = ac.createGain();
+    var o1 = ac.createOscillator();
+    var o2 = ac.createOscillator();
+    o1.type = 'triangle'; o1.frequency.value = freq;
+    o2.type = 'sine'; o2.frequency.value = freq * 2;
+    var g2 = ac.createGain(); g2.gain.value = 0.3;
+    o1.connect(g);
+    o2.connect(g2); g2.connect(g);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vel), at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    g.connect(out);
+    o1.start(at); o2.start(at);
+    o1.stop(at + dur + 0.05); o2.stop(at + dur + 0.05);
+  }
+
+  function startPiano(totalMs) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    var ac;
+    try { ac = new AC(); } catch (e) { return null; }
+    var dest = null;
+    try { dest = ac.createMediaStreamDestination(); } catch (e) { dest = null; }
+    if (!dest) { try { ac.close(); } catch (e) {} return null; }
+    try { if (ac.state === 'suspended' && ac.resume) ac.resume(); } catch (e) {}
+
+    var master = ac.createGain();
+    master.gain.value = 0.5;
+    var lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 2300;
+    master.connect(lp);
+    lp.connect(dest);
+    try {
+      var delay = ac.createDelay(1.2);
+      delay.delayTime.value = 0.33;
+      var fb = ac.createGain(); fb.gain.value = 0.2;
+      var wet = ac.createGain(); wet.gain.value = 0.22;
+      lp.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(dest);
+    } catch (e) {}
+
+    var chords = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 65], [55, 59, 62, 65]];
+    var t0 = ac.currentTime + 0.1;
+    var sec = totalMs / 1000;
+    var k = 0, at, ch, j;
+    for (at = t0; at < t0 + sec + 1; at += 3.2) {
+      ch = chords[(k++) % chords.length];
+      for (j = 0; j < ch.length; j++) {
+        pianoNote(ac, master, mtof(ch[j]), at + j * 0.42, 2.4, j === 0 ? 0.15 : 0.09);
+      }
+      pianoNote(ac, master, mtof(ch[2] + 12), at + 1.75, 1.9, 0.045);
+    }
+    return { stream: dest.stream, ac: ac };
+  }
+
+  /* --- 녹화 --- */
+  function videoSupported() {
+    try {
+      return !!(window.MediaRecorder && window.HTMLCanvasElement &&
+        HTMLCanvasElement.prototype && HTMLCanvasElement.prototype.captureStream &&
+        document.createElement('canvas').getContext);
+    } catch (e) { return false; }
+  }
+
+  function pickVideoMime(withAudio) {
+    var list = withAudio
+      ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4;codecs=h264,aac',
+         'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+      : ['video/mp4;codecs=avc1.42E01E', 'video/mp4',
+         'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    for (var i = 0; i < list.length; i++) {
+      try {
+        if (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(list[i])) return list[i];
+      } catch (e) {}
+    }
+    return '';
+  }
+
+  function updateVideoProgress(idx, ms) {
+    var p = clamp01((idx + clamp01(ms / (vDurs[idx] || 1))) / (vScenes.length || 1));
+    var fill = $('fm-video-fill');
+    if (fill) fill.style.width = Math.round(p * 100) + '%';
+    var tx = $('fm-video-text');
+    if (tx) {
+      var sec = Math.round(vTotalMs / 1000);
+      var done = Math.round(p * sec);
+      tx.textContent = (idx + 1) + ' / ' + vScenes.length + ' 장면 만드는 중… (' + done + '초 / ' + sec + '초)';
+    }
+  }
+
+  function setVideoBusyUI(on) {
+    var b = $('fm-video');
+    if (b) { b.disabled = !!on; b.textContent = on ? '🎬 동영상 만드는 중…' : '🎬 동영상으로 저장'; }
+    var box = $('fm-video-progress');
+    if (box) box.hidden = !on;
+    var img = $('fm-image');
+    if (img) img.disabled = !!on;
+    var play = $('fm-play');
+    if (play) play.disabled = !!on || playing;
+    var pr = $('fm-print');
+    if (pr) pr.disabled = !!on;
+  }
+
+  function failVideo(msg) {
+    clearTimeout(vSafety);
+    if (vRaf) { try { cancelAnimationFrame(vRaf); } catch (e) {} vRaf = 0; }
+    if (vMusic && vMusic.ac) { try { vMusic.ac.close(); } catch (e) {} }
+    vMusic = null;
+    if (vRecorder) { vRecorder.onstop = null; vRecorder.ondataavailable = null; }
+    try { if (vRecorder && vRecorder.state !== 'inactive') vRecorder.stop(); } catch (e) {}
+    vRecorder = null;
+    vStream = null;
+    vChunks = [];
+    vBusy = false;
+    setVideoBusyUI(false);
+    mapNote(msg || '동영상을 만들지 못했어요.', true);
+  }
+
+  function startVideoSave() {
+    if (vBusy) return;
+    var list = sortedEntries();
+    if (!list.length) {
+      mapNote('먼저 이야기를 넣어 주세요. 위쪽 “지도에 추가하기”로 첫 이야기를 넣어 보세요.', true);
+      return;
+    }
+    if (!videoSupported()) {
+      mapNote('이 브라우저에서는 동영상 만들기(MediaRecorder)를 쓸 수 없어요. ‘그림 파일로 저장’을 이용해 주세요.', true);
+      return;
+    }
+    stopPlay(true);
+    vSorted = list;
+    vScenes = buildScenes();
+    vDurs = vScenes.map(sceneMs);
+    vTotalMs = 0;
+    for (var i = 0; i < vDurs.length; i++) vTotalMs += vDurs[i];
+    vBusy = true;
+    vChunks = [];
+    setVideoBusyUI(true);
+    updateVideoProgress(0, 0);
+    var tx = $('fm-video-text');
+    if (tx) tx.textContent = '지도 그림을 준비하고 있어요…';
+
+    var start = function () { beginRecording(); };
+    try {
+      prepareVideoSurface().then(start, start);
+    } catch (e) { start(); }
+  }
+
+  function prepareVideoSurface() {
+    vCanvas = document.createElement('canvas');
+    vCanvas.width = V_W;
+    vCanvas.height = V_H;
+    vCtx = vCanvas.getContext('2d');
+    var pts = vSorted.map(function (e) {
+      return (e.lat == null || e.lng == null) ? null : [e.lat, e.lng];
+    });
+    var tileView = null;
+    try { tileView = chooseTileView(pts); } catch (e) { tileView = null; }
+    function useView(view, layer) {
+      vView = view;
+      vMapLayer = layer || null;
+      vPos = pts.map(function (p) { return p ? view.project(p[0], p[1]) : null; });
+      vPins = layoutPins(vPos);
+    }
+    if (!tileView) { useView(makeSafeView(pts), null); return Promise.resolve(); }
+    return loadTileLayer(tileView).then(function (layer) {
+      if (layer) useView(tileView, layer);
+      else useView(makeSafeView(pts), null);
+    }, function () {
+      useView(makeSafeView(pts), null);
+    });
+  }
+
+  function beginRecording() {
+    var stream = null, rec = null, mime = '', music = null;
+    try { stream = vCanvas.captureStream(30); } catch (e) { stream = null; }
+    if (!stream) { failVideo('이 브라우저에서는 화면을 녹화할 수 없어요.'); return; }
+    try { music = startPiano(vTotalMs); } catch (e) { music = null; }
+    vMusic = music;
+    if (music && music.stream && stream.addTrack) {
+      try {
+        var at = music.stream.getAudioTracks();
+        for (var i = 0; i < at.length; i++) stream.addTrack(at[i]);
+      } catch (e) {}
+    }
+    mime = pickVideoMime(!!(music && music.stream));
+    var opts = { videoBitsPerSecond: 4500000 };
+    if (mime) opts.mimeType = mime;
+    if (music && music.stream) opts.audioBitsPerSecond = 128000;
+    try {
+      rec = new MediaRecorder(stream, opts);
+    } catch (e) {
+      try { rec = new MediaRecorder(stream); } catch (e2) { failVideo('이 브라우저에서는 동영상 녹화를 시작할 수 없어요.'); return; }
+    }
+    vRecorder = rec;
+    vStream = stream;
+    vChunks = [];
+    rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) vChunks.push(ev.data); };
+    rec.onerror = function () { failVideo('동영상을 만드는 중 문제가 생겼어요.'); };
+    rec.onstop = function () { finishVideo(); };
+    try { rec.start(1000); } catch (e) { failVideo('이 브라우저에서는 동영상 녹화를 시작할 수 없어요.'); return; }
+
+    vStart = vNow();
+    clearTimeout(vSafety);
+    vSafety = setTimeout(function () {
+      if (!vBusy) return;
+      try { if (vRecorder && vRecorder.state !== 'inactive') vRecorder.stop(); } catch (e) {}
+    }, vTotalMs + 25000);
+    drawFrame(0, 0);
+    vRaf = requestAnimationFrame(loopVideoFrames);
+  }
+
+  function loopVideoFrames() {
+    if (!vBusy) return;
+    var el = vNow() - vStart;
+    if (el >= vTotalMs) {
+      drawFrame(vScenes.length - 1, vDurs[vDurs.length - 1]);
+      updateVideoProgress(vScenes.length - 1, vDurs[vDurs.length - 1]);
+      setTimeout(function () {
+        try { if (vRecorder && vRecorder.state !== 'inactive') vRecorder.stop(); } catch (e) {}
+      }, 320);
+      return;
+    }
+    var acc = 0, idx = 0, inScene = 0;
+    for (var i = 0; i < vDurs.length; i++) {
+      if (el < acc + vDurs[i]) { idx = i; inScene = el - acc; break; }
+      acc += vDurs[i];
+      idx = i; inScene = vDurs[i];
+    }
+    drawFrame(idx, inScene);
+    updateVideoProgress(idx, inScene);
+    vRaf = requestAnimationFrame(loopVideoFrames);
+  }
+
+  function finishVideo() {
+    clearTimeout(vSafety);
+    if (vRaf) { try { cancelAnimationFrame(vRaf); } catch (e) {} vRaf = 0; }
+    if (vMusic && vMusic.ac) { try { vMusic.ac.close(); } catch (e) {} }
+    vMusic = null;
+    vBusy = false;
+    setVideoBusyUI(false);
+
+    var type = (vRecorder && vRecorder.mimeType) || '';
+    var blob = null;
+    try { blob = new Blob(vChunks, { type: type || 'video/webm' }); } catch (e) { blob = null; }
+    vChunks = [];
+    vRecorder = null;
+    vStream = null;
+    if (!blob || !blob.size) {
+      mapNote('동영상을 만들지 못했어요. 잠시 뒤 다시 해 보시고, 안 되면 ‘그림 파일로 저장’을 이용해 주세요.', true);
+      return;
+    }
+    vBlob = blob;
+    vName = '우리가족역사지도.' + (/mp4/i.test(type) ? 'mp4' : 'webm');
+    if (vUrl) { try { URL.revokeObjectURL(vUrl); } catch (e) {} }
+    vUrl = null;
+    try { vUrl = URL.createObjectURL(blob); } catch (e) { vUrl = null; }
+
+    var el = $('fm-video-el');
+    if (el && vUrl) {
+      el.src = vUrl;
+      try { el.load(); } catch (e) {}
+    }
+    var op = $('fm-video-open');
+    if (op && vUrl) { op.href = vUrl; op.setAttribute('download', vName); }
+    updateShareButton($('fm-video-share'), blob, vName, '영상 저장·공유');
+
+    var note = $('fm-video-note');
+    var sizeMb = Math.max(0.1, Math.round(blob.size / 104857.6) / 10);
+    if (note) {
+      note.textContent = '길이 ' + Math.round(vTotalMs / 1000) + '초 · ' + sizeMb + 'MB · ' +
+        (/mp4/i.test(type) ? 'MP4' : 'WebM') + ' 파일';
+    }
+    var tried = tryDownloadBlob(blob, vName);
+    var help = $('fm-video-help');
+    if (help) {
+      help.innerHTML = tried
+        ? '저장을 시작했어요. 아래에서 재생해 확인하고, 휴대폰 사진첩·파일 앱에 없다면 <strong>‘한 번 더 저장’</strong>이나 <strong>‘사진첩에 저장·공유’</strong>를 눌러 주세요.'
+        : '아래에서 재생해 확인해 보세요. 이 브라우저에서는 내려받기가 막혀 있어 <strong>‘사진첩에 저장·공유’</strong>를 눌러 주세요.';
+    }
+    modalOpen($('fm-video-modal'));
+    mapNote('동영상을 만들었어요. 미리보기에서 확인해 보세요.');
+  }
+
+  function closeVideoModal() {
+    modalClose($('fm-video-modal'));
+    var el = $('fm-video-el');
+    if (el) { try { el.pause(); } catch (e) {} }
+  }
+
+  function retryVideoDownload() {
+    var ok = tryDownloadBlob(vBlob, vName);
+    var note = $('fm-video-note');
+    if (note) {
+      note.textContent = ok
+        ? '저장을 다시 시작했어요. 사진첩·파일 앱을 확인해 주세요.'
+        : '이 브라우저에서는 내려받기가 막혀 있어요. ‘영상 저장·공유’를 눌러 보세요.';
+    }
   }
 
   /* ---------- 백업 파일 ---------- */
@@ -1445,17 +2511,13 @@
     var modal = $('fm-text-modal');
     $('fm-text-body').value = buildPlainText();
     $('fm-text-note').textContent = '';
-    modal.hidden = false;
-    try { document.body.style.overflow = 'hidden'; } catch (e) {}
+    modalOpen(modal);
     var ta = $('fm-text-body');
     try { ta.focus(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
   }
 
   function closeTextView() {
-    var modal = $('fm-text-modal');
-    if (!modal) return;
-    modal.hidden = true;
-    try { document.body.style.overflow = ''; } catch (e) {}
+    modalClose($('fm-text-modal'));
   }
 
   function copyAllText() {
@@ -1548,21 +2610,41 @@
       setStatus('수정을 그만됐어요. 저장된 이야기는 그대로입니다.');
     });
     $('fm-textview').addEventListener('click', openTextView);
-    $('fm-text-copy').addEventListener('click', copyAllText);
-    $('fm-text-close').addEventListener('click', closeTextView);
-    $('fm-text-modal').addEventListener('click', function (ev) {
-      if (ev.target === $('fm-text-modal')) closeTextView();
-    });
+    bindTap($('fm-text-copy'), copyAllText);
+    bindTap($('fm-text-close'), closeTextView);
+    bindTap($('fm-text-x'), closeTextView);
     $('fm-image').addEventListener('click', saveImage);
     $('fm-print').addEventListener('click', function () { window.print(); });
 
-    $('fm-save-close').addEventListener('click', closeSaveModal);
-    $('fm-save-retry').addEventListener('click', function () {
-      if (lastImageUrl) tryDownloadImage(lastImageUrl);
-      mapNote('저장을 한 법 더 시작했어요.');
-    });
-    $('fm-save-modal').addEventListener('click', function (ev) {
-      if (ev.target === $('fm-save-modal')) closeSaveModal();
+    /* 동영상 만들기: click 그대로 (소리·녹화가 사용자 손짓 안에서 시작되어야 함) */
+    $('fm-video').addEventListener('click', startVideoSave);
+
+    bindTap($('fm-save-close'), closeSaveModal);
+    bindTap($('fm-save-x'), closeSaveModal);
+    bindTap($('fm-save-retry'), retryImageDownload);
+    bindTap($('fm-save-share'), function () { shareBlob($('fm-save-share')); });
+
+    bindTap($('fm-video-close'), closeVideoModal);
+    bindTap($('fm-video-x'), closeVideoModal);
+    bindTap($('fm-video-retry'), retryVideoDownload);
+    bindTap($('fm-video-share'), function () { shareBlob($('fm-video-share')); });
+
+    /* 모달 띄우기·닫기: 바깥 어두운 곳을 눌러도 닫히게 */
+    var modalList = [
+      { id: 'fm-save-modal', close: closeSaveModal },
+      { id: 'fm-video-modal', close: closeVideoModal },
+      { id: 'fm-text-modal', close: closeTextView }
+    ];
+    modalList.forEach(function (m) {
+      var el = $(m.id);
+      if (!el) return;
+      el.addEventListener('click', function (ev) { if (ev.target === el) m.close(); });
+      el.addEventListener('close', function () {
+        el.hidden = true;
+        try {
+          if (!document.querySelector('.fm-save-modal[open]')) document.body.classList.remove('fm-modal-open');
+        } catch (e) {}
+      });
     });
 
     if (canSpeak) {
@@ -1606,6 +2688,7 @@
     window.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Escape') return;
       if ($('fm-save-modal') && !$('fm-save-modal').hidden) closeSaveModal();
+      if ($('fm-video-modal') && !$('fm-video-modal').hidden) closeVideoModal();
       if ($('fm-text-modal') && !$('fm-text-modal').hidden) closeTextView();
     });
   }
