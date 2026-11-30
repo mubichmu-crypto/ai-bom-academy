@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>리얼 가족 역사 지도 만들기 | AI봄</title>
 <meta name="description" content="가족 이름, 지역, 연도, 한 줄 사연만 넣으면 지도 위에 번호 마커와 이동 경로가 그려지고, 이야기 재생과 이미지 저장까지 되는 무료 도구입니다.">
-<link rel="stylesheet" href="assets/life-tools.css?v=20261130-family">
+<link rel="stylesheet" href="assets/life-tools.css?v=20261201-family3">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="window.__leafletFailed=true"></script>
 </head>
@@ -37,6 +37,11 @@
       <section class="panel is-form" aria-labelledby="fm-form-title">
         <h2 id="fm-form-title">1. 가족 이야기 한 줄씩 넣기</h2>
         <p class="panel-sub">한 사람이 여러 곳에 살았다면, 곳마다 따로 넣어 주세요.</p>
+
+        <div class="fm-edit-banner" id="fm-edit-banner" hidden>
+          <p><strong>‘<span id="fm-edit-what"></span>’</strong> 이야기를 고치는 중이에요. 내용을 고친 뒤 <strong>‘수정 저장하기’</strong>를 눌러 주세요.</p>
+          <button type="button" class="btn small" id="fm-edit-cancel">수정 취소</button>
+        </div>
 
         <form id="fm-form" autocomplete="off">
           <label class="field">
@@ -78,7 +83,14 @@
           <button type="button" class="btn small" id="fm-sample">예시 불러오기</button>
           <button type="button" class="btn small" id="fm-clear">모두 지우기</button>
         </div>
-        <p class="hint">적은 내용은 내 브라우저(이 기기)에만 저장됩니다. 서버로 보내지 않아요.</p>
+        <p class="fm-saved" id="fm-saved" role="status" aria-live="polite">이 기기에 자동 저장됩니다.</p>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="btn small" id="fm-backup">백업 파일로 저장</button>
+          <button type="button" class="btn small" id="fm-restore">백업 불러오기</button>
+        </div>
+        <button type="button" class="btn small block" id="fm-textview" style="margin-top:8px">전체 이야기 글자로 보기</button>
+        <input type="file" id="fm-restore-file" accept=".json,application/json" hidden>
+        <p class="hint">적은 내용은 내 브라우저(이 기기)에만 저장됩니다. 서버로 보내지 않아요. 화면을 새로 고치거나 앱을 다시 열어도 그대로 남아 있어요. 휴대폰을 바꾸거나 앱을 지우기 전에는 <strong>‘백업 파일로 저장’</strong>을 눌러 두세요.</p>
       </section>
 
       <!-- 지도 -->
@@ -95,6 +107,25 @@
           <button type="button" class="btn" id="fm-image">그림 파일로 저장</button>
           <button type="button" class="btn" id="fm-print">인쇄하기</button>
         </div>
+
+        <div class="fm-player" id="fm-player" hidden>
+          <div class="fm-player-top">
+            <span class="fm-player-count" id="fm-player-count">1 / 1</span>
+            <strong class="fm-player-name" id="fm-player-name"></strong>
+            <span class="fm-player-meta" id="fm-player-meta"></span>
+          </div>
+          <div class="fm-progress" aria-hidden="true"><span id="fm-progress-bar"></span></div>
+          <p class="fm-player-story" id="fm-player-story" aria-live="polite"></p>
+          <div class="fm-player-tools">
+            <button type="button" class="btn small" id="fm-prev">← 이전</button>
+            <button type="button" class="btn small primary" id="fm-next">다음 →</button>
+            <button type="button" class="btn small" id="fm-stop2">■ 멈춤</button>
+            <button type="button" class="btn small" id="fm-voice" aria-pressed="true">🔊 목소리 켜짐</button>
+          </div>
+          <p class="fm-player-note" id="fm-player-note"></p>
+        </div>
+
+        <p class="status map-status" id="fm-map-status" role="status" aria-live="polite"></p>
         <p class="map-legend">번호는 연도가 이른 순서입니다. 점선은 가족이 옮겨 간 길이에요.</p>
       </section>
     </div>
@@ -108,6 +139,32 @@
     <p class="tool-note">지도 타일은 OpenStreetMap을 씁니다. 인터넷이 느리거나 막혀 있으면 약식 지도로 대신 보여 줍니다. <a href="index.html">AI봄 홈으로</a> · <a href="privacy.html">무료 이용·데이터 안내</a></p>
   </div>
 </main>
+
+<div class="fm-save-modal" id="fm-save-modal" hidden role="dialog" aria-modal="true" aria-labelledby="fm-save-title">
+  <div class="fm-save-inner">
+    <h3 id="fm-save-title">그림이 완성됐어요</h3>
+    <p class="fm-save-help" id="fm-save-help">아래 그림을 <strong>길게 눌러</strong> ‘이미지 저장’을 고르면 사진첩에 저장됩니다. 저장이 안 되면 이 화면을 캡처해도 좋아요.</p>
+    <div class="fm-save-imgbox"><img id="fm-save-img" alt="가족 역사 지도 그림 미리보기"></div>
+    <div class="fm-save-btns">
+      <button type="button" class="btn small primary" id="fm-save-retry">한 번 더 저장</button>
+      <a class="btn small" id="fm-save-open" target="_blank" rel="noopener">새 창에서 열기</a>
+      <button type="button" class="btn small" id="fm-save-close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="fm-save-modal" id="fm-text-modal" hidden role="dialog" aria-modal="true" aria-labelledby="fm-text-title">
+  <div class="fm-save-inner">
+    <h3 id="fm-text-title">이야기 전부 글자로</h3>
+    <p class="fm-save-help">아래 글자를 길게 눌러 복사하면 메모·카카오톡·메일 어디에든 붙여 넣어 보관할 수 있어요.</p>
+    <textarea id="fm-text-body" class="fm-text-body" readonly aria-label="가족 이야기 전체 글자"></textarea>
+    <p class="fm-player-note" id="fm-text-note"></p>
+    <div class="fm-save-btns">
+      <button type="button" class="btn small primary" id="fm-text-copy">전체 복사</button>
+      <button type="button" class="btn small" id="fm-text-close">닫기</button>
+    </div>
+  </div>
+</div>
 
 <footer class="site-foot">
   <div class="wrap foot-row">
@@ -287,10 +344,20 @@
 
   /* ---------- 상태 ---------- */
   var STORE = 'aibom.familyMap.v2';
+  var DRAFT_STORE = 'aibom.familyMap.draft';
+  var VOICE_STORE = 'aibom.familyMap.voice';
   var entries = [];
   var map = null, markerLayer = null, pathLine = null, markerIndex = [];
   var mapReady = false;
+  var svgPins = {};
   var playing = false, playTimer = null, playIndex = 0, sorted = [];
+  var panToken = 0, safetyTimer = null, speechDone = null, scrolledThisSession = false;
+  var editingId = null;
+  var canSpeak = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  var voiceOn = canSpeak;
+  try { if (localStorage.getItem(VOICE_STORE) === '0') voiceOn = false; } catch (e) { voiceOn = canSpeak; }
+  var lastSavedAt = 0;
+  var draftEditingId = null;
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -304,26 +371,87 @@
   }
 
   /* ---------- 저장 ---------- */
-  function save() {
-    try { localStorage.setItem(STORE, JSON.stringify(entries)); } catch (e) { /* 저장 못 해도 화면은 계속 */ }
+  function save(silent) {
+    var ok = false;
+    try {
+      localStorage.setItem(STORE, JSON.stringify(entries));
+      ok = true;
+      lastSavedAt = Date.now();
+    } catch (e) { ok = false; }
+    if (!silent) showSaved(ok);
+    return ok;
   }
+
+  function showSaved(ok) {
+    var el = $('fm-saved');
+    if (!el) return;
+    var t = new Date();
+    var hm = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+    if (ok === false) {
+      el.className = 'fm-saved is-warn';
+      el.textContent = '이 브라우저에는 저장이 막혀 있어요. 들아가기 전에 ‘백업 파일로 저장’을 눌러 주세요.';
+      return;
+    }
+    el.className = 'fm-saved';
+    el.textContent = '이 기기에 자동 저장됨 · ' + entries.length + '개 · ' + hm;
+  }
+
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_STORE, JSON.stringify({
+        name: $('fm-name').value, place: $('fm-place').value,
+        year: $('fm-year').value, story: $('fm-story').value,
+        editing: editingId, at: Date.now()
+      }));
+    } catch (e) { /* 초안 저장은 실패해도 그만 */ }
+  }
+
+  function loadDraft() {
+    try {
+      var raw = localStorage.getItem(DRAFT_STORE);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (!d) return;
+      if (d.name) $('fm-name').value = d.name;
+      if (d.place) $('fm-place').value = d.place;
+      if (d.year) $('fm-year').value = d.year;
+      if (d.story) $('fm-story').value = d.story;
+      if (d.editing) draftEditingId = String(d.editing);
+    } catch (e) { /* 무시 */ }
+  }
+
+  function findEntry(id) {
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].id === id) return entries[i];
+    }
+    return null;
+  }
+
+  function clearDraft() {
+    try { localStorage.removeItem(DRAFT_STORE); } catch (e) {}
+  }
+
   function load() {
     try {
       var raw = localStorage.getItem(STORE);
       if (!raw) return;
       var data = JSON.parse(raw);
       if (Object.prototype.toString.call(data) === '[object Array]') {
-        entries = data.filter(function (e) { return e && e.year; }).map(function (e) {
-          return {
-            id: e.id || uid(), name: e.name || '', place: e.place || '',
-            year: Number(e.year) || 0, story: e.story || '',
-            lat: (typeof e.lat === 'number') ? e.lat : null,
-            lng: (typeof e.lng === 'number') ? e.lng : null,
-            added: e.added || 0
-          };
-        });
+        entries = cleanEntries(data);
       }
     } catch (e) { entries = []; }
+  }
+
+  function cleanEntries(data) {
+    return data.filter(function (e) { return e && e.year; }).map(function (e) {
+      return {
+        id: e.id || uid(), name: e.name || '', place: e.place || '',
+        year: Number(e.year) || 0, story: e.story || '',
+        lat: (typeof e.lat === 'number') ? e.lat : null,
+        lng: (typeof e.lng === 'number') ? e.lng : null,
+        added: e.added || 0
+      };
+    });
   }
 
   /* ---------- 입력 ---------- */
@@ -346,22 +474,28 @@
     el.className = 'status' + (isError ? ' error' : '');
   }
 
-  /* ---------- 추가 ---------- */
+  /* ---------- 추가 · 수정 ---------- */
+  function readForm() {
+    return {
+      name: $('fm-name').value.trim(),
+      place: $('fm-place').value.trim(),
+      year: parseInt($('fm-year').value, 10),
+      story: $('fm-story').value.trim()
+    };
+  }
+
   function addEntry(ev) {
     if (ev) ev.preventDefault();
-    var name = $('fm-name').value.trim();
-    var place = $('fm-place').value.trim();
-    var year = parseInt($('fm-year').value, 10);
-    var story = $('fm-story').value.trim();
+    var f = readForm();
+    if (!f.place) { setStatus('지역을 적어 주세요. 예: 전남 화순, 서울 도봉구', true); $('fm-place').focus(); return; }
+    if (!f.year || f.year < 1800 || f.year > 2100) { setStatus('연도를 4자리로 적어 주세요. 예: 1962', true); $('fm-year').focus(); return; }
 
-    if (!place) { setStatus('지역을 적어 주세요. 예: 전남 화순, 서울 도봉구', true); $('fm-place').focus(); return; }
-    if (!year || year < 1800 || year > 2100) { setStatus('연도를 4자리로 적어 주세요. 예: 1962', true); $('fm-year').focus(); return; }
-
-    var key = findPlace(place);
+    var editing = editingId;
+    var key = findPlace(f.place);
     if (key) {
       var c = PLACES[key];
-      pushEntry(name, key, year, story, c[0], c[1]);
-      setStatus('“' + key + '” 위치로 추가했어요.');
+      if (editing) { applyEdit(key, f, c[0], c[1]); setStatus('고친 내용을 저장했어요. 지도와 카드에 바로 보입니다.'); }
+      else { pushEntry(f.name, key, f.year, f.story, c[0], c[1]); setStatus('“' + key + '” 위치로 추가했어요.'); }
       return;
     }
 
@@ -369,20 +503,77 @@
     setStatus('목록에 없는 지역이라 지도에서 위치를 찾아보는 중이에요…');
     var btn = $('fm-add');
     btn.disabled = true;
-    lookupOnline(place).then(function (hit) {
+    lookupOnline(f.place).then(function (hit) {
       btn.disabled = false;
       if (hit) {
-        pushEntry(name, place, year, story, hit[0], hit[1]);
-        setStatus('“' + place + '” 위치를 찾아 추가했어요.');
+        if (editing) { applyEdit(f.place, f, hit[0], hit[1]); setStatus('“' + f.place + '” 위치로 고쳤어요.'); }
+        else { pushEntry(f.name, f.place, f.year, f.story, hit[0], hit[1]); setStatus('“' + f.place + '” 위치를 찾아 추가했어요.'); }
       } else {
-        pushEntry(name, place, year, story, null, null);
-        setStatus('이야기는 추가했지만 지도 위치는 찾지 못했어요. 다른 이름으로 적으면 찾을 수 있어요.', true);
+        if (editing) { applyEdit(f.place, f, null, null); setStatus('고친 내용은 저장했지만 지도 위치는 찾지 못했어요.', true); }
+        else {
+          pushEntry(f.name, f.place, f.year, f.story, null, null);
+          setStatus('이야기는 추가했지만 지도 위치는 찾지 못했어요. 다른 이름으로 적으면 찾을 수 있어요.', true);
+        }
       }
     }).catch(function () {
       btn.disabled = false;
-      pushEntry(name, place, year, story, null, null);
-      setStatus('이야기는 추가했지만 지도 위치는 찾지 못했어요. 예: “전남 화순”처럼 도를 함께 적어 보세요.', true);
+      if (editing) { applyEdit(f.place, f, null, null); setStatus('고친 내용은 저장했지만 지도 위치는 찾지 못했어요.', true); }
+      else {
+        pushEntry(f.name, f.place, f.year, f.story, null, null);
+        setStatus('이야기는 추가했지만 지도 위치는 찾지 못했어요. 예: “전남 화순”처럼 도를 함께 적어 보세요.', true);
+      }
     });
+  }
+
+  function applyEdit(placeLabel, f, lat, lng) {
+    var e = null;
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].id === editingId) { e = entries[i]; break; }
+    }
+    if (!e) { endEdit(); render(); setStatus('고치던 이야기를 찾지 못했어요. 다시 눌러 주세요.', true); return; }
+    e.name = f.name;
+    e.place = placeLabel;
+    e.year = f.year;
+    e.story = f.story;
+    e.lat = (typeof lat === 'number') ? lat : null;
+    e.lng = (typeof lng === 'number') ? lng : null;
+    endEdit();
+    save();
+    render();
+  }
+
+  function startEdit(e, quiet) {
+    if (!e) return;
+    editingId = e.id;
+    $('fm-name').value = e.name || '';
+    $('fm-place').value = e.place || '';
+    $('fm-year').value = e.year || '';
+    $('fm-story').value = e.story || '';
+    $('fm-edit-banner').hidden = false;
+    $('fm-edit-what').textContent = (e.name || '이름 없음') + ' · ' + e.year + '년 · ' + e.place;
+    $('fm-add').textContent = '수정 저장하기';
+    if (quiet) return;
+    var panel = document.querySelector('.panel.is-form');
+    if (panel) {
+      try { panel.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (err) {
+        try { panel.scrollIntoView(true); } catch (e2) {}
+      }
+    }
+    setStatus('고칠 내용을 아래에 적어 두었어요. 고친 뒤 ‘수정 저장하기’를 눌러 주세요.');
+    try { $('fm-name').focus(); } catch (err) {}
+  }
+
+  function endEdit() {
+    editingId = null;
+    var banner = $('fm-edit-banner');
+    if (banner) banner.hidden = true;
+    var btn = $('fm-add');
+    if (btn) btn.textContent = '지도에 추가하기';
+    $('fm-name').value = '';
+    $('fm-place').value = '';
+    $('fm-year').value = '';
+    $('fm-story').value = '';
+    clearDraft();
   }
 
   function pushEntry(name, place, year, story, lat, lng) {
@@ -392,6 +583,7 @@
       added: Date.now()
     });
     save();
+    clearDraft();
     $('fm-name').value = '';
     $('fm-place').value = '';
     $('fm-story').value = '';
@@ -423,7 +615,9 @@
     renderList();
     renderMap();
     renderCount();
-    if (playing) stopPlay();
+    if (playing) stopPlay(true);
+    $('fm-player').hidden = true;
+    showSaved(true);
   }
 
   function renderCount() {
@@ -469,13 +663,25 @@
 
       var actions = document.createElement('div');
       actions.className = 'tl-actions';
+
+      var edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'btn small';
+      edit.textContent = '수정';
+      edit.addEventListener('click', function () { startEdit(e); });
+      actions.appendChild(edit);
+
       var del = document.createElement('button');
       del.type = 'button';
       del.className = 'btn small';
       del.textContent = '지우기';
       del.addEventListener('click', function () {
+        var q = '“' + (e.name || '이름 없음') + ' ' + e.year + '년” 이야기를 지울까요? 지우면 되돌릴 수 없어요.';
+        if (!window.confirm(q)) return;
         entries = entries.filter(function (x) { return x.id !== e.id; });
-        save(); render();
+        if (editingId === e.id) endEdit();
+        save();
+        render();
         setStatus('카드 하나를 지웠어요.');
       });
       actions.appendChild(del);
@@ -501,6 +707,15 @@
         attribution: '지도 © OpenStreetMap 만든이들'
       }).addTo(map);
       markerLayer = window.L.layerGroup().addTo(map);
+      map.on('resize', function () {
+        var w = popupMaxWidth();
+        try {
+          markerLayer.eachLayer(function (mm) {
+            var p = mm.getPopup && mm.getPopup();
+            if (p) p.options.maxWidth = w;
+          });
+        } catch (e) {}
+      });
       mapReady = true;
       setTimeout(function () { try { map.invalidateSize(); } catch (e) {} }, 80);
       renderMap();
@@ -526,19 +741,35 @@
     return groups;
   }
 
+  /* 말풍선이 화면 밖으로 나가 글씨가 잘리지 않도록, 지도 폭에 맞춰 최대 너비를 정한다 */
+  function popupMaxWidth() {
+    var w = 320;
+    try { if (map && map.getSize) w = map.getSize().x; } catch (e) {}
+    var mw = Math.min(300, Math.max(190, w - 46));
+    return mw;
+  }
+
+  function popupHtml(g) {
+    return g.items.map(function (it) {
+      var e = it.e;
+      return '<div class="fm-pop">' +
+        '<div class="fm-pop-head"><span class="fm-pop-no">' + it.n + '</span>' +
+        '<strong>' + escapeHtml(e.name || '이름 없음') + '</strong>' +
+        '<span class="fm-pop-meta">' + e.year + '년 · ' + escapeHtml(e.place) + '</span></div>' +
+        (e.story ? '<p class="fm-pop-story">' + escapeHtml(e.story) + '</p>' : '') +
+        '</div>';
+    }).join('');
+  }
+
   function renderMap() {
     if (mapReady && map) {
       markerLayer.clearLayers();
       markerIndex = [];
       var groups = mapGroups();
       var pts = [];
+      var maxW = popupMaxWidth();
       groups.forEach(function (g) {
         var nums = g.items.map(function (it) { return it.n; }).join('·');
-        var lines = g.items.map(function (it) {
-          return '<strong>' + it.n + '. ' + escapeHtml(it.e.name || '이름 없음') + '</strong> ' +
-            it.e.year + '년 · ' + escapeHtml(it.e.place) +
-            (it.e.story ? '<br>' + escapeHtml(it.e.story) : '');
-        }).join('<br><br>');
         var pw = Math.max(36, 22 + nums.length * 11);
         var m = window.L.marker([g.lat, g.lng], {
           icon: window.L.divIcon({
@@ -549,7 +780,16 @@
           }),
           title: g.items.map(function (it) { return (it.e.name || '') + ' ' + it.e.year; }).join(', ')
         });
-        m.bindPopup(lines);
+        m.bindPopup(window.L.popup({
+          maxWidth: maxW,
+          minWidth: Math.min(180, maxW),
+          autoPan: true,
+          autoPanPaddingTopLeft: window.L.point(10, 10),
+          autoPanPaddingBottomRight: window.L.point(10, 44),
+          keepInView: true,
+          closeButton: true,
+          className: 'fm-popup'
+        }).setContent(popupHtml(g)));
         m.addTo(markerLayer);
         g.items.forEach(function (it) { markerIndex[it.n - 1] = m; });
         pts.push([g.lat, g.lng]);
@@ -558,8 +798,9 @@
       if (pts.length > 1) {
         pathLine = window.L.polyline(pts, { color: '#28573d', weight: 3, dashArray: '9 9', opacity: 0.85 }).addTo(map);
       }
+      var pad = (maxW < 260) ? 22 : 40;
       if (pts.length === 1) map.setView(pts[0], 9);
-      if (pts.length > 1) map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40] });
+      if (pts.length > 1) map.fitBounds(window.L.latLngBounds(pts), { padding: [pad, pad] });
       return;
     }
     drawFallback();
@@ -580,6 +821,7 @@
       out.push('<rect width="' + W + '" height="' + H + '" fill="#eef1e6"/>');
       out.push('<text x="400" y="440" text-anchor="middle" font-size="30" fill="#68765c">지도에 표시할 위치가 아직 없어요</text>');
       svg.innerHTML = out.join('');
+      svgPins = {};
       return;
     }
 
@@ -614,13 +856,29 @@
       var p = proj(g.lat, g.lng);
       var nums = g.items.map(function (it) { return it.n; }).join('·');
       var r = nums.length > 3 ? 26 : 19;
-      out.push('<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '" fill="#28573d" stroke="#fff" stroke-width="4"/>');
-      out.push('<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 7).toFixed(1) + '" text-anchor="middle" font-size="' + (nums.length > 3 ? 16 : 19) + '" font-weight="700" fill="#fff">' + nums + '</text>');
+      out.push('<g class="fm-svg-dot">');
+      out.push('<circle class="fm-svg-circle" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '" fill="#28573d" stroke="#fff" stroke-width="4"/>');
+      out.push('<text class="fm-svg-num" x="' + p[0].toFixed(1) + '" y="' + (p[1] + 7).toFixed(1) + '" text-anchor="middle" font-size="' + (nums.length > 3 ? 16 : 19) + '" font-weight="700" fill="#fff">' + nums + '</text>');
+      out.push('</g>');
       out.push('<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + r + 22).toFixed(1) + '" text-anchor="middle" font-size="16" fill="#3c5241">' + escapeHtml(g.items[0].e.place) + '</text>');
     });
 
     if (allKorea) out.push('<text x="16" y="884" font-size="14" fill="#7b8770">약식 지도입니다 (인터넷 지도 연결이 막혀 있을 때)</text>');
     svg.innerHTML = out.join('');
+
+    /* 강조 표시를 위해 핀 요소를 모아 둔다 */
+    svgPins = {};
+    var dots = svg.querySelectorAll('.fm-svg-dot');
+    for (var di = 0; di < dots.length && di < groups.length; di++) {
+      var dg = dots[di];
+      var circle = dg.querySelector('.fm-svg-circle');
+      var numEl = dg.querySelector('.fm-svg-num');
+      if (!circle) continue;
+      var pin = { circle: circle, text: numEl, r: parseFloat(circle.getAttribute('r')) || 19 };
+      (function (pin, items) {
+        items.forEach(function (it) { svgPins[it.n] = pin; });
+      })(pin, groups[di].items);
+    }
   }
 
   function koreaPath(proj) {
@@ -645,57 +903,290 @@
   }
 
   /* ---------- 이야기 재생 ---------- */
+  function mapNote(msg, isError) {
+    var el = $('fm-map-status');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'status map-status' + (isError ? ' error' : '');
+  }
+
+  function clearPlayTimer() { if (playTimer) { clearTimeout(playTimer); playTimer = null; } }
+  function clearSafety() { if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; } }
+
+  function cancelSpeech() {
+    speechDone = null;
+    if (!canSpeak) return;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  function pickKoVoice() {
+    if (!canSpeak) return null;
+    var vs = [];
+    try { vs = window.speechSynthesis.getVoices() || []; } catch (e) { vs = []; }
+    var i, v;
+    for (i = 0; i < vs.length; i++) {
+      v = vs[i];
+      if (/^ko/i.test(v.lang || '')) return v;
+    }
+    for (i = 0; i < vs.length; i++) {
+      v = vs[i];
+      if ((v.lang || '').toLowerCase().indexOf('ko') >= 0) return v;
+    }
+    return null;
+  }
+
+  function storySpeech(e) {
+    var t = '';
+    if (e.year) t += e.year + '년. ';
+    if (e.name) t += e.name + '.  ';
+    if (e.place) t += e.place + '. ';
+    if (e.story) t += e.story;
+    return t.replace(/\s+/g, ' ').trim();
+  }
+
+  function readMs(e) {
+    var len = (e.story || '').length;
+    return Math.min(9000, Math.max(3400, 2600 + len * 95));
+  }
+  function speechMs(e) {
+    var len = storySpeech(e).length;
+    return Math.min(26000, Math.max(5000, 2600 + len * 230));
+  }
+
+  function speak(text, onEnd) {
+    if (!voiceOn || !canSpeak || !text) return false;
+    try {
+      var u = new window.SpeechSynthesisUtterance(text);
+      var v = pickKoVoice();
+      if (v) u.voice = v;
+      u.lang = 'ko-KR';
+      u.rate = 0.95;
+      u.pitch = 1;
+      speechDone = onEnd;
+      u.onend = function () {
+        if (speechDone === onEnd) { speechDone = null; onEnd(); }
+      };
+      /* 소리가 안 나는 환경에서 멈추지 않도록 onerror로는 넘기지 않고 안전 타이머에 맡긴다 */
+      u.onerror = function () { speechDone = null; };
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (err) { return false; }
+  }
+
+  function updatePlayButtons() {
+    var play = $('fm-play');
+    play.disabled = playing;
+    play.textContent = playing ? '▶ 재생 중…' : '▶ 이야기 재생';
+    $('fm-stop').disabled = !playing;
+    $('fm-stop2').disabled = !playing;
+  }
+
+  function renderPlayer(e, i) {
+    var total = sorted.length;
+    $('fm-player').hidden = false;
+    $('fm-player-count').textContent = (i + 1) + ' / ' + total;
+    $('fm-player-name').textContent = (e.name || '이름 없음');
+    $('fm-player-meta').textContent = e.year + '년 · ' + e.place;
+    var story = $('fm-player-story');
+    story.textContent = e.story || (e.place + '에서의 ' + e.year + '년 이야기');
+    $('fm-progress-bar').style.width = Math.round((i + 1) / total * 100) + '%';
+    $('fm-prev').disabled = (i === 0);
+    $('fm-next').disabled = (i >= total - 1);
+    var vb = $('fm-voice');
+    vb.disabled = !canSpeak;
+    vb.setAttribute('aria-pressed', voiceOn ? 'true' : 'false');
+    vb.textContent = voiceOn ? '🔊 목소리 켜짐' : '🔇 목소리 꺼짐';
+  }
+
+  function playerNote(msg) {
+    var el = $('fm-player-note');
+    if (el) el.textContent = msg || '';
+  }
+
+  function scrollPlayerIntoView() {
+    var target = $('fm-holder');
+    if (!target) return;
+    try {
+      var r = target.getBoundingClientRect();
+      if (r.top >= -8 && r.top <= 90) return;
+      target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } catch (e) {
+      try { target.scrollIntoView(true); } catch (e2) {}
+    }
+  }
+
+  /* 지도를 움직인 뒤에 말풍선을 열어야 화면 밖으로 나가지 않는다 */
+  function focusMarker(i) {
+    var m = markerIndex[i];
+    if (!(m && mapReady && map)) return;
+    var token = ++panToken;
+    var done = false;
+    var open = function () {
+      if (done || token !== panToken) return;
+      done = true;
+      try { map.off('moveend', open); } catch (e) {}
+      try { m.openPopup(); } catch (e) {}
+    };
+    try {
+      var cur = map.getCenter(), ll = m.getLatLng();
+      if (Math.abs(cur.lat - ll.lat) < 0.0004 && Math.abs(cur.lng - ll.lng) < 0.0004) { open(); return; }
+    } catch (e) {}
+    try { map.on('moveend', open); } catch (e) {}
+    try { map.panTo(m.getLatLng(), { animate: true, duration: 0.45 }); } catch (e) { open(); }
+    setTimeout(open, 900);
+  }
+
   function highlight(i) {
     var els = document.querySelectorAll('.tl-card');
     for (var k = 0; k < els.length; k++) els[k].classList.remove('is-active');
-    var card = document.getElementById('tl-' + (sorted[i] && sorted[i].id));
-    if (card) {
-      card.classList.add('is-active');
-      if (card.scrollIntoView) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    var cur = sorted[i];
+    if (cur) {
+      var card = document.getElementById('tl-' + cur.id);
+      if (card) card.classList.add('is-active');
     }
-    markerIndex.forEach(function (m) { if (m && m.getElement) { var el = m.getElement(); if (el) { var p = el.querySelector('.fm-pin'); if (p) p.classList.remove('is-active'); } } });
+    var pins = document.querySelectorAll('.fm-pin');
+    for (var p = 0; p < pins.length; p++) pins[p].classList.remove('is-active');
+    for (var sn in svgPins) {
+      if (!Object.prototype.hasOwnProperty.call(svgPins, sn)) continue;
+      var o = svgPins[sn];
+      o.circle.setAttribute('r', String(o.r));
+      o.circle.setAttribute('fill', '#28573d');
+      if (o.text) o.text.setAttribute('fill', '#fff');
+    }
     var m = markerIndex[i];
-    if (m && mapReady && map) {
-      try { map.panTo(m.getLatLng(), { animate: true, duration: 0.6 }); } catch (e) {}
-      var pel = m.getElement() && m.getElement().querySelector('.fm-pin');
+    if (m && m.getElement) {
+      var el = m.getElement();
+      var pel = el && el.querySelector('.fm-pin');
       if (pel) pel.classList.add('is-active');
-      m.openPopup();
     }
-    setStatus(sorted[i].year + '년 · ' + (sorted[i].name || '이름 없음') + ' · ' + sorted[i].place);
+    var sp = svgPins[i + 1];
+    if (sp) {
+      sp.circle.setAttribute('r', String(sp.r + 7));
+      sp.circle.setAttribute('fill', '#e2957a');
+      if (sp.text) sp.text.setAttribute('fill', '#3b2318');
+    }
+    focusMarker(i);
+    if (cur) mapNote((i + 1) + '번째 이야기 · ' + cur.year + '년 · ' + (cur.name || '이름 없음') + ' · ' + cur.place);
   }
 
-  function stepPlay() {
+  function nextFromTimer() {
     if (!playing) return;
-    if (playIndex >= sorted.length) { stopPlay(); setStatus('이야기 재생이 끝났어요.'); return; }
-    highlight(playIndex);
-    playIndex++;
-    playTimer = setTimeout(stepPlay, 2400);
+    clearPlayTimer();
+    clearSafety();
+    cancelSpeech();
+    playStep(playIndex + 1);
+  }
+
+  function playStep(i) {
+    if (!playing) return;
+    if (i >= sorted.length) { finishPlay(); return; }
+    playIndex = i;
+    var e = sorted[i];
+    renderPlayer(e, i);
+    updatePlayButtons();
+    try { highlight(i); } catch (err) { mapNote('지도를 옮기는 중 문제가 생겼지만 이야기는 계속 보여 드려요.', true); }
+    if (!scrolledThisSession) { scrolledThisSession = true; scrollPlayerIntoView(); }
+    clearPlayTimer();
+    clearSafety();
+    cancelSpeech();
+    playerNote(canSpeak ? '' : '이 브라우저에서는 목소리가 나오지 않아 글로만 보여 드려요.');
+
+    var myStep = playIndex;
+    var spoken = speak(storySpeech(e), nextFromTimer);
+    if (spoken) {
+      safetyTimer = setTimeout(nextFromTimer, speechMs(e));
+      /* 1.6초가 지나도 소리가 시작되지 않으면 글로만 넘어간다 */
+      setTimeout(function () {
+        if (!playing || playIndex !== myStep) return;
+        var s = window.speechSynthesis;
+        if (!s) return;
+        if (!s.speaking && !s.pending) {
+          canSpeak = false;
+          voiceOn = false;
+          clearSafety();
+          clearPlayTimer();
+          playerNote('이 브라우저에서는 목소리가 나오지 않아 글로만 보여 드려요. 이야기는 계속 넘어갑니다.');
+          if (sorted[myStep]) playTimer = setTimeout(nextFromTimer, readMs(sorted[myStep]));
+          if ($('fm-voice')) { $('fm-voice').disabled = true; $('fm-voice').textContent = '🔇 목소리 없음'; }
+        }
+      }, 1600);
+    } else {
+      playTimer = setTimeout(nextFromTimer, readMs(e));
+    }
   }
 
   function startPlay() {
-    if (!sorted.length) { setStatus('먼저 이야기를 넣어 주세요.', true); return; }
+    sorted = sortedEntries();
+    if (!sorted.length) { mapNote('먼저 이야기를 넣어 주세요. 위쪽 “지도에 추가하기”로 첫 이야기를 넣어 보세요.', true); return; }
     stopPlay(true);
     playing = true;
     playIndex = 0;
-    $('fm-play').disabled = true;
-    $('fm-stop').disabled = false;
-    stepPlay();
+    scrolledThisSession = false;
+    playerNote('');
+    $('fm-player').hidden = false;
+    playStep(0);
+  }
+
+  function goStep(i) {
+    if (!sorted.length) return;
+    if (!playing) { playing = true; $('fm-player').hidden = false; }
+    var n = Math.max(0, Math.min(sorted.length - 1, i));
+    clearPlayTimer();
+    clearSafety();
+    cancelSpeech();
+    playStep(n);
+  }
+
+  function finishPlay() {
+    playing = false;
+    clearPlayTimer();
+    clearSafety();
+    cancelSpeech();
+    updatePlayButtons();
+    mapNote('이야기 재생이 끝났어요. ' + sorted.length + '개의 이야기를 모두 봤어요.');
+    playerNote('마지막 이야기까지 다 봤어요. ‘← 이전’으로 다시 볼 수 있어요.');
   }
 
   function stopPlay(quiet) {
     playing = false;
-    if (playTimer) { clearTimeout(playTimer); playTimer = null; }
-    $('fm-play').disabled = false;
-    $('fm-stop').disabled = true;
+    clearPlayTimer();
+    clearSafety();
+    cancelSpeech();
+    panToken++;
+    updatePlayButtons();
     if (!quiet) {
       var els = document.querySelectorAll('.tl-card');
       for (var k = 0; k < els.length; k++) els[k].classList.remove('is-active');
+      var pins = document.querySelectorAll('.fm-pin');
+      for (var p = 0; p < pins.length; p++) pins[p].classList.remove('is-active');
+      for (var sn in svgPins) {
+        if (!Object.prototype.hasOwnProperty.call(svgPins, sn)) continue;
+        var o = svgPins[sn];
+        o.circle.setAttribute('r', String(o.r));
+        o.circle.setAttribute('fill', '#28573d');
+        if (o.text) o.text.setAttribute('fill', '#fff');
+      }
+      mapNote('재생을 멈췄어요. ‘▶ 이야기 재생’을 누르면 처음부터 다시 볼 수 있어요.');
+      playerNote('멈췄어요. 위에 남은 이야기는 그대로 볼 수 있어요.');
     }
+  }
+
+  function toggleVoice() {
+    if (!canSpeak) {
+      mapNote('이 브라우저에서는 목소리가 나오지 않아요. 이야기는 글로 보여 드립니다.', true);
+      return;
+    }
+    voiceOn = !voiceOn;
+    try { localStorage.setItem(VOICE_STORE, voiceOn ? '1' : '0'); } catch (e) {}
+    if (!voiceOn) cancelSpeech();
+    if (playing) playStep(playIndex);
+    else { $('fm-voice').setAttribute('aria-pressed', voiceOn ? 'true' : 'false'); $('fm-voice').textContent = voiceOn ? '🔊 목소리 켜짐' : '🔇 목소리 꺼짐'; }
   }
 
   /* ---------- 그림 파일 저장 ---------- */
   function saveImage() {
-    if (!sorted.length) { setStatus('먼저 이야기를 넣어 주세요.', true); return; }
+    if (!sorted.length) { mapNote('먼저 이야기를 넣어 주세요.', true); return; }
     var W = 1200;
     var rows = sorted.length;
     var rowH = 132;
@@ -780,16 +1271,78 @@
     g.fillStyle = '#7b8770'; g.font = '22px "Malgun Gothic",sans-serif';
     g.fillText('AI봄 · 리얼 가족 역사 지도 만들기', 70, H - 40);
 
-    cv.toBlob(function (blob) {
-      if (!blob) { setStatus('그림을 만들지 못했어요. 화면을 인쇄해 주세요.', true); return; }
+    var dataUrl = null;
+    try { dataUrl = cv.toDataURL('image/png'); } catch (err) { dataUrl = null; }
+    if (!dataUrl) {
+      mapNote('그림을 만들지 못했어요. ‘인쇄하기’를 누르면 PDF로 저장할 수 있어요.', true);
+      return;
+    }
+    var tried = tryDownloadImage(dataUrl);
+    openSaveModal(dataUrl, tried);
+  }
+
+  var lastImageUrl = null;
+  var IMAGE_NAME = '우리가족역사지도.png';
+
+  function dataUrlToBlob(d) {
+    try {
+      var parts = String(d).split(',');
+      var mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
+      var bin = window.atob(parts[1]);
+      var len = bin.length;
+      var arr = new Uint8Array(len);
+      for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    } catch (e) { return null; }
+  }
+
+  function tryDownloadImage(dataUrl) {
+    var url = dataUrl, revoke = false;
+    try {
+      var blob = dataUrlToBlob(dataUrl);
+      if (blob && window.URL && URL.createObjectURL) { url = URL.createObjectURL(blob); revoke = true; }
+    } catch (e) {}
+    try {
       var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = '우리가족역사지도.png';
+      a.href = url;
+      a.download = IMAGE_NAME;
+      a.rel = 'noopener';
+      a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-      setStatus('그림 파일을 저장했어요. 사진첩이나 다운로드 폴더를 확인해 주세요.');
-    }, 'image/png');
+      setTimeout(function () {
+        try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
+        if (revoke) { try { URL.revokeObjectURL(url); } catch (e) {} }
+      }, 5000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function openSaveModal(dataUrl, tried) {
+    lastImageUrl = dataUrl;
+    var modal = $('fm-save-modal');
+    if (!modal) return;
+    $('fm-save-img').src = dataUrl;
+    var open = $('fm-save-open');
+    open.href = dataUrl;
+    open.setAttribute('download', IMAGE_NAME);
+    $('fm-save-help').textContent = tried
+      ? '저장을 시작했어요. 사진첩에 안 보이면 아래 그림을 길게 눌러 ‘이미지 저장’을 골라 주세요.'
+      : '아래 그림을 길게 눌러 ‘이미지 저장’(또는 ‘사진에 저장’)을 골라 주세요. 화면을 캡처해도 좋아요.';
+    modal.hidden = false;
+    try { document.body.style.overflow = 'hidden'; } catch (e) {}
+    mapNote('그림을 만들었어요. 미리보기에서 저장할 수 있어요.');
+    var close = $('fm-save-close');
+    if (close && close.focus) { try { close.focus(); } catch (e) {} }
+  }
+
+  function closeSaveModal() {
+    var modal = $('fm-save-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    try { document.body.style.overflow = ''; } catch (e) {}
+    var img = $('fm-save-img');
+    if (img) img.removeAttribute('src');
   }
 
   function clip(s, n) {
@@ -797,8 +1350,118 @@
     return s.length > n ? s.slice(0, n - 1) + '…' : s;
   }
 
+  /* ---------- 백업 파일 ---------- */
+  function exportBackup() {
+    if (!entries.length) { setStatus('백업할 이야기가 아직 없어요.', true); return; }
+    var payload = JSON.stringify({ app: 'aibom-family-map', version: 2, savedAt: new Date().toISOString(), entries: entries }, null, 2);
+    var d = new Date();
+    var name = '우리가족이야기-' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.json';
+    var url = null, revoke = false;
+    try {
+      var blob = new Blob([payload], { type: 'application/json' });
+      if (window.URL && URL.createObjectURL) { url = URL.createObjectURL(blob); revoke = true; }
+    } catch (e) { url = null; }
+    if (!url) {
+      url = 'data:application/json;charset=utf-8,' + encodeURIComponent(payload);
+    }
+    try {
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
+        if (revoke) { try { URL.revokeObjectURL(url); } catch (e) {} }
+      }, 5000);
+      setStatus('백업 파일(' + name + ')을 저장했어요. 다운로드 폴더를 확인해 주세요.');
+    } catch (e) {
+      setStatus('이 브라우저에서는 백업 파일 저장이 막혔어요. 그림 파일 저장을 이용해 주세요.', true);
+    }
+  }
+
+  function importBackupFile(input) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var list = null;
+      try {
+        var d = JSON.parse(String(reader.result));
+        list = Object.prototype.toString.call(d) === '[object Array]' ? d : (d && d.entries);
+      } catch (e) { list = null; }
+      var cleaned = list ? cleanEntries(list) : [];
+      if (!cleaned.length) { setStatus('백업 파일을 읽지 못했어요. 파일이 맞는지 확인해 주세요.', true); return; }
+      var msg = '지금 저장된 이야기 ' + entries.length + '개를 백업 파일의 ' + cleaned.length + '개로 바꿀까요?';
+      if (window.confirm(msg)) {
+        entries = cleaned;
+        save();
+        render();
+        setStatus('백업한 이야기 ' + cleaned.length + '개를 불러왔어요.');
+      }
+    };
+    reader.onerror = function () { setStatus('백업 파일을 읽지 못했어요.', true); };
+    reader.readAsText(file);
+    try { input.value = ''; } catch (e) {}
+  }
+
+  /* ---------- 전체 이야기 글자로 보기 ---------- */
+  function buildPlainText() {
+    if (!sorted.length) return '';
+    var head = '우리 가족 역사 지도 · 이야기 ' + sorted.length + '개\n' +
+      sorted[0].year + '년 ~ ' + sorted[sorted.length - 1].year + '년';
+    var body = sorted.map(function (e, i) {
+      return (i + 1) + '. ' + (e.name || '이름 없음') + ' · ' + e.year + '년 · ' + e.place +
+        (e.story ? '\n   ' + e.story : '');
+    }).join('\n\n');
+    return head + '\n\n' + body + '\n';
+  }
+
+  function openTextView() {
+    sorted = sortedEntries();
+    if (!sorted.length) { setStatus('먼저 이야기를 넣어 주세요.', true); return; }
+    var modal = $('fm-text-modal');
+    $('fm-text-body').value = buildPlainText();
+    $('fm-text-note').textContent = '';
+    modal.hidden = false;
+    try { document.body.style.overflow = 'hidden'; } catch (e) {}
+    var ta = $('fm-text-body');
+    try { ta.focus(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+  }
+
+  function closeTextView() {
+    var modal = $('fm-text-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    try { document.body.style.overflow = ''; } catch (e) {}
+  }
+
+  function copyAllText() {
+    var ta = $('fm-text-body');
+    var ok = false;
+    try { ta.focus(); ta.setSelectionRange(0, ta.value.length); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (!ok) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).then(function () {
+            $('fm-text-note').textContent = '전체 글자를 복사했어요.';
+          }, function () {
+            $('fm-text-note').textContent = '복사가 막혔어요. 아래 글자를 길게 눌러 전체 선택한 뒤 ‘복사’를 눌러 주세요.';
+          });
+          return;
+        }
+      } catch (e) {}
+    }
+    $('fm-text-note').textContent = ok
+      ? '전체 글자를 복사했어요. 메모나 카카오톡에 붙여 넣으면 보관됩니다.'
+      : '복사가 막혔어요. 아래 글자를 길게 눌러 전체 선택한 뒤 ‘복사’를 눌러 주세요.';
+  }
+
   /* ---------- 예시 ---------- */
   function loadSample() {
+    if (entries.length && !window.confirm('지금 저장된 이야기 ' + entries.length + '개가 예시로 바뀝니다. 계속할까요? (지금 내용은 사라져요)')) return;
     var c = function (q) { var k = findPlace(q); return k ? PLACES[k] : [null, null]; };
     var hs = c('전남 화순'), gj = c('광주'), mp = c('전남 목포'), db = c('서울 도봉구'), nw = c('서울 노원구');
     entries = [
@@ -817,26 +1480,97 @@
   function boot() {
     fillDatalist();
     load();
+    loadDraft();
     render();
 
+    if (draftEditingId) {
+      var restart = findEntry(draftEditingId);
+      if (restart) startEdit(restart, true);
+      draftEditingId = null;
+    }
     $('fm-form').addEventListener('submit', addEntry);
     $('fm-year-near').addEventListener('click', function () {
       $('fm-year').value = String(new Date().getFullYear());
       $('fm-year').focus();
     });
+
+    /* 적는 중인 내용도 바로바로 저장해 두르다 */
+    var draftIds = ['fm-name', 'fm-place', 'fm-year', 'fm-story'];
+    for (var di = 0; di < draftIds.length; di++) {
+      (function (id) {
+        var el = $(id);
+        if (!el) return;
+        el.addEventListener('input', saveDraft);
+        el.addEventListener('change', saveDraft);
+        el.addEventListener('blur', saveDraft);
+      })(draftIds[di]);
+    }
+
     $('fm-sample').addEventListener('click', loadSample);
     $('fm-clear').addEventListener('click', function () {
       if (!entries.length) { setStatus('지울 이야기가 없어요.'); return; }
-      if (window.confirm('넣은 이야기를 모두 지울까요? 저장한 그림 파일은 그대로 남습니다.')) {
+      if (window.confirm('넣은 이야기 ' + entries.length + '개를 모두 지울까요? 저장한 그림 파일은 그대로 남습니다.')) {
         entries = []; save(); render(); setStatus('모두 지웠어요.');
       }
     });
+    $('fm-backup').addEventListener('click', exportBackup);
+    $('fm-restore').addEventListener('click', function () { $('fm-restore-file').click(); });
+    $('fm-restore-file').addEventListener('change', function () { importBackupFile(this); });
+
     $('fm-play').addEventListener('click', startPlay);
-    $('fm-stop').addEventListener('click', function () { stopPlay(); setStatus('재생을 멈췄어요.'); });
+    $('fm-stop').addEventListener('click', function () { stopPlay(); });
+    $('fm-stop2').addEventListener('click', function () { stopPlay(); });
+    $('fm-prev').addEventListener('click', function () { goStep(playIndex - 1); });
+    $('fm-next').addEventListener('click', function () { goStep(playIndex + 1); });
+    $('fm-voice').addEventListener('click', toggleVoice);
+    $('fm-edit-cancel').addEventListener('click', function () {
+      endEdit();
+      setStatus('수정을 그만됐어요. 저장된 이야기는 그대로입니다.');
+    });
+    $('fm-textview').addEventListener('click', openTextView);
+    $('fm-text-copy').addEventListener('click', copyAllText);
+    $('fm-text-close').addEventListener('click', closeTextView);
+    $('fm-text-modal').addEventListener('click', function (ev) {
+      if (ev.target === $('fm-text-modal')) closeTextView();
+    });
     $('fm-image').addEventListener('click', saveImage);
     $('fm-print').addEventListener('click', function () { window.print(); });
 
+    $('fm-save-close').addEventListener('click', closeSaveModal);
+    $('fm-save-retry').addEventListener('click', function () {
+      if (lastImageUrl) tryDownloadImage(lastImageUrl);
+      mapNote('저장을 한 법 더 시작했어요.');
+    });
+    $('fm-save-modal').addEventListener('click', function (ev) {
+      if (ev.target === $('fm-save-modal')) closeSaveModal();
+    });
+
+    if (canSpeak) {
+      try { window.speechSynthesis.getVoices(); } catch (e) {}
+      try {
+        window.speechSynthesis.onvoiceschanged = function () { if (playing) renderPlayer(sorted[playIndex], playIndex); };
+      } catch (e) {}
+    }
+
     if (window.L && !window.__leafletFailed) initMap(); else { drawFallback(); tryUpgrade(); }
+  }
+
+  /* 들아가기 직전과 화면을 벗어날 때 한 번 더 저장 */
+  function flushSave() {
+    try { save(true); saveDraft(); } catch (e) {}
+    cancelSpeech();
+  }
+  window.addEventListener('pagehide', flushSave);
+  window.addEventListener('beforeunload', flushSave);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { try { save(true); saveDraft(); } catch (e) {} }
+  });
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      if ($('fm-save-modal') && !$('fm-save-modal').hidden) closeSaveModal();
+      if ($('fm-text-modal') && !$('fm-text-modal').hidden) closeTextView();
+    });
   }
 
   function onLoad() { initMap(); if (mapReady) renderMap(); }

@@ -96,6 +96,7 @@ input[type="file"]{width:100%;font-size:16px;padding:10px 0}
 /* 지도 */
 .map-holder{
   position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#eef1e6;
+  scroll-margin-top:10px;
 }
 #fm-map{width:100%;height:440px}
 #fm-map[hidden]{display:none}
@@ -112,6 +113,70 @@ input[type="file"]{width:100%;font-size:16px;padding:10px 0}
 }
 .fm-pin.is-active{background:var(--coral);color:#3b2318;transform:scale(1.18)}
 .fm-pin.is-active,.fm-pin{transition:transform .2s}
+
+/* 지도 말풍선: 좁은 화면에서도 글씨가 잘리지 않게 */
+.leaflet-container .leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 8px 24px rgba(30,50,35,.2)}
+.leaflet-container .leaflet-popup-content{margin:12px 16px;max-width:100%;word-break:keep-all;overflow-wrap:anywhere;font-size:15px;line-height:1.6}
+.leaflet-container a.leaflet-popup-close-button{width:34px;height:34px;line-height:32px;font-size:22px;color:#4b5a4f;padding:0}
+.fm-pop + .fm-pop{border-top:1px solid #e2e7d8;margin-top:10px;padding-top:10px}
+.fm-pop-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:15px;line-height:1.45}
+.fm-pop-head strong{font-size:16px;color:var(--green-deep)}
+.fm-pop-no{
+  display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;
+  padding:0 6px;border-radius:12px;background:var(--green);color:#fff;font-weight:800;font-size:13px;line-height:1;
+}
+.fm-pop-meta{font-size:14px;color:#5f6f5f;font-weight:600}
+.fm-pop-story{margin:6px 0 0;font-size:15px;line-height:1.6;color:#35463a;word-break:keep-all;overflow-wrap:anywhere}
+
+/* 이야기 재생 */
+.map-status{margin:10px 0 0;font-size:16px}
+.fm-player{border:1px solid #e6c9b8;background:#fff7f1;border-radius:14px;padding:14px 16px;margin:14px 0 0}
+.fm-player[hidden]{display:none}
+.fm-player-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fm-player-count{
+  display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:30px;padding:0 10px;
+  border-radius:15px;background:var(--green);color:#fff;font-weight:800;font-size:15px;
+}
+.fm-player-name{font-size:18px;font-weight:800;color:var(--green-deep)}
+.fm-player-meta{font-size:15px;color:#5f6f5f;font-weight:600}
+.fm-progress{height:8px;border-radius:4px;background:#efdfd4;margin:10px 0 0;overflow:hidden}
+.fm-progress > span{display:block;height:100%;width:0;background:var(--green);border-radius:4px;transition:width .35s ease}
+.fm-player-story{margin:10px 0 0;font-size:17px;line-height:1.65;color:#2d3d33;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.fm-player-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.fm-player-tools .btn{min-height:48px;padding:10px 14px;font-size:16px}
+.fm-player-note{margin:8px 0 0;font-size:14px;color:#7a6a5c}
+
+/* 저장 상태·백업 */
+.fm-saved{margin:10px 0 0;font-size:14px;color:#4b6b4f;font-weight:600}
+.fm-saved.is-warn{color:#a63b21}
+.fm-edit-banner{
+  border:1px solid var(--coral);background:#fff1e9;border-radius:12px;padding:12px 14px;margin:0 0 16px;
+}
+.fm-edit-banner[hidden]{display:none}
+.fm-edit-banner p{margin:0 0 10px;font-size:15px;line-height:1.6;color:#4a3226}
+.fm-edit-banner strong{color:#8c3d1f}
+.fm-edit-banner .btn{width:100%}
+.fm-text-body{
+  width:100%;min-height:300px;max-height:52vh;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
+  background:#fff;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.7;white-space:pre-wrap;
+}
+
+/* 그림 저장 미리보기 */
+.fm-save-modal{
+  position:fixed;inset:0;z-index:2000;background:rgba(20,32,24,.72);
+  display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;
+}
+.fm-save-modal[hidden]{display:none}
+.fm-save-inner{
+  width:100%;max-width:760px;background:var(--card);border-radius:16px;padding:18px 18px 16px;
+  box-shadow:0 18px 40px rgba(0,0,0,.3);
+}
+.fm-save-inner h3{margin:0 0 8px;font-size:21px;color:var(--green-deep)}
+.fm-save-help{margin:0 0 12px;font-size:16px;line-height:1.6;color:#4b5a4f}
+.fm-save-imgbox{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f3f5ea;padding:6px}
+.fm-save-imgbox img{display:block;width:100%;height:auto;border-radius:8px}
+.fm-save-btns{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.fm-save-btns .btn{flex:1 1 150px}
 
 /* 타임라인 카드 */
 .timeline{padding:14px 0 40px}
@@ -212,10 +277,14 @@ details.tune .tune-body{padding:0 16px 16px}
   .tl-card h3{font-size:19px}
   .choice-grid{grid-template-columns:1fr}
   #fm-map,.map-holder .map-fallback{height:300px}
+  .fm-player{padding:12px 14px}
+  .fm-player-story{font-size:16px}
+  .fm-player-tools .btn{flex:1 1 40%}
+  .fm-save-inner{padding:16px}
 }
 
 @media print{
-  .site-head,.head-nav,.tool-note,.site-foot,.tl-actions,.hero-actions,.map-tools,.panel.is-form,.status,.sticker-stage .row,.quick-phrases,.hint{display:none!important}
+  .site-head,.head-nav,.tool-note,.site-foot,.tl-actions,.hero-actions,.map-tools,.fm-player,.fm-save-modal,.fm-saved,.panel.is-form,.status,.sticker-stage .row,.quick-phrases,.hint{display:none!important}
   body{background:#fff;font-size:13pt}
   .tool-layout{display:block}
   .panel{border:0;box-shadow:none;padding:0}
