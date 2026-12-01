@@ -2636,7 +2636,7 @@
           var src = vAc.createBufferSource();
           src.buffer = b;
           var g = vAc.createGain();
-          g.gain.value = 1;
+          g.gain.value = 0.85;
           src.connect(g);
           g.connect(dest);
           src.start(t0 + cum / 1000);
@@ -3221,10 +3221,22 @@
       try { dest = vAc.createMediaStreamDestination(); } catch (e) { dest = null; }
     }
     if (cfg.audio && dest) {
+      /* 목소리와 피아노를 한 줄로 모으고, 겹쳐도 소리가 찢어지지 않게 압축기를 하나 둔다 */
+      var bus = null;
+      try {
+        bus = vAc.createDynamicsCompressor();
+        bus.threshold.value = -9;
+        bus.knee.value = 12;
+        bus.ratio.value = 5;
+        bus.attack.value = 0.004;
+        bus.release.value = 0.25;
+        bus.connect(dest);
+      } catch (e) { bus = null; }
+      var mixTo = bus || dest;
       /* 목소리가 있으면 피아노는 뒤로 낮추고, 마무리 화면에서 부드럽게 줄인다 */
-      try { music = startPiano(vAc, vTotalMs, dest, vNarration ? 0.2 : 0.5, 2600); } catch (e) { music = null; }
+      try { music = startPiano(vAc, vTotalMs, mixTo, vNarration ? 0.16 : 0.5, 2600); } catch (e) { music = null; }
       vMusic = music;
-      try { if (vNarration) scheduleNarration(dest); } catch (e) {}
+      try { if (vNarration) scheduleNarration(mixTo); } catch (e) {}
       try {
         var at = dest.stream.getAudioTracks();
         for (var i = 0; i < at.length; i++) stream.addTrack(at[i]);
