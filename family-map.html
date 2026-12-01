@@ -967,7 +967,7 @@
      화면 지도(Leaflet) · 약식 지도(SVG) · 그림 저장 · 동영상이 모두 이 계산 하나를 함께 쓴다. */
   var FM_KOREA = { minLat: 33.0, maxLat: 38.9, minLng: 124.0, maxLng: 132.0 };
   var FM_SPAN_MIN = 0.62;   /* 아무리 가까워도 위·경도 0.62도(반경 30~50km 남짓)는 늘 함께 보이게 */
-  var FM_SPAN_PAD = 1.42;   /* 점 둘레에 남기는 여유 */
+  var FM_PAD_PX = 34;       /* 점 둘레에 화면에서 남기는 여유(px) — 핀이 잘리지 않게 */
   var FM_MAX_ZOOM = 12;
 
   function fmDegCos(lat) {
@@ -1056,8 +1056,8 @@
             pts[i][1] >= FM_KOREA.minLng - 0.6 && pts[i][1] <= FM_KOREA.maxLng + 0.6)) allKorea = false;
     }
     var cLat = (minLat + maxLat) / 2, cLng = (minLng + maxLng) / 2;
-    var spanLat = Math.max((maxLat - minLat) * FM_SPAN_PAD, FM_SPAN_MIN);
-    var spanLng = Math.max((maxLng - minLng) * FM_SPAN_PAD, FM_SPAN_MIN);
+    var spanLat = Math.max(maxLat - minLat, FM_SPAN_MIN);
+    var spanLng = Math.max(maxLng - minLng, FM_SPAN_MIN);
     var box = {
       minLat: cLat - spanLat / 2, maxLat: cLat + spanLat / 2,
       minLng: cLng - spanLng / 2, maxLng: cLng + spanLng / 2
@@ -1065,8 +1065,8 @@
     box.kind = allKorea ? 'region' : 'world';
     if (allKorea) {
       /* 남한을 거의 다 덮을 만큼 멀리 흩어져 있으면 예전처럼 남한 전체를 보여 준다 */
-      if (spanLat >= (FM_KOREA.maxLat - FM_KOREA.minLat) * 0.45 ||
-          spanLng >= (FM_KOREA.maxLng - FM_KOREA.minLng) * 0.45) {
+      if (spanLat >= (FM_KOREA.maxLat - FM_KOREA.minLat) * 0.75 ||
+          spanLng >= (FM_KOREA.maxLng - FM_KOREA.minLng) * 0.75) {
         return fmKoreaBox();
       }
     }
@@ -1136,13 +1136,15 @@
     return '여러 지역';
   }
 
-  /* box 안의 점을 x,y,w,h 칸에 비율 그대로(잘리지 않게) 담는 변환 */
-  function fmProjector(box, x, y, w, h) {
+  /* box 안의 점을 x,y,w,h 칸에 비율 그대로(잘리지 않게) 담는 변환.
+     pad만큼은 가장자리에 여유를 둔다(핀·이름표가 잘리지 않게) */
+  function fmProjector(box, x, y, w, h, pad) {
     var cLat = (box.minLat + box.maxLat) / 2, cLng = (box.minLng + box.maxLng) / 2;
     var kx = fmDegCos(cLat);
+    var p = Math.max(0, Math.min(pad || 0, Math.min(w, h) / 3));
     var spanX = Math.max((box.maxLng - box.minLng) * kx, 0.000001);
     var spanY = Math.max(box.maxLat - box.minLat, 0.000001);
-    var s = Math.min(w / spanX, h / spanY);
+    var s = Math.min((w - p * 2) / spanX, (h - p * 2) / spanY);
     var cx = x + w / 2, cy = y + h / 2;
     return {
       s: s,
@@ -1364,7 +1366,7 @@
       btn.textContent = narrow ? '가까이' : '가까이 보기';
       btn.hidden = false;
     } else {
-      tx.textContent = '🔎 ' + mapBox.label + (narrow ? '' : ' 크게 보기');
+      tx.textContent = '🔎 ' + mapBox.label;
       btn.textContent = narrow ? '전국' : '전국 보기';
       btn.hidden = false;
     }
@@ -1459,7 +1461,7 @@
 
     /* 약식 지도도 가까운 지역에 모였으면 그 지역을 크게 그린다 */
     var box = fmFitBox(groups.map(function (g) { return [g.lat, g.lng]; })) || fmKoreaBox();
-    var pj = fmProjector(box, 0, 0, W, H);
+    var pj = fmProjector(box, 0, 0, W, H, FM_PAD_PX + 6);
     var proj = pj.project;
     var korea = (box.kind === 'korea');
 
@@ -1881,7 +1883,7 @@
       /* 가까운 지역에 모였으면 그림에서도 그 지역을 크게 그린다 */
       var mArea = { x: bx + 40, y: by + 40, w: bw - 80, h: bh - 100 };
       var mBox = fmFitBox(pts.map(function (e) { return [e.lat, e.lng]; }), mArea.w / mArea.h) || fmKoreaBox();
-      var mPj = fmProjector(mBox, mArea.x, mArea.y, mArea.w, mArea.h);
+      var mPj = fmProjector(mBox, mArea.x, mArea.y, mArea.w, mArea.h, 26);
       if (mBox.kind === 'korea') {
         g.strokeStyle = '#b7c4a6'; g.lineWidth = 3;
         g.beginPath();
@@ -2254,10 +2256,11 @@
   function wLng(x, z) { return x / (256 * Math.pow(2, z)) * 360 - 180; }
 
   /* 영상 지도도 화면 지도와 같은 범위를 쓴다 (가까운 지역이면 그 지역을 크게) */
-  function fmZoomForBox(box, w, h) {
+  function fmZoomForBox(box, w, h, pad) {
+    var p = Math.max(0, Math.min(pad || 0, Math.min(w, h) / 3));
     for (var z = FM_MAX_ZOOM; z >= 2; z--) {
-      if ((wX(box.maxLng, z) - wX(box.minLng, z)) <= w * 0.98 &&
-          (wY(box.minLat, z) - wY(box.maxLat, z)) <= h * 0.98) return z;
+      if ((wX(box.maxLng, z) - wX(box.minLng, z)) <= (w - p * 2) &&
+          (wY(box.minLat, z) - wY(box.maxLat, z)) <= (h - p * 2)) return z;
     }
     return null;
   }
@@ -2266,7 +2269,7 @@
     var m = VLAY.map;
     var box = fmFitBox(pts);
     if (!box) return null;
-    var z = fmZoomForBox(box, m.w, m.h);
+    var z = fmZoomForBox(box, m.w, m.h, FM_PAD_PX);
     if (z == null) return null;
     var cx = (box.minLng + box.maxLng) / 2, cy = (box.minLat + box.maxLat) / 2;
     var ox = wX(cx, z) - m.w / 2, oy = wY(cy, z) - m.h / 2;
@@ -2405,7 +2408,7 @@
         kmPerPx: function () { return 111.32 * (box.maxLat - box.minLat) / m.h; }
       };
     }
-    var pj = fmProjector(box, m.x, m.y, m.w, m.h);
+    var pj = fmProjector(box, m.x, m.y, m.w, m.h, FM_PAD_PX);
     return { kind: box.kind, box: box, project: pj.project, kmPerPx: pj.kmPerPx };
   }
 
