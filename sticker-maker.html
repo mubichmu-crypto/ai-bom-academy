@@ -131,6 +131,7 @@
       <section class="panel" aria-labelledby="st-out-title">
         <h2 id="st-out-title">④ 미리 보기</h2>
         <p class="panel-sub">체크무늬는 투명한 부분이에요. 저장하면 그 부분이 비쳐 보입니다.</p>
+        <p class="fm-version" id="st-version">화면판 v2026-12-02 · 앱 안 브라우저에서도 저장되게 고침</p>
         <div class="sticker-stage">
           <div class="canvas-frame">
             <canvas id="sticker-canvas" width="600" height="600" aria-label="스티커 미리보기"></canvas>
@@ -141,6 +142,32 @@
           </div>
           <p class="status" id="st-status" role="status" aria-live="polite"></p>
         </div>
+
+        <!-- 저장 결과: 팝업·모달이 아니라 이 자리에 그대로 그린다.
+             앱 안 브라우저(카톡·피클·네이버 등)는 a[download] 저장을 막기 때문에
+             그림을 화면에 보여 주고 ‘2초 길게 눌러 저장’·‘사진첩에 저장·공유’ 길을 함께 준다. -->
+        <section class="fm-result" id="st-result" aria-labelledby="st-result-title" hidden>
+          <div class="fm-result-head">
+            <h3 id="st-result-title">스티커가 완성됐어요</h3>
+            <button type="button" class="fm-result-x" id="st-result-x" aria-label="결과 닫기">✕</button>
+          </div>
+          <p class="fm-result-status" id="st-result-status" role="status" aria-live="polite"></p>
+          <div class="fm-result-inapp" id="st-inapp" hidden>
+            <strong>지금 열린 앱 안 브라우저에서는 자동 저장이 막혀 있어요.</strong>
+            아래 그림을 <b>2초 길게 눌러</b> ‘이미지 저장’(또는 ‘사진에 저장’)을 고르거나, <b>사진첩에 저장·공유</b>를 눌러 주세요.
+            그래도 안 되면 오른쪽 위 메뉴(⋮)에서 <b>크롬/삼성 인터넷으로 열기</b>를 골라 다시 저장해 주세요.
+          </div>
+          <div class="fm-result-btns">
+            <button type="button" class="btn small primary" id="st-retry">한 번 더 저장</button>
+            <button type="button" class="btn small" id="st-share" hidden>사진첩에 저장·공유</button>
+            <a class="btn small" id="st-open" target="_blank" rel="noopener">새 창에서 열기</a>
+            <button type="button" class="btn small" id="st-close">닫기</button>
+          </div>
+          <div class="fm-result-imgbox"><img id="st-img" alt="만든 스티커 그림 미리보기"></div>
+          <p class="fm-result-hint">그림을 <b>2초 길게</b> 누르면 ‘이미지 저장’ 메뉴가 떠요. 투명한 배경은 PNG 그대로 저장될 때만 유지돼요.</p>
+          <p class="fm-result-note" id="st-result-note"></p>
+        </section>
+
         <div class="hint">
           <strong>카톡에 쓰는 방법</strong><br>
           ① 저장한 PNG를 휴대폰 사진첩에 옮깁니다. ② 카톡 대화방에서 사진 보내듯 보내면 됩니다.
@@ -270,6 +297,18 @@
     });
     if (!n) return;
     br /= n; bg /= n; bb /= n;
+
+    /* 네 모서리 색이 서로 많이 다르면 ‘한 가지 색 배경’이 아니므로 지우지 않는다.
+       (꽃·나뭇잎처럼 복잡한 배경에서 얼룩덜룩하게 뚫리는 것을 막는다) */
+    var spread = 0;
+    corners.forEach(function (p) {
+      if (p[0] < 0 || p[1] < 0 || p[0] >= w || p[1] >= h) return;
+      var j = (p[1] * w + p[0]) * 4;
+      if (data[j + 3] === 0) return;
+      var ddr = data[j] - br, ddg = data[j + 1] - bg, ddb = data[j + 2] - bb;
+      spread = Math.max(spread, Math.sqrt(ddr * ddr + ddg * ddg + ddb * ddb));
+    });
+    if (spread > 46) return;
 
     var visited = new Uint8Array(w * h);
     var stack = [];
@@ -465,26 +504,20 @@
     sg.drawImage(photoCv, 0, 0);
     sg.restore();
 
-    // 4) 흰 테두리용 실루엣
+    // 4) 흰 테두리: 모양 테두리를 두껍게 한 번만 그려 바깥쪽 흰 테두리를 만든다
+    //    (예전처럼 실루엣을 수십 번 복사해 그리면 느린 폰에서 저장이 멈춘 듯 보여서 바꿈)
     var border = state.border;
     if (border > 0) {
-      var silCv = document.createElement('canvas');
-      silCv.width = SIZE; silCv.height = SIZE;
-      var sig = silCv.getContext('2d');
-      sig.drawImage(shapeCv, 0, 0);
-      sig.globalCompositeOperation = 'source-in';
-      sig.fillStyle = '#ffffff';
-      sig.fillRect(0, 0, SIZE, SIZE);
-
-      var rings = [0.34, 0.67, 1];
-      for (var r = 0; r < rings.length; r++) {
-        var rad = border * rings[r];
-        var steps = Math.max(16, Math.round(rad * 1.6));
-        for (var i = 0; i < steps; i++) {
-          var a = (i / steps) * Math.PI * 2;
-          ctx.drawImage(silCv, Math.cos(a) * rad, Math.sin(a) * rad);
-        }
-      }
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = border * 2;
+      shapePath(ctx, state.shape);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 5) 사진 붙이기
@@ -508,6 +541,8 @@
   }
 
   function schedule() {
+    /* 모양·문구를 바꾸면 결과 카드의 그림은 예전 그림이므로 감춘다(다시 저장하면 새 그림) */
+    hideResultCard();
     if (pending) return;
     pending = true;
     window.requestAnimationFrame(function () {
@@ -530,6 +565,7 @@
       setStatus('사진 파일(JPG·PNG)을 골라 주세요.', true);
       return;
     }
+    hideResultCard();
     var url = URL.createObjectURL(file);
     var img = new Image();
     img.onload = function () {
@@ -544,18 +580,215 @@
     img.src = url;
   }
 
-  function save() {
-    if (!photo) { setStatus('먼저 사진을 골라 주세요.', true); return; }
-    cv.toBlob(function (blob) {
-      if (!blob) { setStatus('그림을 만들지 못했어요. 화면을 캡처해 주세요.', true); return; }
+  /* ---------- 저장 ----------
+     앱 안 브라우저(카톡·픽클·네이버·인스타 등)의 WebView는 a[download] 내려받기를 막거나
+     아무 반응 없이 지나간다. 그래서 저장 길을 세 가지 함께 준비한다.
+       ① a[download] 내려받기 (크롬·삼성 인터넷에서 정상 동작)
+       ② Web Share API ‘사진첩에 저장·공유’ (공유 창에서 사진에 저장·카톡 고르기)
+       ③ 화면 안 <img> 미리보기를 2초 길게 눌러 ‘이미지 저장’
+     어느 길로 갔는지 화면 글자로 알려 주고, 저장이 막혀도 그림은 화면에 남겨 둔다. */
+  var IMAGE_NAME = 'AI봄-스티커.png';
+  var lastBlob = null;
+  var lastUrl = null;
+
+  function inAppBrowser() {
+    try {
+      var ua = navigator.userAgent || '';
+      if (/;\s*wv\)/.test(ua)) return true;
+      return /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|\bLine\/|DaumApps|everytimeApp|PickleApp|Pickle\//i.test(ua);
+    } catch (e) { return false; }
+  }
+
+  function supportsDownload() {
+    try { return 'download' in document.createElement('a'); } catch (e) { return false; }
+  }
+
+  function syncInAppNotice() {
+    var el = $('st-inapp');
+    if (el) el.hidden = !(inAppBrowser() || !supportsDownload());
+  }
+
+  function setResultStatus(msg, kind) {
+    var el = $('st-result-status');
+    if (!el) return;
+    el.className = 'fm-result-status' + (kind === 'warn' ? ' is-warn' : (kind === 'ok' ? ' is-ok' : ''));
+    el.textContent = msg || '';
+  }
+
+  function dataUrlToBlob(d) {
+    try {
+      var parts = String(d).split(',');
+      var mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
+      var bin = atob(parts[1]);
+      var len = bin.length;
+      var arr = new Uint8Array(len);
+      for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    } catch (e) { return null; }
+  }
+
+  /* 캔버스 → Blob. toBlob 콜백이 오지 않는 인앱 브라우저가 있어 1.5초 뒤 data URL로 한 번 더 시도한다 */
+  function canvasToBlob(done) {
+    var finished = false;
+    function once(blob) { if (finished) return; finished = true; done(blob); }
+    function fromDataUrl() {
+      var d = null;
+      try { d = cv.toDataURL('image/png'); } catch (e) { d = null; }
+      once(d ? dataUrlToBlob(d) : null);
+    }
+    if (typeof cv.toBlob === 'function') {
+      try {
+        cv.toBlob(function (b) { if (b) once(b); else fromDataUrl(); }, 'image/png');
+        setTimeout(function () { if (!finished) fromDataUrl(); }, 1500);
+        return;
+      } catch (e) { /* 아래 data URL 방식으로 */ }
+    }
+    fromDataUrl();
+  }
+
+  function tryDownloadUrl(url, name) {
+    if (!url) return false;
+    try {
       var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'ai봄-스티커.png';
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-      setStatus('저장했어요. 다운로드 폴더나 사진첩에서 “ai봄-스티커.png”를 찾아보세요.');
-    }, 'image/png');
+      setTimeout(function () { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {} }, 8000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function tryDownloadBlob(blob, name) {
+    if (!blob) return false;
+    var url = null;
+    try { url = URL.createObjectURL(blob); } catch (e) { url = null; }
+    if (!url) return false;
+    var ok = tryDownloadUrl(url, name);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 30000);
+    return ok;
+  }
+
+  /* 그림은 blob 주소가 막히는 앱 안 브라우저를 위해 data:image/png 도 함께 시도한다 */
+  function tryDownloadImage(blob, name) {
+    var ok = tryDownloadBlob(blob, name);
+    if (supportsDownload() && !inAppBrowser()) return ok;
+    var d = null;
+    try { d = cv.toDataURL('image/png'); } catch (e) { d = null; }
+    if (d) { tryDownloadUrl(d, name); return true; }
+    return ok;
+  }
+
+  /* 사진첩에 저장·공유 (앱 안 브라우저에서 내려받기가 막힐 때 쓸 길) */
+  function canShareBlob(blob, name) {
+    try {
+      if (!blob || !navigator.canShare || !navigator.share || !window.File) return false;
+      var f = new window.File([blob], name, { type: blob.type || 'application/octet-stream' });
+      return !!navigator.canShare({ files: [f] });
+    } catch (e) { return false; }
+  }
+
+  function updateShareButton() {
+    var btn = $('st-share');
+    if (!btn) return;
+    btn.hidden = !canShareBlob(lastBlob, IMAGE_NAME);
+  }
+
+  function shareBlob() {
+    if (!lastBlob) {
+      setResultStatus('공유할 그림이 아직 없어요. ‘한 번 더 저장’을 눌러 보세요.', 'warn');
+      return;
+    }
+    setResultStatus('공유 창을 여는 중이에요…');
+    try {
+      var f = new window.File([lastBlob], IMAGE_NAME, { type: lastBlob.type || 'image/png' });
+      var p = navigator.share({ files: [f], title: 'AI봄 사진 스티커' });
+      if (p && p.then) {
+        p.then(function () {
+          setResultStatus('공유 창에서 ‘사진에 저장’을 고르면 사진첩에 들어가요. 카카오톡을 골라 바로 보내도 돼요.', 'ok');
+        }, function () {
+          setResultStatus('공유 창을 열지 못했어요. 아래 그림을 2초 길게 눌러 ‘이미지 저장’을 골라 주세요.', 'warn');
+        });
+      }
+    } catch (e) {
+      setResultStatus('이 브라우저에서는 공유가 막혀 있어요. 아래 그림을 2초 길게 눌러 저장해 주세요.', 'warn');
+    }
+  }
+
+  function showResultCard() {
+    var sec = $('st-result');
+    if (!sec) return;
+    sec.hidden = false;
+    try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    catch (e) { try { sec.scrollIntoView(); } catch (e2) {} }
+    try {
+      sec.classList.add('is-flash');
+      setTimeout(function () { try { sec.classList.remove('is-flash'); } catch (e) {} }, 1200);
+    } catch (e) {}
+  }
+
+  function hideResultCard() {
+    var sec = $('st-result');
+    if (sec) sec.hidden = true;
+  }
+
+  function finishSave(blob) {
+    lastBlob = blob;
+    if (lastUrl) { try { URL.revokeObjectURL(lastUrl); } catch (e) {} }
+    lastUrl = null;
+    try { lastUrl = URL.createObjectURL(blob); } catch (e) { lastUrl = null; }
+
+    var img = $('st-img');
+    if (img) { if (lastUrl) img.src = lastUrl; else img.removeAttribute('src'); }
+
+    var open = $('st-open');
+    if (open) {
+      if (lastUrl) { open.href = lastUrl; open.setAttribute('download', IMAGE_NAME); }
+      else open.removeAttribute('href');
+    }
+
+    updateShareButton();
+    var tried = tryDownloadImage(blob, IMAGE_NAME);
+    var inApp = inAppBrowser() || !supportsDownload();
+    syncInAppNotice();
+
+    if (inApp) {
+      setResultStatus('스티커를 만들었어요. 앱 안 브라우저라 자동 저장이 막혀 있으니, 아래 그림을 2초 길게 눌러 ‘이미지 저장’을 고르거나 ‘사진첩에 저장·공유’를 눌러 주세요.', 'warn');
+    } else if (tried) {
+      setResultStatus('저장을 요청했어요. 사진첩(갤러리)이나 다운로드 폴더에서 “' + IMAGE_NAME + '”를 찾아보세요. 안 보이면 아래 그림을 2초 길게 눌러 저장하세요.', 'ok');
+    } else {
+      setResultStatus('이 브라우저에서는 자동 저장이 막혀 있어요. 아래 그림을 2초 길게 눌러 ‘이미지 저장’(또는 ‘사진에 저장’)을 골라 주세요.', 'warn');
+    }
+
+    var note = $('st-result-note');
+    if (note) {
+      note.textContent = '그림 ' + cv.width + '×' + cv.height + ' PNG · 지금 화면은 ' +
+        (inApp ? '앱 안 브라우저예요' : '크롬·인터넷 브라우저예요') +
+        (canShareBlob(lastBlob, IMAGE_NAME) ? ' (공유 기능 있음)' : '') +
+        ' · 저장이 안 되면 화면을 캡처해도 좋아요.';
+    }
+
+    setStatus('스티커를 만들었어요. 아래 결과 칸에서 사진첩에 저장해 주세요.');
+    showResultCard();
+  }
+
+  function save() {
+    if (!photo) { setStatus('먼저 사진을 골라 주세요.', true); return; }
+    setStatus('스티커 그림을 만드는 중이에요…');
+    /* 방금 바꾼 모양·문구가 아직 화면에 그려지기 전이어도 그대로 저장되게 한 번 더 그린다 */
+    try { render(); } catch (e) {}
+    var btn = $('st-save');
+    if (btn) btn.disabled = true;
+    canvasToBlob(function (blob) {
+      if (btn) btn.disabled = false;
+      if (!blob) {
+        setStatus('그림을 만들지 못했어요. 사진을 다시 골라 보시고, 안 되면 화면을 캡처해 주세요.', true);
+        return;
+      }
+      finishSave(blob);
+    });
   }
 
   /* ---------- 연결 ---------- */
@@ -591,11 +824,31 @@
     });
 
     $('st-save').addEventListener('click', save);
+
+    $('st-retry').addEventListener('click', save);
+    $('st-share').addEventListener('click', shareBlob);
+    $('st-close').addEventListener('click', hideResultCard);
+    $('st-result-x').addEventListener('click', hideResultCard);
+    $('st-open').addEventListener('click', function (ev) {
+      ev.preventDefault();
+      if (!lastUrl) return;
+      var w = null;
+      try { w = window.open(lastUrl, '_blank'); } catch (e) { w = null; }
+      if (!w) {
+        var el = $('st-inapp');
+        if (el) el.hidden = false;
+        setResultStatus('이 앱에서는 새 창이 막혀 있어요. 아래 그림을 2초 길게 눌러 ‘이미지 저장’을 고르거나, 오른쪽 위 메뉴(⋮)에서 크롬/삼성 인터넷으로 열어 주세요.', 'warn');
+      } else {
+        setResultStatus('새 창을 열었어요. 그 창에서 ‘이미지 저장’을 골라 주세요.', 'ok');
+      }
+    });
+
     $('st-reset').addEventListener('click', function () {
       photo = null;
       $('st-file').value = '';
       $('st-text').value = '';
       state.text = '';
+      hideResultCard();
       setStatus('처음 상태로 돌아왔어요. 사진을 다시 골라 주세요.');
       schedule();
     });

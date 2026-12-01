@@ -6,9 +6,21 @@
 <title>한글이나 엑셀 주면 파워포인트 만들기 | AI봄</title>
 <meta name="description" content="엑셀(.xlsx·.csv)이나 한글(.hwpx) 문서, 또는 붙여 넣은 글을 실제 파워포인트(.pptx) 파일로 만들어 주는 무료 도구입니다. 브라우저에서 바로 미리 보기와 저장이 됩니다.">
 <link rel="stylesheet" href="assets/life-tools.css?v=20261130-doc2ppt">
-<script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="window.__libFail=(window.__libFail||[]).concat('xlsx')"></script>
-<script async src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" onerror="window.__libFail=(window.__libFail||[]).concat('jszip')"></script>
-<script async src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" onerror="window.__libFail=(window.__libFail||[]).concat('pptxgen')"></script>
+<script>
+  /* CDN이 막힌 곳(앱 안 브라우저·회사/학교 와이파이·해외)을 위해 같은 사이트에 둔 사본으로 한 번 더 시도한다 */
+  window.__libLocal = function (path, name) {
+    try {
+      var s = document.createElement('script');
+      s.src = path;
+      s.async = true;
+      s.onerror = function () { window.__libFail = (window.__libFail || []).concat(name); };
+      document.head.appendChild(s);
+    } catch (e) { window.__libFail = (window.__libFail || []).concat(name); }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="window.__libLocal('assets/vendor/xlsx.full.min.js','xlsx')"></script>
+<script async src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" onerror="window.__libLocal('assets/vendor/jszip.min.js','jszip')"></script>
+<script async src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" onerror="window.__libLocal('assets/vendor/pptxgen.bundle.js','pptxgen')"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -87,10 +99,34 @@
       <section class="panel" aria-labelledby="dp-out-title">
         <h2 id="dp-out-title">슬라이드 미리 보기</h2>
         <p class="panel-sub" id="dp-count">아직 만든 슬라이드가 없어요.</p>
+        <p class="fm-version" id="dp-version">화면판 v2026-12-02 · 앱 안 브라우저에서도 저장되게 고침</p>
         <div class="slide-preview" id="dp-preview"></div>
         <div class="map-tools">
           <button type="button" class="btn primary" id="dp-download" disabled>PPTX 파일로 내려받기</button>
         </div>
+
+        <!-- 저장 결과: 팝업·모달이 아니라 이 자리에 그대로 그린다.
+             앱 안 브라우저(카톡·피클·네이버 등)는 a[download] 파일 저장을 막기 때문에
+             ‘파일 저장·공유’(Web Share)와 브라우저에서 다시 열기 안내를 함께 준다. -->
+        <section class="fm-result" id="dp-result" aria-labelledby="dp-result-title" hidden>
+          <div class="fm-result-head">
+            <h3 id="dp-result-title">파워포인트 파일이 완성됐어요</h3>
+            <button type="button" class="fm-result-x" id="dp-result-x" aria-label="결과 닫기">✕</button>
+          </div>
+          <p class="fm-result-status" id="dp-result-status" role="status" aria-live="polite"></p>
+          <div class="fm-result-inapp" id="dp-inapp" hidden>
+            <strong>지금 열린 앱 안 브라우저에서는 파일 저장이 막혀 있어요.</strong>
+            <b>파일 저장·공유</b>를 눌러 ‘파일로 저장’이나 카카오톡을 고르거나, 오른쪽 위 메뉴(⋮)에서 <b>크롬/다른 브라우저로 열기</b>를 누른 뒤 다시 내려받아 주세요.
+            <button type="button" class="fm-linkbtn" id="dp-copy-url">이 페이지 주소 복사</button>
+          </div>
+          <div class="fm-result-btns">
+            <button type="button" class="btn small primary" id="dp-retry">한 번 더 저장</button>
+            <button type="button" class="btn small" id="dp-share" hidden>파일 저장·공유</button>
+            <a class="btn small" id="dp-open" target="_blank" rel="noopener">새 창에서 열기</a>
+            <button type="button" class="btn small" id="dp-close">닫기</button>
+          </div>
+          <p class="fm-result-note" id="dp-result-note"></p>
+        </section>
         <p class="hint" id="dp-tip">
           <strong>PPT를 열 때</strong> 파워포인트가 “복구” 안내를 띄우는 일은 드물고, 대개 그냥 열립니다. 글꼴은 ‘맑은 고딕’으로 저장되니 윈도우 파워포인트에서 가장 비슷하게 보입니다.
         </p>
@@ -433,6 +469,7 @@
     var n = slides.length;
     $('dp-count').textContent = n ? ((n + 1) + '장 · 표지 1장 + 내용 ' + n + '장') : '아직 만든 슬라이드가 없어요.';
     $('dp-download').disabled = n === 0;
+    hideResultCard();
   }
 
   function esc(s) {
@@ -548,15 +585,51 @@
           });
         });
 
-        pptx.writeFile({ fileName: pptFileName() }).then(function () {
+        /* 파일 만들기: writeFile은 내부에서 a[download]를 써서 앱 안 브라우저에서 막힌다.
+           그래서 Blob으로 받아와 화면 결과 칸에서 저장·공유한다. */
+        var settled = false;
+        function settle(blob, errMsg) {
+          if (settled) return;
+          settled = true;
           busy = false;
           $('dp-download').disabled = false;
-          setStatus('내려받았어요. 다운로드 폴더에서 .pptx 파일을 열어 보세요.');
-        }).catch(function () {
-          busy = false;
-          $('dp-download').disabled = false;
-          setStatus('파일을 저장하지 못했어요. 브라우저의 다운로드 차단을 풀고 다시 눌러 주세요.', true);
-        });
+          if (blob && blob.size) { finishPptx(blob); return; }
+          setStatus(errMsg || '파일을 만들지 못했어요. 슬라이드를 다시 만든 뒤 한 번 더 눌러 주세요.', true);
+        }
+
+        function base64Fallback() {
+          try {
+            pptx.write({ outputType: 'base64' }).then(function (b64) {
+              var blob = null;
+              try { blob = dataUriToBlob('data:' + MIME_PPTX + ';base64,' + b64); } catch (e) { blob = null; }
+              settle(blob, '파일을 만들지 못했어요. 인터넷 연결을 확인하고 한 번 더 눌러 주세요.');
+            }, function () {
+              settle(null, '파일을 만들지 못했어요. 인터넷 연결을 확인하고 한 번 더 눌러 주세요.');
+            });
+          } catch (e) { settle(null, '파일을 만들지 못했어요. 슬라이드를 다시 만든 뒤 한 번 더 눌러 주세요.'); }
+        }
+
+        /* 어느 경우에도 ‘만드는 중’에서 영원히 서 있지 않게 60초 안전장치를 둔다 */
+        setTimeout(function () {
+          settle(null, '파일 만드는 시간이 너무 길어요. 슬라이드 수를 줄이거나 잠시 뒤 한 번 더 눌러 주세요.');
+        }, 60000);
+
+        try {
+          var wp = pptx.write({ outputType: 'blob' });
+          if (wp && wp.then) {
+            wp.then(function (data) {
+              var blob = null;
+              /* 형식을 .pptx 정식 형식으로 한 번 더 감싼다 — 공유 창에서 파워포인트가 보이게 */
+              try { blob = new Blob([data], { type: MIME_PPTX }); } catch (e) { blob = null; }
+              if (blob && blob.size) settle(blob);
+              else base64Fallback();
+            }, function () { base64Fallback(); });
+          } else {
+            base64Fallback();
+          }
+        } catch (e) {
+          base64Fallback();
+        }
       } catch (e) {
         busy = false;
         $('dp-download').disabled = false;
@@ -568,6 +641,192 @@
   function pptFileName() {
     var base = ($('dp-title').value.trim() || 'AI봄 발표자료').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
     return (base || 'AI봄 발표자료') + '.pptx';
+  }
+
+  /* ---------------- 파일 저장 (앱 안 브라우저에서도) ----------------
+     앱 안 브라우저 WebView는 a[download] 다운로드를 조용히 막는 때가 많다.
+       ① a[download] Blob 저장 (크롬·삼성 인터넷에서 정상)
+       ② Web Share API ‘파일 저장·공유’ (공유 창에서 ‘파일로 저장’·카톡)
+       ③ 안 되면 ⋮ → 크롬/다른 브라우저로 열기 안내 + 주소 복사 */
+  var MIME_PPTX = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+  var lastBlob = null;
+  var lastUrl = null;
+
+  function inAppBrowser() {
+    try {
+      var ua = navigator.userAgent || '';
+      if (/;\s*wv\)/.test(ua)) return true;
+      return /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|\bLine\/|DaumApps|everytimeApp|PickleApp|Pickle\//i.test(ua);
+    } catch (e) { return false; }
+  }
+
+  function supportsDownload() {
+    try { return 'download' in document.createElement('a'); } catch (e) { return false; }
+  }
+
+  function syncInAppNotice() {
+    var el = $('dp-inapp');
+    if (el) el.hidden = !(inAppBrowser() || !supportsDownload());
+  }
+
+  function setResultStatus(msg, kind) {
+    var el = $('dp-result-status');
+    if (!el) return;
+    el.className = 'fm-result-status' + (kind === 'warn' ? ' is-warn' : (kind === 'ok' ? ' is-ok' : ''));
+    el.textContent = msg || '';
+  }
+
+  function dataUriToBlob(uri) {
+    var parts = String(uri).split(',');
+    var mime = (parts[0].match(/:(.*?);/) || [])[1] || MIME_PPTX;
+    var bin = atob(parts[1]);
+    var len = bin.length;
+    var arr = new Uint8Array(len);
+    for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  function tryDownloadUrl(url, name) {
+    if (!url) return false;
+    try {
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {} }, 8000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function tryDownloadBlob(blob, name) {
+    if (!blob) return false;
+    var url = null;
+    try { url = URL.createObjectURL(blob); } catch (e) { url = null; }
+    if (!url) return false;
+    var ok = tryDownloadUrl(url, name);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 30000);
+    return ok;
+  }
+
+  function canShareBlob(blob, name) {
+    try {
+      if (!blob || !navigator.canShare || !navigator.share || !window.File) return false;
+      var f = new window.File([blob], name, { type: blob.type || MIME_PPTX });
+      return !!navigator.canShare({ files: [f] });
+    } catch (e) { return false; }
+  }
+
+  function updateShareButton() {
+    var btn = $('dp-share');
+    if (!btn) return;
+    btn.hidden = !canShareBlob(lastBlob, pptFileName());
+  }
+
+  function shareBlob() {
+    if (!lastBlob) { setResultStatus('공유할 파일이 아직 없어요. ‘한 번 더 저장’을 눌러 보세요.', 'warn'); return; }
+    setResultStatus('공유 창을 여는 중이에요…');
+    try {
+      var f = new window.File([lastBlob], pptFileName(), { type: lastBlob.type || MIME_PPTX });
+      var p = navigator.share({ files: [f], title: pptFileName() });
+      if (p && p.then) {
+        p.then(function () {
+          setResultStatus('공유 창에서 ‘파일로 저장’을 고르면 다운로드 폴더에 들어가요. 카카오톡 ‘나에게 보내기’로 보내도 됩니다.', 'ok');
+        }, function () {
+          setResultStatus('공유 창을 열지 못했어요. 오른쪽 위 ⋮ → 크롬/다른 브라우저로 열기로 다시 내려받아 주세요.', 'warn');
+        });
+      }
+    } catch (e) {
+      setResultStatus('이 브라우저에서는 공유가 막혀 있어요. 오른쪽 위 ⋮ → 크롬/다른 브라우저로 열기로 다시 내려받아 주세요.', 'warn');
+    }
+  }
+
+  function copyPageUrl() {
+    var url = location.href.split('#')[0];
+    function done(ok) {
+      var btn = $('dp-copy-url');
+      if (btn) btn.textContent = ok ? '주소를 복사했어요 — 크롬 주소창에 붙여 넣으세요' : '주소를 복사하지 못했어요. 주소창을 길게 눌러 직접 복사해 주세요';
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { done(true); }, function () { legacyCopy(url, done); });
+        return;
+      }
+    } catch (e) { /* 아래 예전 방식 */ }
+    legacyCopy(url, done);
+  }
+
+  function legacyCopy(text, done) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    } catch (e) { done(false); }
+  }
+
+  function showResultCard() {
+    var sec = $('dp-result');
+    if (!sec) return;
+    sec.hidden = false;
+    try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    catch (e) { try { sec.scrollIntoView(); } catch (e2) {} }
+    try {
+      sec.classList.add('is-flash');
+      setTimeout(function () { try { sec.classList.remove('is-flash'); } catch (e) {} }, 1200);
+    } catch (e) {}
+  }
+
+  function hideResultCard() {
+    var sec = $('dp-result');
+    if (sec) sec.hidden = true;
+  }
+
+  function finishPptx(blob) {
+    lastBlob = blob;
+    if (lastUrl) { try { URL.revokeObjectURL(lastUrl); } catch (e) {} }
+    lastUrl = null;
+    try { lastUrl = URL.createObjectURL(blob); } catch (e) { lastUrl = null; }
+
+    var open = $('dp-open');
+    if (open) {
+      if (lastUrl) { open.href = lastUrl; open.setAttribute('download', pptFileName()); }
+      else open.removeAttribute('href');
+    }
+
+    var name = pptFileName();
+    var inApp = inAppBrowser() || !supportsDownload();
+    updateShareButton();
+    var tried = tryDownloadBlob(blob, name);
+    syncInAppNotice();
+
+    if (inApp) {
+      setResultStatus('파워포인트 파일을 만들었어요. 앱 안 브라우저라 자동 저장이 막혀 있으니 ‘파일 저장·공유’를 누르거나, 오른쪽 위 ⋮ → 크롬/다른 브라우저로 열기로 다시 내려받아 주세요.', 'warn');
+    } else if (tried) {
+      setResultStatus('내려받기를 시작했어요. 다운로드 폴더에서 “' + name + '”를 열어 보세요. 안 보이면 ‘한 번 더 저장’을 눌러 주세요.', 'ok');
+    } else {
+      setResultStatus('이 브라우저에서는 자동 저장이 막혀 있어요. ‘파일 저장·공유’를 눌러 보세요.', 'warn');
+    }
+
+    var note = $('dp-result-note');
+    if (note) {
+      note.textContent = '파일 ' + name + ' · ' + Math.max(1, Math.round(blob.size / 1024)) + 'KB · ' +
+        (inApp ? '앱 안 브라우저예요' : '크롬·인터넷 브라우저예요') +
+        (canShareBlob(blob, name) ? ' (공유 기능 있음)' : '') + ' · 파워포인트에서 열리는지 한 번 확인해 주세요.';
+    }
+
+    setStatus('파워포인트 파일을 만들었어요. 아래 결과 칸에서 저장해 주세요.');
+    showResultCard();
   }
 
   /* ---------------- 연결 ---------------- */
@@ -622,13 +881,38 @@
     });
 
     $('dp-download').addEventListener('click', buildPptx);
+    $('dp-retry').addEventListener('click', function () { hideResultCard(); buildPptx(); });
+    $('dp-share').addEventListener('click', shareBlob);
+    $('dp-close').addEventListener('click', hideResultCard);
+    $('dp-result-x').addEventListener('click', hideResultCard);
+    $('dp-copy-url').addEventListener('click', copyPageUrl);
+    $('dp-open').addEventListener('click', function (ev) {
+      ev.preventDefault();
+      if (!lastUrl) return;
+      var w = null;
+      try { w = window.open(lastUrl, '_blank'); } catch (e) { w = null; }
+      if (!w) {
+        var el = $('dp-inapp');
+        if (el) el.hidden = false;
+        setResultStatus('이 앱에서는 새 창이 막혀 있어요. ‘파일 저장·공유’를 누르거나, 오른쪽 위 ⋮ → 크롬/다른 브라우저로 열기로 다시 내려받아 주세요.', 'warn');
+      } else {
+        setResultStatus('새 창을 열었어요. 새 창에서 다운로드가 시작되면 다운로드 폴더를 확인해 주세요.', 'ok');
+      }
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   window.addEventListener('load', function () {
-    var libs = libsReady();
-    if (!libs.ok) setStatus('내려받기 도구를 아직 불러오는 중이에요. 인터넷이 느리면 조금 걸릴 수 있습니다.', true);
+    if (window.PptxGenJS) return;
+    setStatus('파워포인트를 만드는 도구를 불러오는 중이에요. 잠시만 기다려 주세요.');
+    setTimeout(function () {
+      if (!window.PptxGenJS) {
+        setStatus('파워포인트를 만드는 도구를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요. (슬라이드 미리 보기와 글 다듬기는 그대로 쓸 수 있어요)', true);
+      } else if (slides.length) {
+        setStatus('준비됐어요. “PPTX 파일로 내려받기”를 눌러 주세요.');
+      }
+    }, 8000);
   });
 })();
 </script>
