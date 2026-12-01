@@ -2971,13 +2971,27 @@
         key = findPlace(clean) || findPlace(raw);
         if (key) {
           if (!best || len > best.len || (len === best.len && (toks[i + len - 1].e - toks[i].s) > (best.end - best.start))) {
-            best = { label: key, lat: PLACES[key][0], lng: PLACES[key][1], start: toks[i].s, end: toks[i + len - 1].e, len: len, raw: raw };
+            best = { label: key, lat: PLACES[key][0], lng: PLACES[key][1], start: toks[i].s, end: toks[i + len - 1].e, len: len, raw: raw, startToken: i };
           }
           break;
         }
       }
     }
     if (best) {
+      /* ‘인천’ + ‘옹진군’처럼 도시 이름 뒤에 사전에 없는 시·군·구가 붙으면 함께 지역 이름으로 본다
+         (좌표는 도시 중심을 미리 잡아 두고, 인터넷에서 더 정확한 위치를 찾아본다) */
+      var nextIdx = best.startToken + best.len;
+      if (nextIdx < toks.length) {
+        var gap = s.slice(best.end, toks[nextIdx].s);
+        var nextWord = s.slice(toks[nextIdx].s, toks[nextIdx].e).replace(/[^\uAC00-\uD7A3]/g, '');
+        if (!gap.trim() && /^[\uAC00-\uD7A3]{1,8}(시|군|구)$/.test(nextWord) && !findPlace(nextWord)) {
+          best.approx = [best.lat, best.lng];
+          best.label = best.label + ' ' + nextWord;
+          best.end = toks[nextIdx].e;
+          best.lat = null;
+          best.lng = null;
+        }
+      }
       best.rest = fmTidy(s.slice(0, best.start) + ' ' + s.slice(best.end));
       return best;
     }
@@ -3104,7 +3118,9 @@
     return {
       ok: true, no: b.no, year: year, place: place.label, name: name, story: story,
       lat: (typeof place.lat === 'number' ? place.lat : null),
-      lng: (typeof place.lng === 'number' ? place.lng : null)
+      lng: (typeof place.lng === 'number' ? place.lng : null),
+      approxLat: (place.approx ? place.approx[0] : null),
+      approxLng: (place.approx ? place.approx[1] : null)
     };
   }
 
@@ -3156,10 +3172,17 @@
   function fmResolveCoords(items, done) {
     var pending = [], i;
     for (i = 0; i < items.length; i++) if (items[i].lat == null) pending.push(items[i]);
-    if (!pending.length || !window.fetch) { done(); return; }
+    function applyApprox() {
+      for (var j = 0; j < pending.length; j++) {
+        var p = pending[j];
+        if (p.lat == null && typeof p.approxLat === 'number') { p.lat = p.approxLat; p.lng = p.approxLng; }
+      }
+    }
+    if (!pending.length) { done(); return; }
+    if (!window.fetch) { applyApprox(); done(); return; }
     var k = 0;
     (function next() {
-      if (k >= pending.length) { done(); return; }
+      if (k >= pending.length) { applyApprox(); done(); return; }
       var it = pending[k++];
       fmPasteStatus('사전에 없는 지역이라 지도에서 위치를 찾는 중이에요… (' + k + '/' + pending.length + ') ' + it.place);
       lookupOnline(it.place).then(function (hit) {
@@ -3321,7 +3344,7 @@
     on($('fm-paste-replace'), function () { fmPasteRun(true); });
     on($('fm-paste-sample'), function () {
       if (pasteText) { pasteText.value = PASTE_SAMPLE; fmPasteSave(); fmPastePeek(); }
-      fmPasteStatus('예시 글을 채웠어요. ‘이야기 자동 불러오기’를 누르면 다섯 개가 어떻게 들어가는지 보입니다.');
+      fmPasteStatus('예시 글을 채웠어요. ‘이야기 자동 불러오기’를 누르면 이 글이 지도에 어떻게 들어가는지 보입니다.');
     });
     on($('fm-paste-clear'), function () {
       if (pasteText) { pasteText.value = ''; }
