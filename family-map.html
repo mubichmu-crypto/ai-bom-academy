@@ -8,6 +8,30 @@
 <link rel="stylesheet" href="assets/life-tools.css?v=20261201-family6">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="window.__leafletFailed=true"></script>
+<style>
+/* 번호 매긴 이야기 한 번에 붙여넣기 (이 화면 전용) */
+.fm-open-tip{margin:8px 0 0;border:1px solid #e0e5d2;border-radius:12px;background:#f3f5ea;padding:0;max-width:860px}
+.fm-open-tip > summary{cursor:pointer;list-style:none;padding:14px 16px;font-size:15.5px;font-weight:700;color:var(--green-deep);line-height:1.5}
+.fm-open-tip > summary::-webkit-details-marker{display:none}
+.fm-open-tip > summary::before{content:'▸ ';color:#7a8a70}
+.fm-open-tip[open] > summary::before{content:'▾ '}
+.fm-open-tip > div{padding:0 16px 14px;font-size:15px;line-height:1.65;color:#4b5a4f}
+.fm-open-tip p{margin:0 0 8px}
+.fm-open-tip p:last-child{margin:0}
+.fm-paste{border:2px solid #c9d8b8;border-radius:16px;background:#f7faf1;padding:16px;margin:0 0 16px}
+.fm-paste > h3{margin:0 0 6px;font-size:19px;line-height:1.4;letter-spacing:-.03em;color:var(--green-deep)}
+.fm-paste-lead{margin:0 0 12px;font-size:15px;line-height:1.6;color:#4b5a4f}
+.fm-paste-peek{margin:8px 0 0;font-size:15px;font-weight:700;color:#6b7a66}
+.fm-paste-peek.is-ok{color:#1f5c2e}
+.fm-paste-peek.is-warn{color:#a63b21}
+.fm-paste-hint{margin:10px 0 0;font-size:14px;line-height:1.6;color:#5f6f5f;background:#fff8ec;border:1px solid #eddcbf;border-radius:10px;padding:10px 12px}
+.fm-paste-list{margin:0 0 10px;padding:0 0 0 22px;font-size:15px;line-height:1.55;color:#2d3d33}
+.fm-paste-list li{margin:0 0 8px}
+.fm-paste-list li strong{display:block;color:var(--green-deep);font-size:15.5px}
+.fm-paste-list li span{display:block;font-size:14.5px;color:#4b5a4f;word-break:keep-all;overflow-wrap:anywhere}
+.fm-or{margin:14px 0 12px;text-align:center;font-size:14.5px;color:#7a8a70}
+@media (max-width:720px){.fm-paste{padding:14px}.fm-paste > h3{font-size:18px}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -30,13 +54,57 @@
       <p class="kicker">무료 · 로그인 없이 · 내 기기에서 만들고 저장</p>
       <h1>리얼 가족 역사 지도 만들기</h1>
       <p>가족의 이름, 살던 지역, 그해의 연도, 한 줄 사연을 적어 보세요. 연도 순서대로 지도 위에 번호가 찍히고, 한 곳에서 다른 곳으로 옮겨 간 길이 점선으로 이어집니다. 만든 지도는 그림 파일로 저장하거나 그대로 인쇄할 수 있고, 가족에게 보여 줄 <strong>동영상</strong>으로도 만들 수 있어요.</p>
+      <p style="margin-top:8px">메모나 카카오톡에 <strong>번호를 매겨 적어 둔 가족 이야기</strong>가 있다면, 한 글자씩 다시 치지 않아도 됩니다. <strong>‘📋 번호 매긴 이야기 한 번에 붙여넣기’</strong>에 그대로 넣으면 연도와 지역을 알아서 찾아 지도로 만들어 드려요.</p>
+      <details class="fm-open-tip" id="fm-open-tip">
+        <summary>휴대폰 앱 안에서 열려서 저장·복사가 안 되나요? (크롬으로 여는 방법)</summary>
+        <div>
+          <p>아래쪽 <strong>공유 버튼(📤)</strong>이나 <strong>‘이 페이지 주소 복사’</strong>를 눌러 주소를 복사한 뒤, <strong>크롬</strong>이나 <strong>삼성 인터넷</strong> 주소창에 붙여 넣어 여세요. 오른쪽 위에 <strong>⋮</strong> 메뉴가 있는 앱이라면 <strong>⋮ → ‘크롬/삼성 인터넷으로 열기’</strong>를 고르셔도 됩니다. (피클·라디오 앱처럼 ⋮ 메뉴가 없는 앱은 📤 공유 버튼을 쓰세요.)</p>
+          <p>PC 크롬에서 열면 이 화면에서 적은 이야기는 <strong>그 PC에만</strong> 저장돼요. 휴대폰에서 적은 글은 카카오톡 <strong>‘나에게 보내기’</strong>로 보낸 뒤 PC에서 복사해, 아래 <strong>‘📋 번호 매긴 이야기 한 번에 붙여넣기’</strong>에 넣으면 그대로 옮겨집니다.</p>
+        </div>
+      </details>
     </section>
 
     <div class="tool-layout">
       <!-- 입력 -->
       <section class="panel is-form" aria-labelledby="fm-form-title">
-        <h2 id="fm-form-title">1. 가족 이야기 한 줄씩 넣기</h2>
-        <p class="panel-sub">한 사람이 여러 곳에 살았다면, 곳마다 따로 넣어 주세요.</p>
+        <h2 id="fm-form-title">1. 가족 이야기 넣기</h2>
+        <p class="panel-sub">이미 번호를 매겨 적어 둔 글이 있으면 <strong>한 번에 붙여넣기</strong>로, 없으면 아래 칸에 <strong>한 줄씩</strong> 적어 주세요. 한 사람이 여러 곳에 살았다면 곳마다 따로 넣습니다.</p>
+
+        <!-- 번호 매긴 이야기 한 번에 붙여넣기 -->
+        <section class="fm-paste" id="fm-paste" aria-labelledby="fm-paste-title">
+          <h3 id="fm-paste-title">📋 번호 매긴 이야기 한 번에 붙여넣기</h3>
+          <p class="fm-paste-lead">메모장·카카오톡·AI 대화에서 <strong>번호를 매겨 적은 글</strong>을 통째로 복사해 아래에 붙여 넣고 <strong>‘이야기 자동 불러오기’</strong>를 누르면, 연도와 지역을 알아서 찾아 지도에 카드로 만들어 드려요.</p>
+          <label class="field" style="margin-bottom:8px">
+            <span>붙여넣기 칸</span>
+            <textarea id="fm-paste-text" rows="7" spellcheck="false" placeholder="1. 1968 | 전남 화순 | 고향의 시작 | 아버지가 탄광에서 일하며 여덟 남매를 키우셨어요.&#10;2. 1975년 서울 도봉구 - 첫 집을 마련한 날&#10;   방학동 작은 아파트에 온 가족이 짐을 풀었어요.&#10;3) 1991 서울 노원구: 아이들과 살림을 꾸린 동네"></textarea>
+            <small>형식이 조금 달라도 괜찮아요. 연도(4자리)와 지역만 있으면 읽습니다. ‘전체 이야기 글자로 보기’로 복사한 글을 그대로 붙여 넣어도 됩니다.</small>
+          </label>
+          <p class="fm-paste-peek" id="fm-paste-peek" role="status" aria-live="polite">아직 붙여 넣은 글이 없어요.</p>
+          <div class="row" style="margin-top:8px">
+            <button type="button" class="btn small" id="fm-paste-sample">예시 글 채우기</button>
+            <button type="button" class="btn small" id="fm-paste-clear">붙여넣기 칸 비우기</button>
+          </div>
+          <button type="button" class="btn primary block" id="fm-paste-run" style="margin-top:10px">📋 이야기 자동 불러오기 (지도 만들기)</button>
+          <button type="button" class="btn small block" id="fm-paste-replace" style="margin-top:8px">지금 목록을 지우고 이 글로 새로 만들기</button>
+          <p class="status" id="fm-paste-status" role="status" aria-live="polite"></p>
+          <p class="fm-paste-hint">휴대폰에서 적은 글은 카카오톡 <strong>‘나에게 보내기’</strong>로 보낸 뒤 PC에서 복사해 붙여 넣으면 1초 만에 그대로 옮겨집니다. 같은 글을 두 번 누르면 같은 이야기가 또 들어가니, 한 번 넣은 글은 ‘붙여넣기 칸 비우기’로 지워 두세요.</p>
+
+          <section class="fm-result" id="fm-paste-result" aria-labelledby="fm-paste-result-title" hidden>
+            <div class="fm-result-head">
+              <h3 id="fm-paste-result-title">붙여넣은 글에서 읽은 이야기</h3>
+              <button type="button" class="fm-result-x" id="fm-paste-x" aria-label="닫기">✕</button>
+            </div>
+            <p class="fm-result-status" id="fm-paste-result-status" role="status" aria-live="polite"></p>
+            <ol class="fm-paste-list" id="fm-paste-list"></ol>
+            <div class="fm-result-btns">
+              <button type="button" class="btn small" id="fm-paste-undo">방금 넣은 것 되돌리기</button>
+              <button type="button" class="btn small" id="fm-paste-close">닫기</button>
+            </div>
+            <p class="fm-result-note" id="fm-paste-skipped"></p>
+          </section>
+        </section>
+
+        <p class="fm-or">— 또는 아래 칸에 <strong>한 줄씩</strong> 직접 넣기 —</p>
 
         <div class="fm-edit-banner" id="fm-edit-banner" hidden>
           <p><strong>‘<span id="fm-edit-what"></span>’</strong> 이야기를 고치는 중이에요. 내용을 고친 뒤 <strong>‘수정 저장하기’</strong>를 눌러 주세요.</p>
@@ -123,7 +191,7 @@
           <button type="button" class="btn" id="fm-video">🎬 동영상으로 저장</button>
           <button type="button" class="btn" id="fm-print">인쇄하기</button>
         </div>
-        <p class="fm-version" id="fm-version">화면판 v2026-12-01 · 09:00 갱신 (아래 결과는 팝업이 아니라 이 화면 안에 나타납니다)</p>
+        <p class="fm-version" id="fm-version">화면판 v2026-12-02 · 05:40 갱신 (번호 매긴 이야기 한 번에 붙여넣기 추가 · 아래 결과는 팝업이 아니라 이 화면 안에 나타납니다)</p>
 
         <div class="fm-video-progress" id="fm-video-progress" hidden>
           <div class="fm-video-bar" aria-hidden="true"><span id="fm-video-fill"></span></div>
@@ -139,7 +207,7 @@
           <p class="fm-result-status" id="fm-save-status" role="status" aria-live="polite"></p>
           <div class="fm-result-inapp" id="fm-save-inapp" hidden>
             <strong>지금 열린 앱 안 브라우저에서는 파일 다운로드 버튼이 막혀 있어요.</strong>
-            아래 그림을 <b>2초 길게 눌러</b> 저장하거나, <b>오른쪽 위 메뉴(⋮)</b>에서 <b>크롬/삼성 인터넷으로 열기</b>를 골라 주세요.
+            아래 그림을 <b>2초 길게 눌러</b> 저장하거나, <b>아래쪽 공유 버튼(📤)</b>·<b>‘이 페이지 주소 복사’</b>로 주소를 복사해 <b>크롬/삼성 인터넷</b>에서 열어 주세요. <b>오른쪽 위 메뉴(⋮)</b>가 있는 앱이면 ⋮ → <b>‘크롬/삼성 인터넷으로 열기’</b>를 고르셔도 됩니다.
           </div>
           <div class="fm-result-btns">
             <button type="button" class="btn small primary" id="fm-save-retry">한 번 더 저장</button>
@@ -149,7 +217,7 @@
             <button type="button" class="btn small" id="fm-save-close">닫기</button>
           </div>
           <div class="fm-result-imgbox"><img id="fm-save-img" alt="가족 역사 지도 그림 미리보기"></div>
-          <p class="fm-result-hint">그림을 <b>2초 길게</b> 누르면 ‘이미지 저장’ 메뉴가 떠요. 그 메뉴가 없으면 오른쪽 위 ⋮ → ‘크롬/삼성 인터넷으로 열기’로 다시 열어 주세요.
+          <p class="fm-result-hint">그림을 <b>2초 길게</b> 누르면 ‘이미지 저장’ 메뉴가 떠요. 그 메뉴가 없으면 아래쪽 <b>공유 버튼(📤)</b>·<b>‘이 페이지 주소 복사’</b>로 주소를 복사해 크롬/삼성 인터넷에서 열거나, 오른쪽 위 ⋮ → ‘크롬/삼성 인터넷으로 열기’를 골라 주세요.
             <button type="button" class="fm-linkbtn" id="fm-save-helpbtn">저장이 안 될 때 안내 보기</button>
           </p>
           <p class="fm-result-note" id="fm-save-note"></p>
@@ -164,7 +232,7 @@
           <p class="fm-result-status" id="fm-video-status" role="status" aria-live="polite"></p>
           <div class="fm-result-inapp" id="fm-video-inapp" hidden>
             <strong>지금 열린 앱 안 브라우저에서는 파일 다운로드 버튼이 막혀 있어요.</strong>
-            아래 영상을 <b>길게 눌러</b> 저장하거나, <b>오른쪽 위 메뉴(⋮)</b>에서 <b>크롬/삼성 인터넷으로 열기</b>를 골라 주세요.
+            아래 영상을 <b>길게 눌러</b> 저장하거나, <b>아래쪽 공유 버튼(📤)</b>·<b>‘이 페이지 주소 복사’</b>로 주소를 복사해 <b>크롬/삼성 인터넷</b>에서 열어 주세요. <b>오른쪽 위 메뉴(⋮)</b>가 있는 앱이면 ⋮ → <b>‘크롬/삼성 인터넷으로 열기’</b>를 고르셔도 됩니다.
           </div>
           <div class="fm-result-btns">
             <button type="button" class="btn small primary" id="fm-video-retry">한 번 더 저장</button>
@@ -173,7 +241,7 @@
             <button type="button" class="btn small" id="fm-video-close">닫기</button>
           </div>
           <div class="fm-result-imgbox"><video id="fm-video-el" controls playsinline preload="metadata"></video></div>
-          <p class="fm-result-hint">영상이 안 내려받아지면 <b>영상 저장·공유</b>를 누르거나, 오른쪽 위 ⋮ → ‘크롬/삼성 인터넷으로 열기’로 다시 열어 주세요.</p>
+          <p class="fm-result-hint">영상이 안 내려받아지면 <b>영상 저장·공유</b>를 누르거나, 아래쪽 <b>공유 버튼(📤)</b>·<b>‘이 페이지 주소 복사’</b>로 주소를 복사해 크롬/삼성 인터넷에서 열어 주세요. 오른쪽 위 ⋮ → ‘크롬/삼성 인터넷으로 열기’도 됩니다.</p>
           <p class="fm-result-note" id="fm-video-note"></p>
         </section>
 
@@ -217,7 +285,7 @@
     <a href="mailto:mubich@hanmail.net">mubich@hanmail.net</a>
     <a href="privacy.html">무료 이용·데이터 안내</a>
   </div>
-  <p class="wrap fm-version">가족 역사 지도 · 화면판 v2026-12-01 · 09:00 갱신 · 모달 창 없이 화면 안에서 결과를 보여 주는 판</p>
+  <p class="wrap fm-version">가족 역사 지도 · 화면판 v2026-12-02 · 05:40 갱신 · 번호 매긴 이야기 한 번에 붙여넣기 · 모달 창 없이 화면 안에서 결과를 보여 주는 판</p>
 </footer>
 
 <script>
@@ -402,6 +470,9 @@
   try { if (localStorage.getItem(VOICE_STORE) === '0') voiceOn = false; } catch (e) { voiceOn = canSpeak; }
   var lastSavedAt = 0;
   var draftEditingId = null;
+
+  /* 앱 안 브라우저 안내에 함께 붙이는 말 (⋮ 메뉴가 없는 앱도 있으므로 📤 길을 먼저 말한다) */
+  var OPEN_TIP = '아래쪽 공유 버튼(📤)이나 ‘이 페이지 주소 복사’로 주소를 복사해 크롬/삼성 인터넷에서 열어 주세요. ⋮ 메뉴가 있는 앱이면 ⋮ → ‘크롬/삼성 인터넷으로 열기’를 고르셔도 됩니다.';
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -1554,7 +1625,7 @@
     if (!w) {
       if (ev) ev.preventDefault();
       syncInAppNotice($(statusId === 'fm-video-status' ? 'fm-video-inapp' : 'fm-save-inapp'));
-      setResultStatus($(statusId), '이 앱에서는 새 창이 막혀 있어요. 아래 그림을 2초 길게 눌러 저장하거나, 오른쪽 위 메뉴(⋮)에서 크롬/삼성 인터넷으로 열어 주세요.', 'warn');
+      setResultStatus($(statusId), '이 앱에서는 새 창이 막혀 있어요. 아래 그림을 2초 길게 눌러 저장하거나, ' + OPEN_TIP, 'warn');
     } else if (ev) {
       ev.preventDefault();
       setResultStatus($(statusId), '새 창을 열었어요. 그 창에서 ‘이미지 저장’을 골라 주세요.', 'ok');
@@ -2669,7 +2740,7 @@
     syncInAppNotice($('fm-video-inapp'));
     setResultStatus($('fm-video-status'), tried
       ? '저장을 요청했어요. 아래에서 재생해 확인하고, 사진첩·파일 앱에 없다면 ‘한 번 더 저장’이나 ‘영상 저장·공유’를 눌러 주세요.'
-      : '이 브라우저에서는 자동 저장이 막혀 있어요. ‘영상 저장·공유’를 누르거나, 오른쪽 위 메뉴(⋮)에서 크롬/삼성 인터넷으로 열어 주세요.',
+      : '이 브라우저에서는 자동 저장이 막혀 있어요. ‘영상 저장·공유’를 누르거나, ' + OPEN_TIP,
       tried ? 'ok' : 'warn');
     showResult($('fm-video-result'));
     mapNote('동영상을 만들었어요. 지도 아래 결과 카드에서 확인해 보세요.');
@@ -2692,7 +2763,7 @@
       if (btn) btn.disabled = false;
       setResultStatus($('fm-video-status'), ok
         ? '저장을 다시 요청했어요. 사진첩·파일 앱을 확인해 주세요. 화면이 그대로면 ‘영상 저장·공유’를 눌러 보세요.'
-        : '이 브라우저에서는 자동 저장이 막혀 있어요. ‘영상 저장·공유’를 누르거나, 오른쪽 위 메뉴(⋮)에서 크롬/삼성 인터넷으로 열어 주세요.',
+        : '이 브라우저에서는 자동 저장이 막혀 있어요. ‘영상 저장·공유’를 누르거나, ' + OPEN_TIP,
         ok ? 'ok' : 'warn');
     }, 900);
     showResult($('fm-video-result'));
@@ -2802,6 +2873,391 @@
       : '복사가 막혔어요. 아래 글자를 길게 눌러 전체 선택한 뒤 ‘복사’를 눌러 주세요.';
   }
 
+  /* ---------- 번호 매긴 이야기 한 번에 붙여넣기 (자동 파서) ----------
+     형식 A (막대·가운뎃점·탭 구분):  1. 1968 | 전남 화순 | 고향의 시작 | 아버지가 탄광에서…
+     형식 B (자연어 한 줄):           2. 1975년 서울 도봉구 - 첫 집을 마련한 날  / 다음 줄 이야기
+     형식 C (‘전체 이야기 글자로 보기’ 복사본): 1. 할머니 · 1932년 · 전남 화순  / 다음 줄 이야기
+     번호가 없어도 한 줄에 하나씩 연도와 지역이 있으면 읽는다. */
+  /* #FM_PARSER_START */
+  var PASTE_SAMPLE =
+    '1. 1968 | 전남 화순 | 고향의 시작 | 아버지가 탄광에서 일하며 여덟 남매를 키우셨어요.\n' +
+    '2. 1975년 서울 도봉구 - 첫 집을 마련한 날\n' +
+    '   방학동 작은 아파트에 온 가족이 짐을 풀었어요.\n' +
+    '3) 1991 서울 노원구: 아이들과 살림을 꾸린 동네';
+
+  var FM_CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+  var FM_YEAR_RE = /(1[6-9]\d{2}|20\d{2}|21\d{2})/;
+  var FM_PROV_RE = /(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)(특별시|광역시|특별자치시|특별자치도|도)?\s*([가-힣]{1,8}?(?:시|군|구))?/;
+
+  function fmYearOf(s) {
+    var m = String(s == null ? '' : s).match(FM_YEAR_RE);
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  function fmTidy(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\s\u3000]+/g, ' ')
+      .replace(/^[\s\-–—:：·•ㆍ,，、.。/／>»"“”‘’\[\]()（）]+/, '')
+      .replace(/[\s\-–—:：·•ㆍ,，、<«"“”‘’\[\]()（）]+$/, '')
+      .replace(/[)\]）】]+/g, ' ')
+      .replace(/[\s\u3000]+/g, ' ')
+      .trim();
+  }
+
+  function fmLooksLikeStory(s) {
+    var t = fmTidy(s);
+    if (!t) return false;
+    if (t.length >= 30) return true;
+    if (/[.。!?…]$/.test(t)) return true;
+    if (/(다|요|죠|까|음|함|냐)[.!?。…]?$/.test(t) && t.length >= 8) return true;
+    return false;
+  }
+
+  /* 마크다운·불릿이 붙은 줄을 조금 다듬는다 */
+  function fmCleanLine(s) {
+    return String(s == null ? '' : s)
+      .replace(/\*\*|__|~~|`/g, '')
+      .replace(/^[\s\u3000]*[-*•]\s+(?=\d)/, '');
+  }
+
+  /* 머리말·기간 줄은 지도와 상관없으니 건너뛴다 */
+  function fmIsHeaderLine(t) {
+    if (/^\(?\s*\d{4}\s*년?\s*[~∼\-–—]\s*\d{4}\s*년?\s*\)?$/.test(t)) return true;
+    if (/^가족\s*역사\s*지도/.test(t) || /^우리\s*가족/.test(t)) return true;
+    if (/^(이야기|총)\s*\d+\s*개$/.test(t)) return true;
+    return false;
+  }
+
+  /* 번호로 시작하는 줄인가: 1. / 1) / 1: / 1 - / ① / #1 */
+  function fmItemStart(line) {
+    var t = String(line == null ? '' : line).replace(/^[\s\u3000]+/, '');
+    if (!t) return null;
+    var ci = FM_CIRCLED.indexOf(t.charAt(0));
+    if (ci >= 0) {
+      var r0 = t.slice(1).replace(/^[\s.·,)>\)\]:\-–—]+/, '');
+      return r0 ? { no: ci + 1, rest: r0 } : null;
+    }
+    var m = t.match(/^(?:#|no\.?\s*)?(\d{1,3})\s*(?:번째|번)?\s*[.)\]:,、·\t]\s*(.+)$/i) ||
+            t.match(/^(?:#|no\.?\s*)?(\d{1,3})\s*[\-–—]\s+(.+)$/i);
+    if (!m) return null;
+    var rest = String(m[2]).trim();
+    return rest ? { no: parseInt(m[1], 10), rest: rest } : null;
+  }
+
+  /* 한 줄을 칸으로 나눈다 (막대·가운뎃점·탭·슬래시·세미콜론) */
+  function fmSplitFields(h) {
+    var parts = null;
+    if (/\t/.test(h)) parts = h.split(/\t+/);
+    else if (/[|｜¦]/.test(h)) parts = h.split(/[|｜¦]+/);
+    else if (/[·•ㆍ]/.test(h)) parts = h.split(/[·•ㆍ]+/);
+    else if (/\s+[\/／]\s+/.test(h)) parts = h.split(/\s+[\/／]\s+/);
+    else if (/[;；]\s/.test(h)) parts = h.split(/[;；]\s*/);
+    if (!parts) return null;
+    parts = parts.map(function (p) { return fmTidy(p); }).filter(function (p) { return p !== ''; });
+    return parts.length >= 2 ? parts : null;
+  }
+
+  /* 글 안에서 지역 이름을 찾아 좌표까지 붙인다 */
+  function fmFindPlaceIn(text) {
+    var s = String(text == null ? '' : text);
+    var toks = [], re = /\S+/g, m;
+    while ((m = re.exec(s))) toks.push({ s: m.index, e: m.index + m[0].length });
+    var best = null, i, len, raw, key, clean;
+    for (i = 0; i < toks.length; i++) {
+      for (len = Math.min(3, toks.length - i); len >= 1; len--) {
+        raw = s.slice(toks[i].s, toks[i + len - 1].e);
+        /* ‘서울 도봉구:’처럼 꿈꿈점이 붙은 말도 찾을 수 있게 글자만 남겨 본다 */
+        clean = raw.replace(/[^\uAC00-\uD7A3a-zA-Z0-9]/g, '');
+        key = findPlace(clean) || findPlace(raw);
+        if (key) {
+          if (!best || len > best.len || (len === best.len && (toks[i + len - 1].e - toks[i].s) > (best.end - best.start))) {
+            best = { label: key, lat: PLACES[key][0], lng: PLACES[key][1], start: toks[i].s, end: toks[i + len - 1].e, len: len, raw: raw };
+          }
+          break;
+        }
+      }
+    }
+    if (best) {
+      best.rest = fmTidy(s.slice(0, best.start) + ' ' + s.slice(best.end));
+      return best;
+    }
+    /* 사전에 없어도 ‘전남 고흥’처럼 도 + 이름 꼴이면 지역으로 보고 나중에 인터넷에서 찾는다 */
+    var pm = s.match(FM_PROV_RE);
+    if (pm && pm[0].trim()) {
+      var label = fmTidy(pm[1] + (pm[3] ? ' ' + pm[3] : ''));
+      return {
+        label: label, lat: null, lng: null, start: pm.index, end: pm.index + pm[0].length, len: 1, raw: pm[0],
+        rest: fmTidy(s.slice(0, pm.index) + ' ' + s.slice(pm.index + pm[0].length))
+      };
+    }
+    return null;
+  }
+
+  /* 붙여넣은 글 → 번호별 덩어리(머리 줄 + 이어지는 이야기 줄) */
+  function fmParseBlocks(raw) {
+    var lines = String(raw == null ? '' : raw).replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n');
+    var blocks = [], cur = null, started = false, i, t, st;
+    for (i = 0; i < lines.length; i++) {
+      var cleanLine = fmCleanLine(lines[i]);
+      t = cleanLine.trim();
+      if (!t) continue;
+      st = fmItemStart(cleanLine);
+      if (st) { cur = { no: st.no, head: st.rest, tail: [] }; blocks.push(cur); started = true; continue; }
+      if (!started && fmIsHeaderLine(t)) continue;
+      if (cur) { cur.tail.push(t); }
+    }
+    if (!blocks.length) {
+      /* 번호가 없어도 한 줄에 하나씩 연도와 지역이 있으면 읽는다 */
+      cur = null; started = false;
+      for (i = 0; i < lines.length; i++) {
+        t = fmCleanLine(lines[i]).trim();
+        if (!t) continue;
+        if (!started && fmIsHeaderLine(t)) continue;
+        if (fmYearOf(t) != null) {
+          cur = { no: blocks.length + 1, head: t, tail: [] };
+          blocks.push(cur); started = true;
+        } else if (cur) { cur.tail.push(t); }
+      }
+    }
+    return blocks;
+  }
+
+  /* 덩어리 하나 → {ok, year, place, name, story, lat, lng} 또는 {ok:false, why, text} */
+  function fmParseBlock(b) {
+    var head = String(b.head == null ? '' : b.head).trim();
+    var tail = b.tail.join(' ').replace(/[\s\u3000]+/g, ' ').trim();
+    var rawText = fmTidy(head + (tail ? ' ' + tail : ''));
+
+    /* 괄호 안에 연도가 든 칸은 따로 떼어 낸다: ‘고향의 시작 (1968, 전남 화순)’ */
+    var parens = [];
+    head = head.replace(/[\(\[（【]([^\(\)\[\]（）【】]*)[\)\]）】]/g, function (all, inner) {
+      if (fmYearOf(inner) != null) {
+        inner.split(/[,，、]/).forEach(function (piece) { if (fmTidy(piece)) parens.push(fmTidy(piece)); });
+        return ' ';
+      }
+      return all;
+    }).replace(/[ \u3000]+/g, ' ').trim();
+
+    var fields = fmSplitFields(head);
+    if (parens.length) fields = (fields || [head]).concat(parens);
+
+    var year = null, place = null, rest = [], i, f, p;
+    if (fields) {
+      for (i = 0; i < fields.length; i++) {
+        f = fields[i];
+        if (!f) continue;
+        /* 칸 앞에 연도가 붙어 있으면 연도만 떼어 낸다: ‘1980 부산 해운대구’ */
+        var fy = f.match(/^\(?\s*(1[6-9]\d{2}|20\d{2}|21\d{2})\s*(년도|년생|년쯤|년대|년)?\s*\)?[\s,·]*/);
+        if (fy) {
+          if (year == null) year = parseInt(fy[1], 10);
+          f = fmTidy(f.slice(fy[0].length));
+          /* ‘~1975년’처럼 기간이 따라오면 그것도 떼어 낸다 */
+          f = fmTidy(f.replace(/^[~∼\-–—]\s*(1[6-9]\d{2}|20\d{2}|21\d{2})\s*(년도|년|년대)?\s*/, ''));
+          if (!f) continue;
+        }
+        if (place == null) {
+          p = fmFindPlaceIn(f);
+          if (p && !p.rest) { place = p; continue; }
+        }
+        if (place == null && !fmYearOf(f) && f.length <= 14 && /(시|군|구|도|읍|면|동|리)$/.test(f)) {
+          place = { label: f, lat: null, lng: null }; continue;
+        }
+        rest.push(f);
+      }
+    } else {
+      var body = head;
+      var ym = body.match(FM_YEAR_RE);
+      if (ym) {
+        year = parseInt(ym[1], 10);
+        var tailRe = new RegExp('\\(?\\s*' + ym[1] + '\\s*(?:년도|년생|년쯤|년대|년)?\\s*\\)?');
+        body = body.replace(tailRe, ' ');
+        /* ‘1968년 ~ 1975년’처럼 기간이면 앞 연도를 쓴다 */
+        body = fmTidy(body).replace(/^[~∼\-–—]\s*\d{4}\s*(년도|년|년대)?\s*/, ' ');
+      }
+      p = fmFindPlaceIn(body);
+      if (p) { place = p; body = body.slice(0, p.start) + ' ' + body.slice(p.end); }
+      var leftover = fmTidy(body);
+      if (leftover) rest.push(leftover);
+    }
+    if (year == null) year = fmYearOf(head);
+
+    var name = '', story = '';
+    var isEmptyName = function (v) { return /^이름\s*없음$|^\(?\s*이름\s*없음\s*\)?$|^제목\s*없음$/.test(fmTidy(v)); };
+    if (rest.length === 1 && isEmptyName(rest[0])) { rest = []; }
+    if (!rest.length) { story = tail; }
+    else if (rest.length === 1) {
+      var only = rest[0];
+      var cm = only.match(/^(.{2,24}?)\s*[:：]\s*(.{6,})$/);
+      if (!tail && cm && !/[.。!?…]$/.test(cm[1])) { name = cm[1]; story = cm[2]; }
+      else if (tail || !fmLooksLikeStory(only)) { name = only; story = tail; }
+      else { story = (only + (tail ? ' ' + tail : '')).trim(); }
+    } else {
+      name = rest[0];
+      story = rest.slice(1).join(' ').trim();
+      if (tail) story = (story ? story + ' ' : '') + tail;
+    }
+    name = fmTidy(name).replace(/^이름\s*없음$/, '');
+    story = fmTidy(story);
+
+    if (year == null) return { ok: false, no: b.no, why: '연도를 찾지 못했어요', text: rawText };
+    if (!place) return { ok: false, no: b.no, why: '지역을 찾지 못했어요', text: rawText };
+    return {
+      ok: true, no: b.no, year: year, place: place.label, name: name, story: story,
+      lat: (typeof place.lat === 'number' ? place.lat : null),
+      lng: (typeof place.lng === 'number' ? place.lng : null)
+    };
+  }
+
+  function fmParsePasted(raw) {
+    var blocks = fmParseBlocks(raw), items = [], skipped = [], i, one;
+    for (i = 0; i < blocks.length; i++) {
+      one = fmParseBlock(blocks[i]);
+      if (one.ok) items.push(one); else skipped.push(one);
+    }
+    return { items: items, skipped: skipped };
+  }
+  /* #FM_PARSER_END */
+
+  /* ---------- 붙여넣기 화면 ---------- */
+  var PASTE_STORE = 'aibom.familyMap.paste';
+  var pasteUndo = null;
+
+  function fmPasteStatus(msg, kind) {
+    var el = $('fm-paste-status');
+    if (!el) return;
+    el.className = 'status' + (kind === 'warn' || kind === 'error' ? ' error' : '');
+    el.textContent = msg || '';
+  }
+
+  function fmPasteSave() {
+    try { localStorage.setItem(PASTE_STORE, $('fm-paste-text').value || ''); } catch (e) {}
+  }
+
+  function fmPastePeek() {
+    var el = $('fm-paste-peek'), ta = $('fm-paste-text');
+    if (!el || !ta) return;
+    if (!ta.value.trim()) {
+      el.className = 'fm-paste-peek';
+      el.textContent = '아직 붙여 넣은 글이 없어요.';
+      return;
+    }
+    var r = fmParsePasted(ta.value);
+    if (!r.items.length && !r.skipped.length) {
+      el.className = 'fm-paste-peek is-warn';
+      el.textContent = '연도가 든 줄을 찾지 못했어요. ‘예시 글 채우기’로 형식을 한 번 보세요.';
+      return;
+    }
+    el.className = 'fm-paste-peek' + (r.items.length ? ' is-ok' : ' is-warn');
+    el.textContent = r.items.length + '개 이야기로 읽혀요' +
+      (r.skipped.length ? ' · ' + r.skipped.length + '개는 연도나 지역이 없어 건너뜁니다' : '') +
+      (r.items.length ? ' · 아래 버튼을 누르면 지도에 들어갑니다.' : '');
+  }
+
+  function fmResolveCoords(items, done) {
+    var pending = [], i;
+    for (i = 0; i < items.length; i++) if (items[i].lat == null) pending.push(items[i]);
+    if (!pending.length || !window.fetch) { done(); return; }
+    var k = 0;
+    (function next() {
+      if (k >= pending.length) { done(); return; }
+      var it = pending[k++];
+      fmPasteStatus('사전에 없는 지역이라 지도에서 위치를 찾는 중이에요… (' + k + '/' + pending.length + ') ' + it.place);
+      lookupOnline(it.place).then(function (hit) {
+        if (hit) { it.lat = hit[0]; it.lng = hit[1]; }
+        next();
+      }, function () { next(); });
+    })();
+  }
+
+  function fmPasteRun(replace) {
+    var ta = $('fm-paste-text');
+    var raw = ta ? ta.value : '';
+    if (!raw.trim()) {
+      fmPasteStatus('먼저 붙여 넣기 칸에 번호 매긴 이야기를 넣어 주세요.', 'warn');
+      if (ta) ta.focus();
+      return;
+    }
+    var r = fmParsePasted(raw);
+    if (!r.items.length) {
+      fmPasteStatus('읽을 수 있는 이야기를 찾지 못했어요. ‘번호. 연도 지역 - 제목’ 꼴인지 보고, ‘예시 글 채우기’로 형식을 확인해 주세요.', 'warn');
+      return;
+    }
+    if (replace && entries.length) {
+      if (!window.confirm('지금 저장된 이야기 ' + entries.length + '개를 지우고, 붙여 넣은 글의 ' + r.items.length + '개로 새로 만들까요? (지운 이야기는 되돌리기로 살릴 수 있어요)')) return;
+    }
+    var btn = $('fm-paste-run'), btn2 = $('fm-paste-replace');
+    if (btn) btn.disabled = true;
+    if (btn2) btn2.disabled = true;
+    fmPasteStatus('붙여 넣은 글 ' + r.items.length + '개를 지도에 올리는 중이에요…');
+    fmResolveCoords(r.items, function () {
+      if (btn) btn.disabled = false;
+      if (btn2) btn2.disabled = false;
+      var before = entries.slice();
+      var now = Date.now();
+      var added = r.items.map(function (it, i) {
+        return {
+          id: uid(), name: it.name || '', place: it.place, year: it.year, story: it.story || '',
+          lat: (typeof it.lat === 'number' ? it.lat : null),
+          lng: (typeof it.lng === 'number' ? it.lng : null),
+          added: now + i
+        };
+      });
+      entries = replace ? added : entries.concat(added);
+      pasteUndo = { before: before, count: added.length, replaced: !!replace };
+      save();
+      render();
+      fmPasteStatus('붙여 넣은 글에서 ' + r.items.length + '개를 ' + (replace ? '새 목록으로' : '기존 목록에 이어') +
+        ' 넣었어요.' + (r.skipped.length ? ' ' + r.skipped.length + '개는 연도·지역이 없어 건너뛰었어요.' : ''));
+      fmPasteSave();
+      fmShowPasteResult(r.items, r.skipped, added.length, replace);
+    });
+  }
+
+  function fmShowPasteResult(items, skipped, count, replaced) {
+    var list = $('fm-paste-list');
+    if (list) {
+      list.innerHTML = '';
+      items.forEach(function (it) {
+        var li = document.createElement('li');
+        var strong = document.createElement('strong');
+        strong.textContent = (it.name || '이름 없음') + ' · ' + it.year + '년';
+        var span = document.createElement('span');
+        span.textContent = it.place + (it.lat == null ? ' (지도 위치 못 찾음)' : '') +
+          (it.story ? ' — ' + it.story : '');
+        li.appendChild(strong);
+        li.appendChild(span);
+        list.appendChild(li);
+      });
+    }
+    setResultStatus($('fm-paste-result-status'), (replaced ? '지금 목록을 지우고 ' + count + '개로 새로 만들었어요. ' : '지도에 ' + count + '개를 넣었어요. ') +
+      '지도와 아래 카드에 바로 보입니다.', 'ok');
+    var note = $('fm-paste-skipped');
+    if (note) {
+      note.textContent = skipped.length
+        ? '건너뛴 줄 — ' + skipped.map(function (s) { return s.why + ': ' + String(s.text || '').slice(0, 40); }).join(' / ')
+        : '';
+    }
+    var undo = $('fm-paste-undo');
+    if (undo) {
+      undo.textContent = (replaced ? '넣기 전 목록으로 되돌리기' : '방금 넣은 ' + count + '개 되돌리기');
+      undo.hidden = !pasteUndo;
+    }
+    showResult($('fm-paste-result'));
+  }
+
+  function fmPasteUndoRun() {
+    if (!pasteUndo) return;
+    var d = pasteUndo;
+    entries = d.before.slice();
+    pasteUndo = null;
+    save();
+    render();
+    hideResult($('fm-paste-result'));
+    fmPasteStatus(d.replaced
+      ? '넣기 전 목록 ' + entries.length + '개로 되돌렸어요. 붙여 넣은 글은 칸에 그대로 있어요.'
+      : '방금 넣은 ' + d.count + '개를 되돌렸어요. 붙여 넣은 글은 칸에 그대로 있어요.');
+  }
+
   /* ---------- 예시 ---------- */
   function loadSample() {
     if (entries.length && !window.confirm('지금 저장된 이야기 ' + entries.length + '개가 예시로 바뀝니다. 계속할까요? (지금 내용은 사라져요)')) return;
@@ -2850,6 +3306,34 @@
     }
 
     $('fm-sample').addEventListener('click', loadSample);
+
+    /* 번호 매긴 이야기 한 번에 붙여넣기 */
+    var pasteText = $('fm-paste-text');
+    if (pasteText) {
+      try {
+        var keptPaste = localStorage.getItem(PASTE_STORE);
+        if (keptPaste) pasteText.value = keptPaste;
+      } catch (e) {}
+      pasteText.addEventListener('input', function () { fmPasteSave(); fmPastePeek(); });
+      pasteText.addEventListener('change', fmPastePeek);
+    }
+    on($('fm-paste-run'), function () { fmPasteRun(false); });
+    on($('fm-paste-replace'), function () { fmPasteRun(true); });
+    on($('fm-paste-sample'), function () {
+      if (pasteText) { pasteText.value = PASTE_SAMPLE; fmPasteSave(); fmPastePeek(); }
+      fmPasteStatus('예시 글을 채웠어요. ‘이야기 자동 불러오기’를 누르면 다섯 개가 어떻게 들어가는지 보입니다.');
+    });
+    on($('fm-paste-clear'), function () {
+      if (pasteText) { pasteText.value = ''; }
+      fmPasteSave();
+      fmPastePeek();
+      fmPasteStatus('붙여넣기 칸을 비웠어요. 지도에 넣은 이야기는 그대로입니다.');
+      hideResult($('fm-paste-result'));
+    });
+    on($('fm-paste-undo'), fmPasteUndoRun);
+    on($('fm-paste-close'), function () { hideResult($('fm-paste-result')); });
+    on($('fm-paste-x'), function () { hideResult($('fm-paste-result')); });
+    fmPastePeek();
     $('fm-clear').addEventListener('click', function () {
       if (!entries.length) { setStatus('지울 이야기가 없어요.'); return; }
       if (window.confirm('넣은 이야기 ' + entries.length + '개를 모두 지울까요? 저장한 그림 파일은 그대로 남습니다.')) {
@@ -2876,7 +3360,7 @@
     on($('fm-text-x'), closeTextView);
     $('fm-image').addEventListener('click', saveImage);
     on($('fm-print'), function () {
-      mapNote('인쇄 창을 여는 중이에요… 창이 안 뜨면 이 앱 안 브라우저에서는 인쇄가 막혀 있어요. 오른쪽 위 ⋮에서 크롬/삼성 인터넷으로 열어 주세요.', true);
+      mapNote('인쇄 창을 여는 중이에요… 창이 안 뜨면 이 앱 안 브라우저에서는 인쇄가 막혀 있어요. ' + OPEN_TIP, true);
       try { window.print(); } catch (e) {}
     });
 
@@ -2895,7 +3379,7 @@
       box.hidden = !box.hidden;
       setResultStatus($('fm-save-status'), box.hidden
         ? '안내를 접었어요. 그림을 2초 길게 눌러 보세요.'
-        : '지금 열린 앱 안 브라우저에서는 파일 다운로드 버튼이 막혀 있어요. 아래 그림을 2초 길게 눌러 저장하거나, 오른쪽 위 메뉴(⋮)에서 크롬/삼성 인터넷으로 열어 주세요.',
+        : '지금 열린 앱 안 브라우저에서는 파일 다운로드 버튼이 막혀 있어요. 아래 그림을 2초 길게 눌러 저장하거나, ' + OPEN_TIP,
         box.hidden ? '' : 'warn');
     });
     on($('fm-save-open'), function (ev) { openNewWindow(ev, lastImageUrl, 'fm-save-status'); });
@@ -2921,6 +3405,7 @@
     try {
       if (dirty) save(true);
       if ($('fm-name').value || $('fm-place').value || $('fm-year').value || $('fm-story').value) saveDraft();
+      if ($('fm-paste-text') && $('fm-paste-text').value) fmPasteSave();
     } catch (e) {}
     cancelSpeech();
   }
