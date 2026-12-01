@@ -2840,6 +2840,9 @@
     return wmElem(WMEB.cues, payload);
   }
 
+  /* MediaRecorder로 만든 WebM에는 녹화 길이(Duration)가 없어 플레이어가 길이를 ‘무한’으로 보고
+     빨리 돌려보기(시크)를 막는다. 영상·소리 알맹이는 건드리지 않고, 머리 부분에만
+     길이와 첫 장면 위치(탐색표 한 칸)를 채워 넣는다. */
   function wmPatchBytes(d, durationMs) {
     var id0 = wmReadId(d, 0);
     if (!id0 || id0.value !== 0x1A45DFA3) return null;
@@ -2853,67 +2856,63 @@
     var segDataStart = segPos + sid.len + ssz.len;
     var segEnd = ssz.unknown ? d.length : Math.min(d.length, segDataStart + ssz.value);
 
-    var kids = [], cur = segDataStart, info = null, tracks = null;
+    /* 머리 부분(앞쪽 요소들)만 읽고, 첫 클러스터부터는 손대지 않고 그대로 옮긴다.
+       녹화기가 쓴 영상·소리 알맹이는 한 바이트도 바꾸지 않는다. */
+    var pre = [], cur = segDataStart, info = null, tracks = null, clusterFrom = -1, clusterDs = -1;
     while (cur < segEnd) {
       var id = wmReadId(d, cur); if (!id) break;
       var sz = wmReadVint(d, cur + id.len); if (!sz) break;
       var ds = cur + id.len + sz.len;
       var de = sz.unknown ? segEnd : Math.min(segEnd, ds + sz.value);
       if (de <= cur) break;
+      if (id.value === 0x1F43B675) { clusterFrom = cur; clusterDs = ds; break; }
       var rec = { id: id.value, start: cur, ds: ds, de: de };
-      kids.push(rec);
       if (id.value === 0x1549A966 && !info) info = rec;
       else if (id.value === 0x1654AE6B && !tracks) tracks = rec;
+      else if (id.value !== 0x114D9B74 && id.value !== 0x1C53BB6B) pre.push(rec);
       cur = de;
       if (sz.unknown) break;
     }
-    if (!info || !tracks || !kids.length) return null;
+    if (!info || !tracks) return null;
 
     var trackNo = wmTrackNumber(d, tracks);
     var newInfo = wmElem(WMEB.info, wmPatchInfo(d.subarray(info.ds, info.de), durationMs));
     var tracksRaw = d.slice(tracks.start, tracks.de);
 
-    var keep = [];
-    for (var k = 0; k < kids.length; k++) {
-      var kd = kids[k].id;
-      if (kd === 0x1549A966 || kd === 0x1654AE6B) continue;
-      if (kd === 0x114D9B74 || kd === 0x1C53BB6B) continue;  /* SeekHead·Cues는 위치가 바뀌어 버린다 */
-      keep.push(kids[k]);
+    var preTotal = 0, k;
+    for (k = 0; k < pre.length; k++) preTotal += (pre[k].de - pre[k].start);
+
+    /* 첫 클러스터 위치만 알려 주는 탐색표를 하나 둔다 (8바이트 고정이라 길이가 변하지 않는다) */
+    var cuesLen = 0;
+    if (clusterFrom >= 0) cuesLen = wmCuesBytes([{ pos: 0, tc: 0 }], trackNo).length;
+    var restStart = clusterFrom >= 0 ? clusterFrom : segEnd;
+    var rest = d.subarray(restStart, segEnd);
+
+    var cuePos = newInfo.length + tracksRaw.length + preTotal + cuesLen;
+    var cuesBytes = new Uint8Array(0);
+    if (clusterFrom >= 0) {
+      var tc = 0;
+      try { tc = wmClusterTime(d, { ds: clusterDs, de: segEnd }); } catch (e) { tc = 0; }
+      cuesBytes = wmCuesBytes([{ pos: cuePos, tc: tc }], trackNo);
     }
-    if (!keep.length) return null;
 
-    /* 1) 자리표시(위치 0)로 Cues 길이를 잰다. Cue 위치는 늘 8바이트로 적어 길이가 변하지 않는다 */
-    var dummy = [];
-    for (var m = 0; m < keep.length; m++) dummy.push({ pos: 0, tc: 0 });
-    var cuesLen = wmCuesBytes(dummy, trackNo).length;
-
-    /* 2) 실제 위치를 계산한다 */
-    var base = newInfo.length + tracksRaw.length + cuesLen;
-    var pos = base, cues = [];
-    for (var n = 0; n < keep.length; n++) {
-      if (keep[n].id === 0x1F43B675) {
-        cues.push({ pos: pos, tc: wmClusterTime(d, keep[n]) });
-      }
-      pos += (keep[n].de - keep[n].start);
-    }
-    if (!cues.length) return null;
-    var cuesBytes = wmCuesBytes(cues, trackNo);
-
-    /* 3) 새 파일 조립: 머리말 + Segment 머리 + 길이(8바이트) + [Info][Tracks][Cues][나머지] */
-    var body = new Uint8Array(newInfo.length + tracksRaw.length + cuesBytes.length);
-    var off = 0;
+    /* 새 파일: 머리말 + Segment 머리 + 길이(8바이트) + [Info][Tracks][앞쪽 요소][Cues][나머지 그대로] */
+    var bodyLen = newInfo.length + tracksRaw.length + preTotal + cuesBytes.length + rest.length;
+    var body = new Uint8Array(bodyLen), off = 0;
     body.set(newInfo, off); off += newInfo.length;
     body.set(tracksRaw, off); off += tracksRaw.length;
-    body.set(cuesBytes, off);
-    for (var q = 0; q < keep.length; q++) {
-      body = wmCat(body, d.subarray(keep[q].start, keep[q].de));
+    for (k = 0; k < pre.length; k++) {
+      body.set(d.subarray(pre[k].start, pre[k].de), off);
+      off += (pre[k].de - pre[k].start);
     }
+    body.set(cuesBytes, off); off += cuesBytes.length;
+    body.set(rest, off);
 
-    var head = d.slice(0, segPos + sid.len);            /* EBML 머리말 + Segment ID */
-    var out = new Uint8Array(head.length + 8 + body.length);
-    out.set(head, 0);
-    out.set(wmWriteSize(body.length, 8), head.length);
-    out.set(body, head.length + 8);
+    var headBytes = d.slice(0, segPos + sid.len);
+    var out = new Uint8Array(headBytes.length + 8 + body.length);
+    out.set(headBytes, 0);
+    out.set(wmWriteSize(body.length, 8), headBytes.length);
+    out.set(body, headBytes.length + 8);
     return out;
   }
 
