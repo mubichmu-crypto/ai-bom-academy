@@ -73,6 +73,20 @@
 @media (max-width:720px){.fm-paste{padding:14px}.fm-paste > h3{font-size:18px}
   .btn.fm-wipe{font-size:18px;min-height:62px}
   .fm-wipe-zone{padding:11px 10px 10px}}
+
+/* 지도 위 ‘지금 보는 범위’ 표시 + 전국/가까이 보기 */
+.map-holder .fm-scope{position:absolute;right:10px;top:10px;z-index:620;display:flex;align-items:center;gap:8px;
+  max-width:calc(100% - 92px);padding:6px 7px 6px 11px;border-radius:12px;background:rgba(255,253,246,.95);
+  border:1px solid #d9e0cb;box-shadow:0 2px 8px rgba(30,50,35,.16);font-size:13px;font-weight:700;color:#2f4a37;
+  line-height:1.3;word-break:keep-all}
+.map-holder .fm-scope[hidden]{display:none}
+.map-holder .fm-scope-txt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map-holder .fm-scope-btn{flex:0 0 auto;border:1px solid #b9c8a8;background:#fff;color:#2f4a37;font-weight:700;font-size:13px;
+  line-height:1.2;padding:5px 9px;border-radius:9px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.map-holder .fm-scope-btn:hover{background:#f4f8ec}
+.map-holder .fm-scope-btn:active{transform:translateY(1px)}
+.map-holder .fm-scope-btn[hidden]{display:none}
+@media (max-width:420px){.map-holder .fm-scope{font-size:12.5px;right:8px;top:8px;padding:5px 6px 5px 9px;max-width:calc(100% - 82px)}}
 </style>
 </head>
 <body>
@@ -234,6 +248,10 @@
         <div class="map-holder" id="fm-holder">
           <div id="fm-map" role="application" aria-label="가족 이동 경로 지도"></div>
           <svg id="fm-svg" class="map-fallback" viewBox="0 0 800 900" role="img" aria-label="가족 이동 경로 약식 지도" hidden></svg>
+          <div class="fm-scope" id="fm-scope" hidden>
+            <span class="fm-scope-txt" id="fm-scope-txt"></span>
+            <button type="button" class="fm-scope-btn" id="fm-scope-btn">전국 보기</button>
+          </div>
         </div>
         <div class="map-tools">
           <button type="button" class="btn primary" id="fm-play">▶ 이야기 재생</button>
@@ -246,7 +264,7 @@
           <input type="checkbox" id="fm-video-voice" checked>
           <span>🎙️ 동영상에 <b>목소리 해설</b> 넣기 — 가족 이야기를 한국어 목소리로 읽어 주고, 그 소리를 영상에 그대로 담습니다. (인터넷이 필요해요)</span>
         </label>
-        <p class="fm-version" id="fm-version">화면판 v2026-12-02 · 06:20 갱신 (목소리 해설이 들어간 동영상 · 글자를 다 읽을 때까지 장면 유지 · 빨리 돌려보기 가능)</p>
+        <p class="fm-version" id="fm-version">화면판 v2026-12-02 · 08:40 갱신 (가까운 지역은 그 지역만 크게 자동 확대 · 지도 위 범위 표시와 전국 보기 · 목소리 해설이 들어간 동영상)</p>
 
         <div class="fm-video-progress" id="fm-video-progress" hidden>
           <div class="fm-video-bar" aria-hidden="true"><span id="fm-video-fill"></span></div>
@@ -340,7 +358,7 @@
     <a href="mailto:mubich@hanmail.net">mubich@hanmail.net</a>
     <a href="privacy.html">무료 이용·데이터 안내</a>
   </div>
-  <p class="wrap fm-version">가족 역사 지도 · 화면판 v2026-12-02 · 06:20 갱신 · 번호 매긴 이야기 한 번에 붙여넣기 · 줄로 나뉜 이름·연도·지역도 읽기 · 모달 창 없이 화면 안에서 결과를 보여 주는 판</p>
+  <p class="wrap fm-version">가족 역사 지도 · 화면판 v2026-12-02 · 08:40 갱신 · 번호 매긴 이야기 한 번에 붙여넣기 · 줄로 나뉜 이름·연도·지역도 읽기 · 가까운 지역은 그 지역만 크게 보여 주는 판</p>
 </footer>
 
 <script>
@@ -944,13 +962,322 @@
     });
   }
 
+  /* ---------- 지도 범위: 가까운 곳에 모였으면 그 지역을 크게 ---------- */
+  /* 점들이 전남·광주처럼 좁은 권역에 모여 있으면 남한 전체를 멀리서 그리지 않고 그 지역을 크게 그린다.
+     화면 지도(Leaflet) · 약식 지도(SVG) · 그림 저장 · 동영상이 모두 이 계산 하나를 함께 쓴다. */
+  var FM_KOREA = { minLat: 33.0, maxLat: 38.9, minLng: 124.0, maxLng: 132.0 };
+  var FM_SPAN_MIN = 0.62;   /* 아무리 가까워도 위·경도 0.62도(반경 30~50km 남짓)는 늘 함께 보이게 */
+  var FM_SPAN_PAD = 1.42;   /* 점 둘레에 남기는 여유 */
+  var FM_MAX_ZOOM = 12;
+
+  function fmDegCos(lat) {
+    var v = Math.max(-80, Math.min(80, Number(lat) || 0));
+    return Math.cos(v * Math.PI / 180);
+  }
+
+  function fmKm(lat1, lng1, lat2, lng2) {
+    var dLat = (lat2 - lat1) * 111.32;
+    var dLng = (lng2 - lng1) * 111.32 * fmDegCos((lat1 + lat2) / 2);
+    return Math.sqrt(dLat * dLat + dLng * dLng);
+  }
+
+  /* 지역 이름 목록(시·군·구) — PLACES에서 국내 것만 뽑아 둔다 */
+  var FM_CITIES = (function () {
+    var out = [], k, ll, parts;
+    for (k in PLACES) {
+      if (!Object.prototype.hasOwnProperty.call(PLACES, k)) continue;
+      ll = PLACES[k];
+      if (!ll || !isFinite(ll[0]) || !isFinite(ll[1])) continue;
+      if (!(ll[0] >= 33 && ll[0] <= 39 && ll[1] >= 124 && ll[1] <= 132)) continue;
+      parts = String(k).split(' ');
+      out.push({
+        name: parts.length > 1 ? parts.slice(1).join(' ') : k,
+        prov: parts[0],
+        lat: ll[0], lng: ll[1],
+        gu: /구$/.test(parts[parts.length - 1])
+      });
+    }
+    return out;
+  })();
+
+  function fmNearestCity(lat, lng, skipGu) {
+    var best = null, bestD = 1e9, i, c, d;
+    for (i = 0; i < FM_CITIES.length; i++) {
+      c = FM_CITIES[i];
+      if (skipGu && c.gu) continue;
+      d = fmKm(lat, lng, c.lat, c.lng);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    return best;
+  }
+
+  function fmKoreaBox() {
+    return {
+      minLat: FM_KOREA.minLat, maxLat: FM_KOREA.maxLat,
+      minLng: FM_KOREA.minLng, maxLng: FM_KOREA.maxLng,
+      kind: 'korea', label: '전국'
+    };
+  }
+
+  /* 범위를 화면 비율(aspect = 가로/세로)에 맞게 넓힌다. 안의 점은 절대 잘리지 않게 넓히기만 한다 */
+  function fmGrowToAspect(box, aspect) {
+    var a = (aspect > 0 ? aspect : 1);
+    var cLat = (box.minLat + box.maxLat) / 2, cLng = (box.minLng + box.maxLng) / 2;
+    var kx = fmDegCos(cLat);
+    var spanLat = Math.max(box.maxLat - box.minLat, 0.000001);
+    var spanLng = Math.max(box.maxLng - box.minLng, 0.000001);
+    var needLng = spanLat * a / kx;
+    if (spanLng < needLng) spanLng = needLng;
+    else spanLat = spanLng * kx / a;
+    return {
+      minLat: cLat - spanLat / 2, maxLat: cLat + spanLat / 2,
+      minLng: cLng - spanLng / 2, maxLng: cLng + spanLng / 2,
+      kind: box.kind
+    };
+  }
+
+  /* 지금 보여 줄 범위. points=[[lat,lng],...] → {minLat,maxLat,minLng,maxLng,kind,label}
+     aspect를 넣으면 그 비율만큼 넓혀 준다(그림처럼 가로로 긴 곳) */
+  function fmFitBox(points, aspect) {
+    var pts = [], i, p;
+    for (i = 0; i < (points || []).length; i++) {
+      p = points[i];
+      if (!p || !isFinite(p[0]) || !isFinite(p[1])) continue;
+      pts.push([+p[0], +p[1]]);
+    }
+    if (!pts.length) return null;
+    var minLat = 90, maxLat = -90, minLng = 180, maxLng = -180, allKorea = true;
+    for (i = 0; i < pts.length; i++) {
+      if (pts[i][0] < minLat) minLat = pts[i][0];
+      if (pts[i][0] > maxLat) maxLat = pts[i][0];
+      if (pts[i][1] < minLng) minLng = pts[i][1];
+      if (pts[i][1] > maxLng) maxLng = pts[i][1];
+      if (!(pts[i][0] >= FM_KOREA.minLat - 0.4 && pts[i][0] <= FM_KOREA.maxLat + 0.4 &&
+            pts[i][1] >= FM_KOREA.minLng - 0.6 && pts[i][1] <= FM_KOREA.maxLng + 0.6)) allKorea = false;
+    }
+    var cLat = (minLat + maxLat) / 2, cLng = (minLng + maxLng) / 2;
+    var spanLat = Math.max((maxLat - minLat) * FM_SPAN_PAD, FM_SPAN_MIN);
+    var spanLng = Math.max((maxLng - minLng) * FM_SPAN_PAD, FM_SPAN_MIN);
+    var box = {
+      minLat: cLat - spanLat / 2, maxLat: cLat + spanLat / 2,
+      minLng: cLng - spanLng / 2, maxLng: cLng + spanLng / 2
+    };
+    box.kind = allKorea ? 'region' : 'world';
+    if (allKorea) {
+      /* 남한을 거의 다 덮을 만큼 멀리 흩어져 있으면 예전처럼 남한 전체를 보여 준다 */
+      if (spanLat >= (FM_KOREA.maxLat - FM_KOREA.minLat) * 0.45 ||
+          spanLng >= (FM_KOREA.maxLng - FM_KOREA.minLng) * 0.45) {
+        return fmKoreaBox();
+      }
+    }
+    if (aspect > 0) box = fmGrowToAspect(box, aspect);
+    if (allKorea) {
+      /* 테두리 밖으로 나가게 되면 남한 전체로 (점은 모두 안에 있다) */
+      if (box.minLat < FM_KOREA.minLat || box.maxLat > FM_KOREA.maxLat ||
+          box.minLng < FM_KOREA.minLng || box.maxLng > FM_KOREA.maxLng) {
+        return fmKoreaBox();
+      }
+    }
+    box.label = fmBoxLabel(box, pts);
+    return box;
+  }
+
+  /* 해외까지 포함한 전체 지역 목록 — 해외만 있을 때 이름을 찾는 데 쓴다 */
+  var FM_ALL = (function () {
+    var out = [], k, ll, parts;
+    for (k in PLACES) {
+      if (!Object.prototype.hasOwnProperty.call(PLACES, k)) continue;
+      ll = PLACES[k];
+      if (!ll || !isFinite(ll[0]) || !isFinite(ll[1])) continue;
+      parts = String(k).split(' ');
+      out.push({ name: parts.length > 1 ? parts.slice(1).join(' ') : k, prov: parts[0], lat: ll[0], lng: ll[1] });
+    }
+    return out;
+  })();
+
+  function fmNearestAny(lat, lng) {
+    var best = null, bestD = 1e9, i, c, d;
+    for (i = 0; i < FM_ALL.length; i++) {
+      c = FM_ALL[i];
+      d = fmKm(lat, lng, c.lat, c.lng);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    return best ? { c: best, d: bestD } : null;
+  }
+
+  /* ‘전남·광주 일대’처럼 지금 보는 범위를 우리말로 */
+  function fmBoxLabel(box, pts) {
+    if (!box) return '';
+    if (box.kind === 'korea') return '전국';
+    var provs = [], names = [], i, c, d, far = 0;
+    if (box.kind === 'world') {
+      for (i = 0; i < (pts || []).length; i++) {
+        var hit = fmNearestAny(pts[i][0], pts[i][1]);
+        if (!hit) continue;
+        if (names.indexOf(hit.c.name) < 0) names.push(hit.c.name);
+        if (hit.d > far) far = hit.d;
+      }
+      if (!names.length) return '고른 지역';
+      if (names.length === 1 && far < 400) return names[0] + ' 일대';
+      return '여러 지역';
+    }
+    for (i = 0; i < (pts || []).length; i++) {
+      c = fmNearestCity(pts[i][0], pts[i][1], false);
+      if (!c) continue;
+      if (provs.indexOf(c.prov) < 0) provs.push(c.prov);
+      if (names.indexOf(c.name) < 0) names.push(c.name);
+      d = fmKm(pts[i][0], pts[i][1], c.lat, c.lng);
+      if (d > far) far = d;
+    }
+    if (!provs.length) return '고른 지역';
+    if (provs.length === 1 && names.length === 1 && far < 40) return names[0] + ' 일대';
+    if (provs.length === 1) return provs[0] + ' 일대';
+    if (provs.length <= 3) return provs.join('·') + ' 일대';
+    return '여러 지역';
+  }
+
+  /* box 안의 점을 x,y,w,h 칸에 비율 그대로(잘리지 않게) 담는 변환 */
+  function fmProjector(box, x, y, w, h) {
+    var cLat = (box.minLat + box.maxLat) / 2, cLng = (box.minLng + box.maxLng) / 2;
+    var kx = fmDegCos(cLat);
+    var spanX = Math.max((box.maxLng - box.minLng) * kx, 0.000001);
+    var spanY = Math.max(box.maxLat - box.minLat, 0.000001);
+    var s = Math.min(w / spanX, h / spanY);
+    var cx = x + w / 2, cy = y + h / 2;
+    return {
+      s: s,
+      project: function (lat, lng) {
+        return { x: cx + (lng - cLng) * kx * s, y: cy - (lat - cLat) * s };
+      },
+      kmPerPx: function () { return 111.32 / s; }
+    };
+  }
+
+  /* 보고 있는 범위 안의 시·군·구 이름 — 가까운 것부터, 시·군을 구보다 먼저 */
+  function fmBoxCities(box, limit) {
+    if (!box) return [];
+    var lst = [], i, c, cLat = (box.minLat + box.maxLat) / 2, cLng = (box.minLng + box.maxLng) / 2;
+    var mLat = (box.maxLat - box.minLat) * 0.03, mLng = (box.maxLng - box.minLng) * 0.03;
+    for (i = 0; i < FM_CITIES.length; i++) {
+      c = FM_CITIES[i];
+      if (c.lat < box.minLat + mLat || c.lat > box.maxLat - mLat) continue;
+      if (c.lng < box.minLng + mLng || c.lng > box.maxLng - mLng) continue;
+      lst.push({ c: c, d: fmKm(cLat, cLng, c.lat, c.lng) });
+    }
+    lst.sort(function (a, b) {
+      var ga = a.c.gu ? 1 : 0, gb = b.c.gu ? 1 : 0;
+      if (ga !== gb) return ga - gb;
+      return a.d - b.d;
+    });
+    var out = [];
+    for (i = 0; i < lst.length && out.length < (limit || 9); i++) out.push(lst[i].c);
+    return out;
+  }
+
+  /* 축척 막대: 1·2·5·10…km 중 화면에 들어가는 가장 큰 것 */
+  function fmScalePick(kmPerPx, maxPx) {
+    var steps = [1, 2, 5, 10, 20, 30, 50, 100, 200, 300, 500], best = null, i, px;
+    if (!(kmPerPx > 0)) return null;
+    for (i = 0; i < steps.length; i++) {
+      px = steps[i] / kmPerPx;
+      if (px <= maxPx && px >= 18) best = { km: steps[i], px: px };
+    }
+    return best;
+  }
+
+  /* 캔버스에 주변 지명과 축척을 그린다 (약식 지도·그림 저장·동영상이 함께 쓴다) */
+  function drawGeoOnCanvas(g, box, pj, area, avoid) {
+    if (!box || !pj || box.kind === 'korea') return;
+    var cities = fmBoxCities(box, 8), i, j, q, tw, bw, bh, lx, ly, hit, placed = [];
+    g.save();
+    g.textAlign = 'center';
+    g.textBaseline = 'alphabetic';
+    for (i = 0; i < cities.length; i++) {
+      q = pj.project(cities[i].lat, cities[i].lng);
+      if (q.x < area.x + 34 || q.x > area.x + area.w - 34) continue;
+      if (q.y < area.y + 30 || q.y > area.y + area.h - 26) continue;
+      g.font = '700 16px ' + VFONT;
+      tw = g.measureText(cities[i].name).width;
+      bw = tw + 14; bh = 22;
+      lx = q.x - bw / 2; ly = q.y - 28;
+      hit = false;
+      for (j = 0; j < placed.length; j++) {
+        if (lx < placed[j].x + placed[j].w && lx + bw > placed[j].x &&
+            ly < placed[j].y + placed[j].h && ly + bh > placed[j].y) { hit = true; break; }
+      }
+      if (!hit && avoid) {
+        for (j = 0; j < avoid.length; j++) {
+          var o = avoid[j];
+          if (!o) continue;
+          if (Math.abs(o.x - q.x) < 46 && Math.abs(o.y - q.y) < 46) { hit = true; break; }
+        }
+      }
+      if (hit) continue;
+      placed.push({ x: lx, y: ly, w: bw, h: bh });
+      g.fillStyle = '#9aa891';
+      g.beginPath(); g.arc(q.x, q.y - 18, 3.4, 0, Math.PI * 2); g.fill();
+      g.lineWidth = 4;
+      g.strokeStyle = 'rgba(255,255,255,.86)';
+      g.strokeText(cities[i].name, q.x, q.y - 4);
+      g.fillStyle = '#5f6f5f';
+      g.fillText(cities[i].name, q.x, q.y - 4);
+    }
+    var sb = fmScalePick(pj.kmPerPx(), Math.min(180, area.w * 0.34));
+    if (sb) {
+      var sx = area.x + 18, sy = area.y + area.h - 22;
+      g.strokeStyle = 'rgba(95,111,95,.75)';
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.moveTo(sx, sy - 5); g.lineTo(sx, sy + 5);
+      g.moveTo(sx, sy); g.lineTo(sx + sb.px, sy);
+      g.moveTo(sx + sb.px, sy - 5); g.lineTo(sx + sb.px, sy + 5);
+      g.stroke();
+      g.font = '700 14px ' + VFONT;
+      g.textAlign = 'left';
+      g.fillStyle = 'rgba(80,96,80,.9)';
+      g.fillText(sb.km + 'km', sx + 6, sy - 10);
+    }
+    g.restore();
+  }
+
+  /* 약식 지도(SVG)에 주변 지명과 축척 */
+  function fmSvgGeo(box, pj, W, H) {
+    if (!box || !pj || box.kind === 'korea') return '';
+    var out = [], cities = fmBoxCities(box, 9), placed = [], i, j, q, tw, lx, ly, hit;
+    for (i = 0; i < cities.length; i++) {
+      q = pj.project(cities[i].lat, cities[i].lng);
+      if (q.x < 40 || q.x > W - 40 || q.y < 36 || q.y > H - 50) continue;
+      tw = cities[i].name.length * 17 + 12;
+      lx = q.x - tw / 2; ly = q.y - 30;
+      hit = false;
+      for (j = 0; j < placed.length; j++) {
+        if (lx < placed[j].x + placed[j].w && lx + tw > placed[j].x &&
+            ly < placed[j].y + 24 && ly + 24 > placed[j].y) { hit = true; break; }
+      }
+      if (hit) continue;
+      placed.push({ x: lx, y: ly, w: tw });
+      out.push('<circle cx="' + q.x.toFixed(1) + '" cy="' + (q.y - 18).toFixed(1) + '" r="3.4" fill="#9aa891"/>');
+      out.push('<text x="' + q.x.toFixed(1) + '" y="' + (q.y - 4).toFixed(1) + '" text-anchor="middle" font-size="17" font-weight="600" fill="#5f6f5f" stroke="#f6f4ea" stroke-width="4" paint-order="stroke">' + escapeHtml(cities[i].name) + '</text>');
+    }
+    var sb = fmScalePick(pj.kmPerPx(), 190), sx = 26, sy = H - 44;
+    if (sb) {
+      out.push('<g stroke="#5f6f5f" stroke-width="2.5" opacity="0.8">');
+      out.push('<line x1="' + sx + '" y1="' + (sy - 5) + '" x2="' + sx + '" y2="' + (sy + 5) + '"/>');
+      out.push('<line x1="' + sx + '" y1="' + sy + '" x2="' + (sx + sb.px).toFixed(1) + '" y2="' + sy + '"/>');
+      out.push('<line x1="' + (sx + sb.px).toFixed(1) + '" y1="' + (sy - 5) + '" x2="' + (sx + sb.px).toFixed(1) + '" y2="' + (sy + 5) + '"/>');
+      out.push('</g>');
+      out.push('<text x="' + (sx + 7) + '" y="' + (sy - 11) + '" font-size="15" font-weight="600" fill="#5f6f5f">' + sb.km + 'km</text>');
+    }
+    return out.join('');
+  }
+
   /* ---------- 지도 ---------- */
   function initMap() {
     var host = $('fm-map');
     if (mapReady) return;
     if (!window.L || window.__leafletFailed) { drawFallback(); return; }
     try {
-      $('fm-svg').hidden = true;
+      $('fm-svg').setAttribute('hidden', '');
       host.hidden = false;
       map = window.L.map(host, { scrollWheelZoom: false, zoomControl: true }).setView([36.4, 127.8], 7);
       window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -966,6 +1293,9 @@
             if (p) p.options.maxWidth = w;
           });
         } catch (e) {}
+        /* 창 폭이 바뀌면 보이는 범위도 다시 맞춘다 */
+        clearTimeout(mapResizeTimer);
+        mapResizeTimer = setTimeout(function () { try { fmMapFit(false); } catch (e) {} }, 120);
       });
       mapReady = true;
       setTimeout(function () { try { map.invalidateSize(); } catch (e) {} }, 80);
@@ -1011,6 +1341,56 @@
     }).join('');
   }
 
+  /* 지금 보고 있는 범위와 ‘전국 보기’ 상태 */
+  var mapBox = null;
+  var mapDataBox = null;
+  var mapKoreaMode = false;
+  var mapResizeTimer = null;
+
+  /* 지도 오른쪽 위에 ‘지금 보는 범위’를 살짝 알려 준다 */
+  function updateScopeChip() {
+    var chip = $('fm-scope'), tx = $('fm-scope-txt'), btn = $('fm-scope-btn');
+    if (!chip || !tx || !btn) return;
+    if (!(mapReady && map) || !mapBox) { chip.hidden = true; return; }
+    chip.hidden = false;
+    var narrow = false;
+    try { narrow = (map && map.getSize) ? map.getSize().x < 470 : false; } catch (e) {}
+    var national = !mapDataBox || mapDataBox.kind === 'korea';
+    if (national) {
+      tx.textContent = '🗺️ 전국 지도';
+      btn.hidden = true;
+    } else if (mapKoreaMode) {
+      tx.textContent = '🗺️ 전국을 보는 중';
+      btn.textContent = narrow ? '가까이' : '가까이 보기';
+      btn.hidden = false;
+    } else {
+      tx.textContent = '🔎 ' + mapBox.label + (narrow ? '' : ' 크게 보기');
+      btn.textContent = narrow ? '전국' : '전국 보기';
+      btn.hidden = false;
+    }
+  }
+
+  /* 점들이 모인 지역에 맞춰 지도를 맞춘다. 가까운 곳만 있으면 그 지역을 크게. */
+  function fmMapFit(animate) {
+    if (!(mapReady && map)) return;
+    var pts = mapGroups().map(function (g) { return [g.lat, g.lng]; });
+    var auto = fmFitBox(pts);
+    mapDataBox = auto;
+    if (!auto) {
+      mapBox = null;
+      try { map.setView([36.4, 127.8], 7); } catch (e) {}
+      updateScopeChip();
+      return;
+    }
+    mapBox = (mapKoreaMode && auto.kind !== 'korea') ? fmKoreaBox() : auto;
+    var pad = (popupMaxWidth() < 260) ? 22 : 40;
+    var b = window.L.latLngBounds([mapBox.minLat, mapBox.minLng], [mapBox.maxLat, mapBox.maxLng]);
+    try {
+      map.fitBounds(b, { padding: [pad, pad], maxZoom: FM_MAX_ZOOM, animate: !!animate });
+    } catch (e) {}
+    updateScopeChip();
+  }
+
   function renderMap() {
     if (mapReady && map) {
       markerLayer.clearLayers();
@@ -1050,9 +1430,8 @@
       if (pts.length > 1) {
         pathLine = window.L.polyline(pts, { color: '#28573d', weight: 3, dashArray: '9 9', opacity: 0.85 }).addTo(map);
       }
-      var pad = (maxW < 260) ? 22 : 40;
-      if (pts.length === 1) map.setView(pts[0], 9);
-      if (pts.length > 1) map.fitBounds(window.L.latLngBounds(pts), { padding: [pad, pad] });
+      mapKoreaMode = false;   /* 자료가 바뀌면 다시 ‘가까운 지역 크게 보기’로 돌아간다 */
+      fmMapFit(false);
       return;
     }
     drawFallback();
@@ -1063,7 +1442,7 @@
     var host = $('fm-map');
     if (mapReady) return;
     host.hidden = true;
-    svg.hidden = false;
+    svg.removeAttribute('hidden');   /* SVG는 hidden 속성만 지워야 보인다 */
 
     var groups = mapGroups();
     var W = 800, H = 900;
@@ -1074,33 +1453,32 @@
       out.push('<text x="400" y="440" text-anchor="middle" font-size="30" fill="#68765c">지도에 표시할 위치가 아직 없어요</text>');
       svg.innerHTML = out.join('');
       svgPins = {};
+      try { updateScopeChip(); } catch (e) {}
       return;
     }
 
-    var allKorea = groups.every(function (g) { return g.lat >= 33 && g.lat <= 38.9 && g.lng >= 124 && g.lng <= 132; });
-    var proj;
-    if (allKorea) {
-      proj = function (lat, lng) { return [ (lng - 124.0) / (132.0 - 124.0) * W, (38.9 - lat) / (38.9 - 33.0) * H ]; };
-      out.push('<rect width="' + W + '" height="' + H + '" fill="#eaf0e4"/>');
+    /* 약식 지도도 가까운 지역에 모였으면 그 지역을 크게 그린다 */
+    var box = fmFitBox(groups.map(function (g) { return [g.lat, g.lng]; })) || fmKoreaBox();
+    var pj = fmProjector(box, 0, 0, W, H);
+    var proj = pj.project;
+    var korea = (box.kind === 'korea');
+
+    out.push('<rect width="' + W + '" height="' + H + '" fill="' + (korea ? '#eaf0e4' : '#eef1e6') + '"/>');
+    if (korea) {
       out.push('<path d="' + koreaPath(proj) + '" fill="#dfe7d4" stroke="#b7c4a6" stroke-width="4"/>');
-      out.push('<ellipse cx="' + proj(33.38, 126.53)[0] + '" cy="' + proj(33.38, 126.53)[1] + '" rx="52" ry="24" fill="#dfe7d4" stroke="#b7c4a6" stroke-width="4"/>');
+      out.push('<ellipse cx="' + proj(33.38, 126.53).x.toFixed(1) + '" cy="' + proj(33.38, 126.53).y.toFixed(1) + '" rx="52" ry="24" fill="#dfe7d4" stroke="#b7c4a6" stroke-width="4"/>');
     } else {
-      var lats = groups.map(function (g) { return g.lat; }), lngs = groups.map(function (g) { return g.lng; });
-      var minLat = Math.min.apply(null, lats) - 5, maxLat = Math.max.apply(null, lats) + 5;
-      var minLng = Math.min.apply(null, lngs) - 5, maxLng = Math.max.apply(null, lngs) + 5;
-      proj = function (lat, lng) {
-        return [ (lng - minLng) / (maxLng - minLng) * W, (maxLat - lat) / (maxLat - minLat) * H ];
-      };
-      out.push('<rect width="' + W + '" height="' + H + '" fill="#eef1e6"/>');
       for (var gl = 1; gl < 10; gl++) {
         out.push('<line x1="' + (W / 10 * gl) + '" y1="0" x2="' + (W / 10 * gl) + '" y2="' + H + '" stroke="#dde4d3" stroke-width="2"/>');
         out.push('<line x1="0" y1="' + (H / 10 * gl) + '" x2="' + W + '" y2="' + (H / 10 * gl) + '" stroke="#dde4d3" stroke-width="2"/>');
       }
+      /* 주변 시·군·구 이름과 축척 막대 (확대해도 어디쯤인지 알 수 있게) */
+      out.push(fmSvgGeo(box, pj, W, H));
     }
 
     var d = groups.map(function (g, i) {
       var q = proj(g.lat, g.lng);
-      return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+      return (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1);
     }).join(' ');
     if (groups.length > 1) out.push('<path d="' + d + '" fill="none" stroke="#28573d" stroke-width="4" stroke-dasharray="10 10" opacity="0.75"/>');
 
@@ -1109,14 +1487,19 @@
       var nums = g.items.map(function (it) { return it.n; }).join('·');
       var r = nums.length > 3 ? 26 : 19;
       out.push('<g class="fm-svg-dot">');
-      out.push('<circle class="fm-svg-circle" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '" fill="#28573d" stroke="#fff" stroke-width="4"/>');
-      out.push('<text class="fm-svg-num" x="' + p[0].toFixed(1) + '" y="' + (p[1] + 7).toFixed(1) + '" text-anchor="middle" font-size="' + (nums.length > 3 ? 16 : 19) + '" font-weight="700" fill="#fff">' + nums + '</text>');
+      out.push('<circle class="fm-svg-circle" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r + '" fill="#28573d" stroke="#fff" stroke-width="4"/>');
+      out.push('<text class="fm-svg-num" x="' + p.x.toFixed(1) + '" y="' + (p.y + 7).toFixed(1) + '" text-anchor="middle" font-size="' + (nums.length > 3 ? 16 : 19) + '" font-weight="700" fill="#fff">' + nums + '</text>');
       out.push('</g>');
-      out.push('<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + r + 22).toFixed(1) + '" text-anchor="middle" font-size="16" fill="#3c5241">' + escapeHtml(g.items[0].e.place) + '</text>');
+      out.push('<text x="' + p.x.toFixed(1) + '" y="' + (p.y + r + 22).toFixed(1) + '" text-anchor="middle" font-size="16" fill="#3c5241">' + escapeHtml(g.items[0].e.place) + '</text>');
     });
 
-    if (allKorea) out.push('<text x="16" y="884" font-size="14" fill="#7b8770">약식 지도입니다 (인터넷 지도 연결이 막혀 있을 때)</text>');
+    if (korea) {
+      out.push('<text x="16" y="884" font-size="14" fill="#7b8770">약식 지도입니다 (인터넷 지도 연결이 막혀 있을 때)</text>');
+    } else {
+      out.push('<text x="' + (W - 16) + '" y="872" text-anchor="end" font-size="14" fill="#7b8770">약식 지도 · 확대해서 보여 드려요 (' + escapeHtml(box.label) + ')</text>');
+    }
     svg.innerHTML = out.join('');
+    try { updateScopeChip(); } catch (e) {}
 
     /* 강조 표시를 위해 핀 요소를 모아 둔다 */
     svgPins = {};
@@ -1145,7 +1528,7 @@
   function koreaPath(proj) {
     return KOREA_OUTLINE.map(function (p, i) {
       var q = proj(p[0], p[1]);
-      return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+      return (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1);
     }).join(' ') + ' Z';
   }
 
@@ -1493,19 +1876,37 @@
     /* 위쪽: 경로 그림 */
     var bx = 70, by = 190, bw = W - 140, bh = 380;
     g.fillStyle = '#eef1e6'; g.fillRect(bx, by, bw, bh);
-    var pts = sorted.filter(function (e) { return e.lat != null; });
+    var pts = sorted.filter(function (e) { return fmFinite(e.lat) != null && fmFinite(e.lng) != null; });
     if (pts.length) {
-      var lats = pts.map(function (e) { return e.lat; }), lngs = pts.map(function (e) { return e.lng; });
-      var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
-      var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
-      var padLat = Math.max((maxLat - minLat) * 0.18, 0.12);
-      var padLng = Math.max((maxLng - minLng) * 0.18, 0.12);
-      minLat -= padLat; maxLat += padLat; minLng -= padLng; maxLng += padLng;
+      /* 가까운 지역에 모였으면 그림에서도 그 지역을 크게 그린다 */
+      var mArea = { x: bx + 40, y: by + 40, w: bw - 80, h: bh - 100 };
+      var mBox = fmFitBox(pts.map(function (e) { return [e.lat, e.lng]; }), mArea.w / mArea.h) || fmKoreaBox();
+      var mPj = fmProjector(mBox, mArea.x, mArea.y, mArea.w, mArea.h);
+      if (mBox.kind === 'korea') {
+        g.strokeStyle = '#b7c4a6'; g.lineWidth = 3;
+        g.beginPath();
+        KOREA_OUTLINE.forEach(function (p, i) {
+          var q = mPj.project(p[0], p[1]);
+          if (i) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y);
+        });
+        g.closePath();
+        g.fillStyle = '#e6eedd'; g.fill(); g.stroke();
+      } else {
+        drawGeoOnCanvas(g, mBox, mPj, mArea, null);
+        g.fillStyle = 'rgba(255,253,246,.92)';
+        g.font = '700 22px "Malgun Gothic",sans-serif';
+        var lbW = g.measureText(mBox.label).width + 30;
+        pathRound(g, bx + bw - lbW - 16, by + 14, lbW, 38, 12);
+        g.fill();
+        g.strokeStyle = '#d9e0cb'; g.lineWidth = 2;
+        pathRound(g, bx + bw - lbW - 16, by + 14, lbW, 38, 12);
+        g.stroke();
+        g.fillStyle = '#2f4a37';
+        g.fillText(mBox.label, bx + bw - lbW - 1, by + 41);
+      }
       var P = function (e) {
-        return [
-          bx + 40 + (e.lng - minLng) / (maxLng - minLng) * (bw - 80),
-          by + 40 + (maxLat - e.lat) / (maxLat - minLat) * (bh - 100)
-        ];
+        var q = mPj.project(e.lat, e.lng);
+        return [q.x, q.y];
       };
       g.setLineDash([10, 9]);
       g.strokeStyle = '#7d9470'; g.lineWidth = 4;
@@ -1514,7 +1915,7 @@
       g.stroke();
       g.setLineDash([]);
       sorted.forEach(function (e, i) {
-        if (e.lat == null) return;
+        if (fmFinite(e.lat) == null || fmFinite(e.lng) == null) return;
         var p = P(e);
         g.fillStyle = '#28573d';
         g.beginPath(); g.arc(p[0], p[1], 22, 0, Math.PI * 2); g.fill();
@@ -1852,27 +2253,27 @@
   }
   function wLng(x, z) { return x / (256 * Math.pow(2, z)) * 360 - 180; }
 
-  function chooseTileView(pts) {
-    var lats = [], lngs = [];
-    pts.forEach(function (p) { if (p) { lats.push(p[0]); lngs.push(p[1]); } });
-    if (!lats.length) return null;
-    var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
-    var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
-    var padLat = Math.max((maxLat - minLat) * 0.35, 0.55);
-    var padLng = Math.max((maxLng - minLng) * 0.35, 0.55);
-    minLat -= padLat; maxLat += padLat; minLng -= padLng; maxLng += padLng;
-    var m = VLAY.map, z, zz = null;
-    for (z = 11; z >= 3; z--) {
-      if ((wX(maxLng, z) - wX(minLng, z)) <= m.w && (wY(minLat, z) - wY(maxLat, z)) <= m.h) { zz = z; break; }
+  /* 영상 지도도 화면 지도와 같은 범위를 쓴다 (가까운 지역이면 그 지역을 크게) */
+  function fmZoomForBox(box, w, h) {
+    for (var z = FM_MAX_ZOOM; z >= 2; z--) {
+      if ((wX(box.maxLng, z) - wX(box.minLng, z)) <= w * 0.98 &&
+          (wY(box.minLat, z) - wY(box.maxLat, z)) <= h * 0.98) return z;
     }
-    if (zz == null) return null;
-    var cx = (wX(minLng, zz) + wX(maxLng, zz)) / 2;
-    var cy = (wY(minLat, zz) + wY(maxLat, zz)) / 2;
-    var ox = cx - m.w / 2, oy = cy - m.h / 2;
+    return null;
+  }
+
+  function chooseTileView(pts) {
+    var m = VLAY.map;
+    var box = fmFitBox(pts);
+    if (!box) return null;
+    var z = fmZoomForBox(box, m.w, m.h);
+    if (z == null) return null;
+    var cx = (box.minLng + box.maxLng) / 2, cy = (box.minLat + box.maxLat) / 2;
+    var ox = wX(cx, z) - m.w / 2, oy = wY(cy, z) - m.h / 2;
     return {
-      kind: 'tile', z: zz, ox: ox, oy: oy,
+      kind: 'tile', z: z, ox: ox, oy: oy, box: box,
       project: function (lat, lng) {
-        return { x: m.x + wX(lng, zz) - ox, y: m.y + wY(lat, zz) - oy };
+        return { x: m.x + wX(lng, z) - ox, y: m.y + wY(lat, z) - oy };
       }
     };
   }
@@ -1990,35 +2391,22 @@
   /* 지도 타일을 못 쓰는 환경에서도 안전하게 그리는 약식 지도 */
   function makeSafeView(pts) {
     var m = VLAY.map;
-    var lats = [], lngs = [], allKorea = true;
-    pts.forEach(function (p) {
-      if (!p) return;
-      lats.push(p[0]); lngs.push(p[1]);
-      if (!(p[0] >= 32.9 && p[0] <= 39.0 && p[1] >= 124.0 && p[1] <= 132.0)) allKorea = false;
-    });
-    if (!lats.length) {
+    var box = fmFitBox(pts);
+    if (!box) {
       return { kind: 'grid', project: function (lat, lng) { return { x: m.x + m.w / 2, y: m.y + m.h / 2 }; } };
     }
-    var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
-    var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
-    if (allKorea && Math.max(maxLat - minLat, (maxLng - minLng) * 1.4) >= 0.8) {
+    if (box.kind === 'korea') {
       return {
-        kind: 'korea',
+        kind: 'korea', box: box,
         project: function (lat, lng) {
-          return { x: m.x + (lng - 124.0) / 8.0 * m.w, y: m.y + (38.9 - lat) / 5.9 * m.h };
-        }
+          return { x: m.x + (lng - box.minLng) / (box.maxLng - box.minLng) * m.w,
+                   y: m.y + (box.maxLat - lat) / (box.maxLat - box.minLat) * m.h };
+        },
+        kmPerPx: function () { return 111.32 * (box.maxLat - box.minLat) / m.h; }
       };
     }
-    var spanLat = Math.max(maxLat - minLat, 0.45) * 1.35;
-    var spanLng = Math.max(maxLng - minLng, 0.45) * 1.35;
-    var cLat = (minLat + maxLat) / 2, cLng = (minLng + maxLng) / 2;
-    var sx = m.w / spanLng, sy = m.h / spanLat, s = Math.min(sx, sy) * 0.86;
-    return {
-      kind: 'grid',
-      project: function (lat, lng) {
-        return { x: m.x + m.w / 2 + (lng - cLng) * s, y: m.y + m.h / 2 - (lat - cLat) * s };
-      }
-    };
+    var pj = fmProjector(box, m.x, m.y, m.w, m.h);
+    return { kind: box.kind, box: box, project: pj.project, kmPerPx: pj.kmPerPx };
   }
 
   function vGrid(g, step) {
@@ -2068,6 +2456,8 @@
       rg.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = rg;
       g.fillRect(m.x, m.y, m.w, m.h);
+      /* 확대한 지역에서도 어디쯤인지 알 수 있게 주변 지명과 축척을 그립니다 */
+      if (view.box) drawGeoOnCanvas(g, view.box, { project: view.project, kmPerPx: view.kmPerPx }, { x: m.x, y: m.y, w: m.w, h: m.h }, vPins);
     }
   }
 
@@ -2089,6 +2479,26 @@
       g.fillRect(m.x, m.y, m.w, m.h);
     } else {
       drawSafeBackground(g, vView);
+    }
+
+    /* 지금 보고 있는 범위 (예: 전남·광주 일대) */
+    if (vView && vView.box && vView.box.label) {
+      g.save();
+      g.font = '700 16px ' + VFONT;
+      var scW = g.measureText(vView.box.label).width + 26;
+      g.fillStyle = 'rgba(255,253,246,.92)';
+      pathRound(g, m.x + 12, m.y + 12, scW, 31, 10);
+      g.fill();
+      g.strokeStyle = 'rgba(160,180,150,.6)';
+      g.lineWidth = 1.5;
+      pathRound(g, m.x + 12, m.y + 12, scW, 31, 10);
+      g.stroke();
+      g.fillStyle = '#2f4a37';
+      g.textAlign = 'left';
+      g.textBaseline = 'middle';
+      g.fillText(vView.box.label, m.x + 25, m.y + 29);
+      g.textBaseline = 'alphabetic';
+      g.restore();
     }
 
     var anim = vEase((p - 0.05) / 0.45);
@@ -4094,6 +4504,16 @@
     }
 
     $('fm-sample').addEventListener('click', loadSample);
+
+    /* 지도 오른쪽 위 ‘전국 보기 / 가까이 보기’ */
+    if ($('fm-scope-btn')) {
+      $('fm-scope-btn').addEventListener('click', function () {
+        if (mapDataBox && mapDataBox.kind === 'korea') return;
+        mapKoreaMode = !mapKoreaMode;
+        fmMapFit(true);
+        if (!mapReady) drawFallback();
+      });
+    }
 
     /* 번호 매긴 이야기 한 번에 붙여넣기 */
     var pasteText = $('fm-paste-text');
