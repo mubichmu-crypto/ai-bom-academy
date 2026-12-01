@@ -37,7 +37,41 @@
 .fm-result.is-undone .fm-paste-list li strong{text-decoration:line-through}
 .fm-paste-list li span{display:block;font-size:14.5px;color:#4b5a4f;word-break:keep-all;overflow-wrap:anywhere}
 .fm-or{margin:14px 0 12px;text-align:center;font-size:14.5px;color:#7a8a70}
-@media (max-width:720px){.fm-paste{padding:14px}.fm-paste > h3{font-size:18px}}
+
+/* 이어 붙이기 안내 + 목록을 비우고 새로 만들기(눈에 확 띄는 단추) */
+.fm-run-hint{margin:8px 0 0;font-size:14.5px;line-height:1.5;color:#5f6f5f}
+.fm-run-hint b{color:var(--green-deep)}
+.fm-wipe-zone{margin:14px 0 0;padding:12px 12px 11px;border:2px dashed #f0b45a;border-radius:14px;background:linear-gradient(180deg,#fffaf0,#fff3dc)}
+.btn.fm-wipe{display:flex;width:100%;min-height:64px;padding:14px 18px;gap:10px;position:relative;overflow:hidden;
+  font-size:19px;font-weight:800;line-height:1.32;letter-spacing:-.02em;color:#4a2600;text-align:center;
+  background:linear-gradient(135deg,#ffe98a 0%,#ffbb45 46%,#ff8f24 100%);
+  border:3px solid #df6f12;box-shadow:0 6px 0 #cf6410,0 12px 24px rgba(223,111,18,.26)}
+.btn.fm-wipe:hover{filter:brightness(1.04)}
+.btn.fm-wipe:active{transform:translateY(3px);box-shadow:0 3px 0 #cf6410,0 6px 12px rgba(223,111,18,.24)}
+.btn.fm-wipe .fm-wipe-ico{flex:0 0 auto;font-size:23px;line-height:1;animation:fm-pulse 1.9s ease-in-out infinite}
+.btn.fm-wipe .fm-wipe-txt{flex:1 1 auto;text-align:center}
+.btn.fm-wipe .fm-wipe-broom{flex:0 0 auto;font-size:23px;line-height:1;transform-origin:50% 70%;animation:fm-sweep 2.4s ease-in-out infinite}
+.btn.fm-wipe::after{content:'';position:absolute;top:-45%;left:-70%;width:38%;height:190%;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.6),rgba(255,255,255,0));
+  transform:rotate(14deg);animation:fm-shine 3.6s ease-in-out infinite}
+@keyframes fm-shine{0%,58%{left:-70%}86%{left:135%}100%{left:135%}}
+@keyframes fm-pulse{0%,100%{transform:scale(1) rotate(-6deg);opacity:.9}50%{transform:scale(1.18) rotate(6deg);opacity:1}}
+@keyframes fm-sweep{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(12deg) translateY(-2px)}}
+.fm-wipe-hint{margin:8px 0 0;font-size:14.5px;line-height:1.55;color:#8a5410;text-align:center;word-break:keep-all}
+.fm-wipe-hint b{color:#7a3f00}
+@media (prefers-reduced-motion:reduce){
+  .btn.fm-wipe::after{display:none}
+  .btn.fm-wipe .fm-wipe-ico,.btn.fm-wipe .fm-wipe-broom{animation:none}
+}
+
+/* 동영상 목소리 해설 선택 */
+.fm-video-voice{display:flex;align-items:flex-start;gap:10px;margin:12px 0 0;padding:11px 13px;border:1px solid #cfdcc0;border-radius:12px;background:#f5f9ee;font-size:15.5px;line-height:1.5;color:#3c5145;cursor:pointer}
+.fm-video-voice input{flex:0 0 auto;width:22px;height:22px;margin:1px 0 0;accent-color:#28573d}
+.fm-video-voice b{color:var(--green-deep)}
+.fm-video-voice.is-off{background:#f4f4ef;border-color:#dcdcd2;color:#6f7a6b}
+@media (max-width:720px){.fm-paste{padding:14px}.fm-paste > h3{font-size:18px}
+  .btn.fm-wipe{font-size:18px;min-height:62px}
+  .fm-wipe-zone{padding:11px 10px 10px}}
 </style>
 </head>
 <body>
@@ -65,7 +99,7 @@
     <section class="tool-hero">
       <p class="kicker">무료 · 로그인 없이 · 내 기기에서 만들고 저장</p>
       <h1>리얼 가족 역사 지도 만들기</h1>
-      <p>가족의 이름, 살던 지역, 그해의 연도, 한 줄 사연을 적어 보세요. 연도 순서대로 지도 위에 번호가 찍히고, 한 곳에서 다른 곳으로 옮겨 간 길이 점선으로 이어집니다. 만든 지도는 그림 파일로 저장하거나 그대로 인쇄할 수 있고, 가족에게 보여 줄 <strong>동영상</strong>으로도 만들 수 있어요.</p>
+      <p>가족의 이름, 살던 지역, 그해의 연도, 한 줄 사연을 적어 보세요. 연도 순서대로 지도 위에 번호가 찍히고, 한 곳에서 다른 곳으로 옮겨 간 길이 점선으로 이어집니다. 만든 지도는 그림 파일로 저장하거나 그대로 인쇄할 수 있고, 가족에게 보여 줄 <strong>동영상</strong>으로도 만들 수 있어요. 동영상은 가족 이야기를 <strong>한국어 목소리로 읽어 주며</strong> 만들어집니다.</p>
       <p style="margin-top:8px">메모나 카카오톡에 <strong>번호를 매겨 적어 둔 가족 이야기</strong>가 있다면, 한 글자씩 다시 치지 않아도 됩니다. <strong>‘📋 번호 매긴 이야기 한 번에 붙여넣기’</strong>에 그대로 넣으면 연도와 지역을 알아서 찾아 지도로 만들어 드려요.</p>
       <details class="fm-open-tip" id="fm-open-tip">
         <summary>휴대폰 앱 안에서 열려서 저장·복사가 안 되나요? (크롬으로 여는 방법)</summary>
@@ -97,7 +131,11 @@
             <button type="button" class="btn small" id="fm-paste-clear">붙여넣기 칸 비우기</button>
           </div>
           <button type="button" class="btn primary block" id="fm-paste-run" style="margin-top:10px">📋 이야기 자동 불러오기 (지도 만들기)</button>
-          <button type="button" class="btn small block" id="fm-paste-replace" style="margin-top:8px">지금 목록을 지우고 이 글로 새로 만들기</button>
+          <p class="fm-run-hint">지금 목록에 이야기가 있으면, 위 초록 단추는 <b>기존 목록 뒤에 이어 붙입니다</b>.</p>
+          <div class="fm-wipe-zone">
+            <button type="button" class="btn fm-wipe" id="fm-paste-replace"><span class="fm-wipe-ico" aria-hidden="true">✨</span><span class="fm-wipe-txt">지금 목록 지우고 이 글로 새로 만들기</span><span class="fm-wipe-broom" aria-hidden="true">🧹</span></button>
+            <p class="fm-wipe-hint" id="fm-wipe-hint">지금 목록을 <b>모두 지우고</b> 붙여 넣은 글로 새로 만듭니다.</p>
+          </div>
           <p class="status" id="fm-paste-status" role="status" aria-live="polite"></p>
           <p class="fm-paste-hint">휴대폰에서 적은 글은 카카오톡 <strong>‘나에게 보내기’</strong>로 보낸 뒤 PC에서 복사해 붙여 넣으면 1초 만에 그대로 옮겨집니다. 같은 글을 두 번 누르면 같은 이야기가 또 들어가니, 한 번 넣은 글은 ‘붙여넣기 칸 비우기’로 지워 두세요.</p>
 
@@ -203,7 +241,11 @@
           <button type="button" class="btn" id="fm-video">🎬 동영상으로 저장</button>
           <button type="button" class="btn" id="fm-print">인쇄하기</button>
         </div>
-        <p class="fm-version" id="fm-version">화면판 v2026-12-02 · 05:50 갱신 (이름과 연도·지역이 줄로 나뉜 글도 읽기 · 제목은 본문 앞머리로 자동 · 되돌리기 안정화)</p>
+        <label class="fm-video-voice" id="fm-video-voice-label" for="fm-video-voice">
+          <input type="checkbox" id="fm-video-voice" checked>
+          <span>🎙️ 동영상에 <b>목소리 해설</b> 넣기 — 가족 이야기를 한국어 목소리로 읽어 주고, 그 소리를 영상에 그대로 담습니다. (인터넷이 필요해요)</span>
+        </label>
+        <p class="fm-version" id="fm-version">화면판 v2026-12-02 · 07:20 갱신 (목소리 해설이 들어간 동영상 · 글자를 다 읽을 때까지 장면 유지 · 빨리 돌려보기 가능)</p>
 
         <div class="fm-video-progress" id="fm-video-progress" hidden>
           <div class="fm-video-bar" aria-hidden="true"><span id="fm-video-fill"></span></div>
@@ -297,7 +339,7 @@
     <a href="mailto:mubich@hanmail.net">mubich@hanmail.net</a>
     <a href="privacy.html">무료 이용·데이터 안내</a>
   </div>
-  <p class="wrap fm-version">가족 역사 지도 · 화면판 v2026-12-02 · 05:50 갱신 · 번호 매긴 이야기 한 번에 붙여넣기 · 줄로 나뉜 이름·연도·지역도 읽기 · 모달 창 없이 화면 안에서 결과를 보여 주는 판</p>
+  <p class="wrap fm-version">가족 역사 지도 · 화면판 v2026-12-02 · 07:20 갱신 · 번호 매긴 이야기 한 번에 붙여넣기 · 줄로 나뉜 이름·연도·지역도 읽기 · 모달 창 없이 화면 안에서 결과를 보여 주는 판</p>
 </footer>
 
 <script>
@@ -824,6 +866,7 @@
     try { renderCount(); } catch (e) { if (window.console) console.warn('개수 그리기:', e); }
     try { if (playing) stopPlay(true); } catch (e) {}
     try { var pl = $('fm-player'); if (pl) pl.hidden = true; } catch (e) {}
+    try { renderWipeHint(); } catch (e) {}
     try { showSaved(true); } catch (e) {}
   }
 
@@ -1154,8 +1197,8 @@
   }
 
   function readMs(e) {
-    var len = (e.story || '').length;
-    return Math.min(9000, Math.max(3400, 2600 + len * 95));
+    var len = String(e.story || '').length + String(e.name || '').length + String(e.place || '').length;
+    return Math.min(14000, Math.max(7200, 4600 + len * 80));
   }
   function speechMs(e) {
     var len = storySpeech(e).length;
@@ -1751,7 +1794,8 @@
   var vCanvas = null, vCtx = null, vView = null, vMapLayer = null, vPos = [], vPins = [];
   var vRecorder = null, vStream = null, vMusic = null, vChunks = [];
   var vUrl = null, vBlob = null, vName = '우리가족역사지도.webm';
-  var vRaf = 0, vStart = 0, vSafety = 0, vAc = null, vCfg = null;
+  var vRaf = 0, vStart = 0, vSafety = 0, vAc = null, vCfg = null, vRecMs = 0;
+  var vNarrons = [], vNarration = false, vVoiceWanted = true, vAudioLead = 0.35;
 
   function vNow() {
     return (window.performance && window.performance.now) ? window.performance.now() : Date.now();
@@ -2356,11 +2400,14 @@
     return list;
   }
 
+  /* 장면 길이: 화면의 글을 다 읽을 때까지 머문다.
+     소리 내어 천천히 읽는 속도(초당 3~4자)를 넉넉히 잡고, 마무리 화면은 더 길게 둔다. */
   function sceneMs(sc) {
-    if (sc.kind === 'intro') return 2500;
-    if (sc.kind === 'outro') return 2700;
-    var len = (vSorted[sc.i].story || '').length;
-    return Math.min(5400, Math.max(3200, 2400 + len * 45));
+    if (sc.kind === 'intro') return 4300;
+    if (sc.kind === 'outro') return 5000;
+    var e = vSorted[sc.i] || {};
+    var len = String(e.story || '').length + String(e.name || '').length + String(e.place || '').length;
+    return Math.min(12500, Math.max(6800, 4300 + len * 75));
   }
 
   /* --- 피아노 배경음 (Web Audio) --- */
@@ -2383,15 +2430,16 @@
     o1.stop(at + dur + 0.05); o2.stop(at + dur + 0.05);
   }
 
-  function startPiano(ac, totalMs) {
+  function startPiano(ac, totalMs, destOut, vol, fadeMs) {
     if (!ac) return null;
-    var dest = null;
-    try { dest = ac.createMediaStreamDestination(); } catch (e) { dest = null; }
+    var dest = destOut || null;
+    if (!dest) { try { dest = ac.createMediaStreamDestination(); } catch (e) { dest = null; } }
     if (!dest) return null;
     try { if (ac.state === 'suspended' && ac.resume) ac.resume(); } catch (e) {}
 
+    var level = (typeof vol === 'number') ? vol : 0.5;
     var master = ac.createGain();
-    master.gain.value = 0.5;
+    master.gain.value = level;
     var lp = ac.createBiquadFilter();
     lp.type = 'lowpass';
     lp.frequency.value = 2300;
@@ -2408,6 +2456,15 @@
     var chords = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 65], [55, 59, 62, 65]];
     var t0 = ac.currentTime + 0.1;
     var sec = totalMs / 1000;
+    /* 마무리 화면에서 피아노가 툭 끊기지 않도록 끝에서 부드럽게 줄인다 */
+    var fade = Math.max(0.6, Math.min(3.5, (typeof fadeMs === 'number' ? fadeMs : 2400) / 1000));
+    var endAt = t0 + sec;
+    try {
+      master.gain.setValueAtTime(level, t0);
+      master.gain.setValueAtTime(level, Math.max(t0, endAt - fade));
+      master.gain.linearRampToValueAtTime(0.0001, endAt);
+    } catch (e) {}
+
     var k = 0, at, ch, j;
     for (at = t0; at < t0 + sec + 1; at += 3.2) {
       ch = chords[(k++) % chords.length];
@@ -2419,6 +2476,464 @@
     return { stream: dest.stream };
   }
 
+  /* ---------- 목소리 해설 (TTS) ----------
+     브라우저 기본 읽기(window.speechSynthesis)는 스피커로만 나가서 녹음에 담기지 않는다.
+     그래서 CORS를 열어 둔 무료 한국어 음성 주소에서 MP3를 받아 AudioContext로 풀고,
+     피아노와 같은 오디오 줄에 섞어 MediaRecorder에 함께 담는다.
+     받지 못하면 조용히 피아노만으로 넘어간다(영상은 그대로 만들어진다). */
+  var TTS_URL = 'https://code.responsivevoice.org/getvoice.php';
+
+  function ttsSceneText(sc) {
+    if (sc.kind === 'intro') {
+      var a = vSorted.length ? vSorted[0].year : '';
+      var b = vSorted.length ? vSorted[vSorted.length - 1].year : '';
+      var span = (a && b) ? (a + '년부터 ' + b + '년까지. ') : '';
+      return '우리 가족 역사 지도입니다. ' + span + '가족의 발자취를 따라가 볼까요.';
+    }
+    if (sc.kind === 'outro') {
+      return '우리 가족의 길. 이야기 ' + vSorted.length + '개를 함께 걸었습니다. 소중한 이야기를 오래 간직하세요.';
+    }
+    var e = vSorted[sc.i] || {};
+    var t = '';
+    if (e.year) t += e.year + '년. ';
+    if (e.name) t += e.name + '. ';
+    if (e.place) t += e.place + '. ';
+    if (e.story) t += e.story;
+    return t.replace(/\s+/g, ' ').trim();
+  }
+
+  /* 음성 주소는 한 번에 짧은 글만 받는다. 문장 단위로 160자씩 나눈다. */
+  function ttsChunks(text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return [];
+    var sents = t.match(/[^.!?。？！]+[.!?。？！]*/g) || [t];
+    var out = [], buf = '', i, w;
+    for (i = 0; i < sents.length; i++) {
+      var s = sents[i].trim();
+      if (!s) continue;
+      if (s.length > 150) {
+        var words = s.split(' '), cur = '';
+        for (w = 0; w < words.length; w++) {
+          var cand = cur ? cur + ' ' + words[w] : words[w];
+          if (cand.length > 150) { if (cur) out.push(cur); cur = words[w]; }
+          else cur = cand;
+        }
+        if (cur) out.push(cur);
+        continue;
+      }
+      if ((buf ? buf + ' ' + s : s).length > 150) { if (buf) out.push(buf); buf = s; }
+      else buf = buf ? buf + ' ' + s : s;
+    }
+    if (buf) out.push(buf);
+    return out;
+  }
+
+  function ttsFetch(text) {
+    var url = TTS_URL + '?t=' + encodeURIComponent(text) +
+      '&tl=ko-KR&sv=g1&vn=&pitch=0.5&rate=0.5&volume=1';
+    return new Promise(function (resolve, reject) {
+      var done = false, timer = null, ctl = null;
+      function end(ok, v) {
+        if (done) return;
+        done = true;
+        if (timer) { clearTimeout(timer); timer = null; }
+        if (ok) resolve(v); else reject(v);
+      }
+      try { if (window.AbortController) ctl = new AbortController(); } catch (e) { ctl = null; }
+      timer = setTimeout(function () {
+        try { if (ctl) ctl.abort(); } catch (e) {}
+        end(false, new Error('timeout'));
+      }, 9000);
+      try {
+        var opt = { method: 'GET', mode: 'cors', credentials: 'omit' };
+        if (ctl) opt.signal = ctl.signal;
+        fetch(url, opt).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.arrayBuffer();
+        }).then(function (ab) { end(true, ab); }, function (err) { end(false, err); });
+      } catch (e) { end(false, e); }
+    });
+  }
+
+  function ttsDecode(ab) {
+    return new Promise(function (resolve) {
+      if (!vAc || !ab || !ab.byteLength) { resolve(null); return; }
+      var settled = false;
+      function ok(b) { if (!settled) { settled = true; resolve((b && b.duration) ? b : null); } }
+      function no() { if (!settled) { settled = true; resolve(null); } }
+      try {
+        var p = vAc.decodeAudioData(ab, ok, no);
+        if (p && p.then) p.then(ok, no);
+      } catch (e) { no(); }
+    });
+  }
+
+  function ttsMerge(parts) {
+    if (!parts.length || !vAc) return null;
+    var rate = parts[0].sampleRate, ch = parts[0].numberOfChannels, len = 0, i, c;
+    for (i = 0; i < parts.length; i++) len += parts[i].length;
+    var out = null;
+    try { out = vAc.createBuffer(ch, Math.max(1, len), rate); } catch (e) { return null; }
+    var off = 0;
+    for (i = 0; i < parts.length; i++) {
+      var b = parts[i];
+      for (c = 0; c < ch; c++) {
+        try { out.getChannelData(c).set(b.getChannelData(Math.min(c, b.numberOfChannels - 1)), off); } catch (e) {}
+      }
+      off += b.length;
+    }
+    return out;
+  }
+
+  function ttsOneScene(text) {
+    var chunks = ttsChunks(text);
+    if (!chunks.length) return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var parts = [], i = 0;
+      (function next() {
+        if (i >= chunks.length) { resolve(parts.length ? ttsMerge(parts) : null); return; }
+        var chunk = chunks[i++];
+        ttsFetch(chunk).then(function (ab) { return ttsDecode(ab); }).then(function (buf) {
+          if (buf) parts.push(buf);
+          setTimeout(next, 120);
+        }, function () { setTimeout(next, 120); });
+      })();
+    });
+  }
+
+  /* 모든 장면의 목소리를 미리 받아 둔다. 끝까지 실패하면 영상은 피아노만으로 만든다. */
+  function prepareNarration(onProgress) {
+    vNarrons = vScenes.map(function () { return null; });
+    vNarration = false;
+    if (!vAc || !vScenes.length) return Promise.resolve(false);
+    var total = vScenes.length, idx = 0, done = 0, dead = 0;
+    return new Promise(function (resolve) {
+      (function next() {
+        if (idx >= total) { resolve(vNarration); return; }
+        var i = idx++;
+        var text = ttsSceneText(vScenes[i]);
+        if (!text) { done++; if (onProgress) onProgress(done, total); next(); return; }
+        ttsOneScene(text).then(function (buf) {
+          if (buf) { vNarrons[i] = buf; vNarration = true; dead = 0; }
+          else { dead++; }
+          done++;
+          if (onProgress) onProgress(done, total);
+          if (!vNarration && dead >= 2) { resolve(false); return; }
+          setTimeout(next, 60);
+        });
+      })();
+    });
+  }
+
+  /* 목소리를 피아노와 같은 오디오 줄에 장면 시작에 맞춰 건다 */
+  function scheduleNarration(dest) {
+    if (!vAc || !dest) return;
+    var t0 = vAc.currentTime + vAudioLead, cum = 0, i;
+    for (i = 0; i < vNarrons.length; i++) {
+      var b = vNarrons[i];
+      if (b && b.duration) {
+        try {
+          var src = vAc.createBufferSource();
+          src.buffer = b;
+          var g = vAc.createGain();
+          g.gain.value = 1;
+          src.connect(g);
+          g.connect(dest);
+          src.start(t0 + cum / 1000);
+        } catch (e) {}
+      }
+      cum += vDurs[i] || 0;
+    }
+  }
+
+  /* 장면 길이: 화면의 글자를 다 읽고, 목소리가 끝난 뒤에도 잠시 더 머문다 */
+  function applyDurations() {
+    var i, t = 0;
+    for (i = 0; i < vScenes.length; i++) {
+      var base = sceneMs(vScenes[i]);
+      var nb = vNarrons[i];
+      if (nb && nb.duration) {
+        var need = Math.round(nb.duration * 1000) + (vScenes[i].kind === 'entry' ? 1500 : 1700);
+        if (need > base) base = need;
+      }
+      vDurs[i] = base;
+      t += base;
+    }
+    vTotalMs = t;
+  }
+
+  /* ---------- WebM 길이·탐색 정보 채우기 ----------
+     MediaRecorder로 만든 WebM에는 녹화 길이(Duration)와 탐색표(Cues)가 없어
+     플레이어가 길이를 '무한'으로 보고 빨리 돌려보기(시크)를 막는다.
+     파일 안에 두 가지를 직접 채워 넣는다. (EBML 직접 수정) */
+  var WMEB = {
+    info: [0x15, 0x49, 0xA9, 0x66],
+    tracks: [0x16, 0x54, 0xAE, 0x6B],
+    cues: [0x1C, 0x53, 0xBB, 0x6B],
+    cuePoint: [0xBB], cueTime: [0xB3], cueTrackPos: [0xB7],
+    cueTrack: [0xF7], cueClusterPos: [0xF1], duration: [0x44, 0x89]
+  };
+
+  function wmReadId(d, p) {
+    if (p >= d.length) return null;
+    var b = d[p], len = 0;
+    if (b & 0x80) len = 1;
+    else if (b & 0x40) len = 2;
+    else if (b & 0x20) len = 3;
+    else if (b & 0x10) len = 4;
+    if (!len || p + len > d.length) return null;
+    var v = 0;
+    for (var i = 0; i < len; i++) v = v * 256 + d[p + i];
+    return { len: len, value: v };
+  }
+
+  function wmReadVint(d, p) {
+    if (p >= d.length) return null;
+    var b = d[p], len = 1, mask = 0x80;
+    while (len <= 8 && !(b & mask)) { mask >>= 1; len++; }
+    if (len > 8 || p + len > d.length) return null;
+    var val = b & (mask - 1), unknown = (val === (mask - 1)), i;
+    for (i = 1; i < len; i++) {
+      var by = d[p + i];
+      val = val * 256 + by;
+      if (by !== 0xFF) unknown = false;
+    }
+    return { len: len, value: val, unknown: unknown };
+  }
+
+  function wmSizeLen(n) {
+    if (n < 0x7F) return 1;
+    if (n < 0x3FFF) return 2;
+    if (n < 0x1FFFFF) return 3;
+    if (n < 0x0FFFFFFF) return 4;
+    if (n < 0x07FFFFFFFF) return 5;
+    if (n < 0x00FFFFFFFFFF) return 6;
+    if (n < 0x0001FFFFFFFFFFFF) return 7;
+    return 8;
+  }
+
+  function wmWriteSize(n, len) {
+    var out = new Uint8Array(len), v = Math.max(0, Math.round(n)), i;
+    for (i = len - 1; i >= 0; i--) { out[i] = v % 256; v = Math.floor(v / 256); }
+    out[0] |= (1 << (8 - len));
+    return out;
+  }
+
+  function wmCat(a, b) {
+    var o = new Uint8Array(a.length + b.length);
+    o.set(a, 0); o.set(b, a.length);
+    return o;
+  }
+
+  function wmElem(idArr, payload) {
+    var idb = new Uint8Array(idArr);
+    var size = wmWriteSize(payload.length, wmSizeLen(payload.length));
+    var out = new Uint8Array(idb.length + size.length + payload.length);
+    out.set(idb, 0);
+    out.set(size, idb.length);
+    out.set(payload, idb.length + size.length);
+    return out;
+  }
+
+  function wmUint(v, len) {
+    var n = Math.max(0, Math.round(v || 0));
+    var l = len || (n < 0x100 ? 1 : n < 0x10000 ? 2 : n < 0x1000000 ? 3 : 4);
+    var out = new Uint8Array(l), i;
+    for (i = l - 1; i >= 0; i--) { out[i] = n % 256; n = Math.floor(n / 256); }
+    return out;
+  }
+
+  function wmFloat64(v) {
+    var buf = new ArrayBuffer(8), dv = new DataView(buf);
+    dv.setFloat64(0, v);
+    return new Uint8Array(buf);
+  }
+
+  function wmFloat32(v) {
+    var buf = new ArrayBuffer(4), dv = new DataView(buf);
+    dv.setFloat32(0, v);
+    return new Uint8Array(buf);
+  }
+
+  function wmPatchInfo(payload, durMs) {
+    var scale = 1000000, p = 0, durAt = -1, durLen = 0, i;
+    while (p < payload.length) {
+      var id = wmReadId(payload, p); if (!id) break;
+      var sz = wmReadVint(payload, p + id.len); if (!sz) break;
+      var ds = p + id.len + sz.len, de = ds + sz.value;
+      if (de > payload.length) break;
+      if (id.value === 0x2AD7B1 && sz.value >= 1 && sz.value <= 8) {
+        var s = 0;
+        for (i = ds; i < de; i++) s = s * 256 + payload[i];
+        if (s > 0) scale = s;
+      } else if (id.value === 0x4489) {
+        durAt = ds; durLen = sz.value;
+      }
+      p = de;
+    }
+    var val = durMs * 1000000 / scale;
+    if (durAt >= 0) {
+      var out = new Uint8Array(payload);
+      if (durLen === 4) out.set(wmFloat32(val), durAt);
+      else if (durLen === 8) out.set(wmFloat64(val), durAt);
+      else return payload;
+      return out;
+    }
+    var dEl = wmElem(WMEB.duration, wmFloat64(val));
+    return wmCat(dEl, payload);
+  }
+
+  function wmTrackNumber(d, tracks) {
+    var p = tracks.ds, n = 1;
+    while (p < tracks.de) {
+      var id = wmReadId(d, p); if (!id) break;
+      var sz = wmReadVint(d, p + id.len); if (!sz) break;
+      var ds = p + id.len + sz.len, de = Math.min(tracks.de, ds + sz.value);
+      if (id.value === 0xAE) {
+        var q = ds;
+        while (q < de) {
+          var id2 = wmReadId(d, q); if (!id2) break;
+          var sz2 = wmReadVint(d, q + id2.len); if (!sz2) break;
+          var ds2 = q + id2.len + sz2.len, de2 = Math.min(de, ds2 + sz2.value);
+          if (id2.value === 0xD7) {
+            var v = 0, i;
+            for (i = ds2; i < de2; i++) v = v * 256 + d[i];
+            if (v) return v;
+          }
+          q = de2;
+        }
+        break;
+      }
+      p = de;
+    }
+    return n;
+  }
+
+  function wmClusterTime(d, rec) {
+    var p = rec.ds, end = rec.de;
+    while (p < end) {
+      var id = wmReadId(d, p); if (!id) break;
+      var sz = wmReadVint(d, p + id.len); if (!sz) break;
+      var ds = p + id.len + sz.len, de = Math.min(end, ds + sz.value), i;
+      if (id.value === 0xE7) {
+        var v = 0;
+        for (i = ds; i < de; i++) v = v * 256 + d[i];
+        return v;
+      }
+      p = de;
+    }
+    return 0;
+  }
+
+  function wmCuesBytes(list, trackNo) {
+    var parts = [], i;
+    for (i = 0; i < list.length; i++) {
+      var ctp = wmElem(WMEB.cueTrackPos, wmCat(
+        wmElem(WMEB.cueTrack, wmUint(trackNo)),
+        wmElem(WMEB.cueClusterPos, wmUint(list[i].pos, 8))
+      ));
+      var cp = wmElem(WMEB.cuePoint, wmCat(wmElem(WMEB.cueTime, wmUint(list[i].tc)), ctp));
+      parts.push(cp);
+    }
+    var payload = new Uint8Array(0);
+    for (i = 0; i < parts.length; i++) payload = wmCat(payload, parts[i]);
+    return wmElem(WMEB.cues, payload);
+  }
+
+  function wmPatchBytes(d, durationMs) {
+    var id0 = wmReadId(d, 0);
+    if (!id0 || id0.value !== 0x1A45DFA3) return null;
+    var sz0 = wmReadVint(d, id0.len);
+    if (!sz0 || sz0.unknown) return null;
+    var segPos = id0.len + sz0.len + sz0.value;
+    var sid = wmReadId(d, segPos);
+    if (!sid || sid.value !== 0x18538067) return null;
+    var ssz = wmReadVint(d, segPos + sid.len);
+    if (!ssz) return null;
+    var segDataStart = segPos + sid.len + ssz.len;
+    var segEnd = ssz.unknown ? d.length : Math.min(d.length, segDataStart + ssz.value);
+
+    var kids = [], cur = segDataStart, info = null, tracks = null;
+    while (cur < segEnd) {
+      var id = wmReadId(d, cur); if (!id) break;
+      var sz = wmReadVint(d, cur + id.len); if (!sz) break;
+      var ds = cur + id.len + sz.len;
+      var de = sz.unknown ? segEnd : Math.min(segEnd, ds + sz.value);
+      if (de <= cur) break;
+      var rec = { id: id.value, start: cur, ds: ds, de: de };
+      kids.push(rec);
+      if (id.value === 0x1549A966 && !info) info = rec;
+      else if (id.value === 0x1654AE6B && !tracks) tracks = rec;
+      cur = de;
+      if (sz.unknown) break;
+    }
+    if (!info || !tracks || !kids.length) return null;
+
+    var trackNo = wmTrackNumber(d, tracks);
+    var newInfo = wmElem(WMEB.info, wmPatchInfo(d.subarray(info.ds, info.de), durationMs));
+    var tracksRaw = d.slice(tracks.start, tracks.de);
+
+    var keep = [];
+    for (var k = 0; k < kids.length; k++) {
+      var kd = kids[k].id;
+      if (kd === 0x1549A966 || kd === 0x1654AE6B) continue;
+      if (kd === 0x114D9B74 || kd === 0x1C53BB6B) continue;  /* SeekHead·Cues는 위치가 바뀌어 버린다 */
+      keep.push(kids[k]);
+    }
+    if (!keep.length) return null;
+
+    /* 1) 자리표시(위치 0)로 Cues 길이를 잰다. Cue 위치는 늘 8바이트로 적어 길이가 변하지 않는다 */
+    var dummy = [];
+    for (var m = 0; m < keep.length; m++) dummy.push({ pos: 0, tc: 0 });
+    var cuesLen = wmCuesBytes(dummy, trackNo).length;
+
+    /* 2) 실제 위치를 계산한다 */
+    var base = newInfo.length + tracksRaw.length + cuesLen;
+    var pos = base, cues = [];
+    for (var n = 0; n < keep.length; n++) {
+      if (keep[n].id === 0x1F43B675) {
+        cues.push({ pos: pos, tc: wmClusterTime(d, keep[n]) });
+      }
+      pos += (keep[n].de - keep[n].start);
+    }
+    if (!cues.length) return null;
+    var cuesBytes = wmCuesBytes(cues, trackNo);
+
+    /* 3) 새 파일 조립: 머리말 + Segment 머리 + 길이(8바이트) + [Info][Tracks][Cues][나머지] */
+    var body = new Uint8Array(newInfo.length + tracksRaw.length + cuesBytes.length);
+    var off = 0;
+    body.set(newInfo, off); off += newInfo.length;
+    body.set(tracksRaw, off); off += tracksRaw.length;
+    body.set(cuesBytes, off);
+    for (var q = 0; q < keep.length; q++) {
+      body = wmCat(body, d.subarray(keep[q].start, keep[q].de));
+    }
+
+    var head = d.slice(0, segPos + sid.len);            /* EBML 머리말 + Segment ID */
+    var out = new Uint8Array(head.length + 8 + body.length);
+    out.set(head, 0);
+    out.set(wmWriteSize(body.length, 8), head.length);
+    out.set(body, head.length + 8);
+    return out;
+  }
+
+  function fixWebmDuration(blob, durationMs) {
+    return new Promise(function (resolve) {
+      try {
+        if (!window.FileReader || !blob) { resolve(null); return; }
+        var fr = new FileReader();
+        fr.onload = function () {
+          var bytes = null;
+          try { bytes = wmPatchBytes(new Uint8Array(fr.result), durationMs); } catch (e) { bytes = null; }
+          if (!bytes) { resolve(null); return; }
+          try { resolve(new Blob([bytes], { type: 'video/webm' })); } catch (e) { resolve(null); }
+        };
+        fr.onerror = function () { resolve(null); };
+        fr.readAsArrayBuffer(blob);
+      } catch (e) { resolve(null); }
+    });
+  }
+
   /* --- 녹화 --- */
   function videoSupported() {
     try {
@@ -2428,19 +2943,23 @@
     } catch (e) { return false; }
   }
 
-  /* 영상 형식 후보: MP4(소리 포함) → WebM(소리 포함) → 소리 없는 MP4/WebM 순서.
+  /* 영상 형식 후보: WebM(소리 포함) → MP4(소리 포함) → 소리 없는 WebM/MP4 순서.
+     WebM을 먼저 쓰는 이유: 녹화 뒤에 길이·탐색 정보를 직접 채워 넣을 수 있어서
+     저장한 영상의 빨리 돌려보기(시크)가 된다. MP4를 녹화기로 만들면 그 정보를
+     고칠 수 없어 길이가 '무한'으로 보이는 경우가 있다.
      브라우저가 '지원한다'고 해도 실제로는 인코더가 없어 첫 녹화가 실패하는 경우가 있어
      (예: Windows에서 MP4+AAC 오류), 짧게 미리 녹화해 보고 되는 형식을 고른다. */
   function videoConfigs(withMusic) {
     var list = [];
     if (withMusic) {
-      list.push({ kind: 'mp4', audio: true, opts: { mimeType: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', videoBitsPerSecond: 4500000, audioBitsPerSecond: 128000 } });
       list.push({ kind: 'webm', audio: true, opts: { mimeType: 'video/webm;codecs=vp9,opus', videoBitsPerSecond: 4500000, audioBitsPerSecond: 128000 } });
       list.push({ kind: 'webm', audio: true, opts: { mimeType: 'video/webm;codecs=vp8,opus', videoBitsPerSecond: 4500000, audioBitsPerSecond: 128000 } });
+      list.push({ kind: 'mp4', audio: true, opts: { mimeType: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', videoBitsPerSecond: 4500000, audioBitsPerSecond: 128000 } });
     }
-    list.push({ kind: 'mp4', audio: false, opts: { mimeType: 'video/mp4;codecs=avc1.42E01E', videoBitsPerSecond: 4500000 } });
     list.push({ kind: 'webm', audio: false, opts: { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 4500000 } });
+    list.push({ kind: 'webm', audio: false, opts: { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 4500000 } });
     list.push({ kind: 'webm', audio: false, opts: { mimeType: 'video/webm', videoBitsPerSecond: 4500000 } });
+    list.push({ kind: 'mp4', audio: false, opts: { mimeType: 'video/mp4;codecs=avc1.42E01E', videoBitsPerSecond: 4500000 } });
     return list.filter(function (c) {
       try {
         if (!window.MediaRecorder.isTypeSupported) return true;
@@ -2578,10 +3097,13 @@
     vSorted = list;
     vScenes = buildScenes();
     vDurs = vScenes.map(sceneMs);
+    vNarrons = vScenes.map(function () { return null; });
+    vNarration = false;
     vTotalMs = 0;
     for (var i = 0; i < vDurs.length; i++) vTotalMs += vDurs[i];
     vBusy = true;
     vChunks = [];
+    vRecMs = 0;
     setVideoBusyUI(true);
     updateVideoProgress(0, 0);
     var tx = $('fm-video-text');
@@ -2609,9 +3131,25 @@
         failVideo('이 브라우저에서는 동영상 녹화를 시작할 수 없어요. ‘그림 파일로 저장’을 이용해 주세요.');
       });
     };
+    /* 목소리 해설을 먼저 받아 두고, 실제 목소리 길이에 맞춰 장면 길이를 정한다 */
+    var stepNarr = function () {
+      if (!vVoiceWanted || !vAc) { applyDurations(); step2(); return; }
+      if (tx) tx.textContent = '목소리 해설을 준비하고 있어요…';
+      prepareNarration(function (done, total) {
+        updateVideoProgress(0, 0);
+        if (tx) tx.textContent = '목소리 해설을 준비하고 있어요… (' + done + '/' + total + ')';
+      }).then(function () {
+        applyDurations();
+        if (!vNarration) mapNote('목소리는 받지 못했지만 영상은 피아노 음악으로 만듭니다.');
+        step2();
+      }, function () {
+        applyDurations();
+        step2();
+      });
+    };
     try {
-      prepareVideoSurface().then(step2, step2);
-    } catch (e) { step2(); }
+      prepareVideoSurface().then(stepNarr, stepNarr);
+    } catch (e) { stepNarr(); }
   }
 
   function prepareVideoSurface() {
@@ -2672,22 +3210,26 @@
   }
 
   function beginRecording(cfg) {
-    var stream = null, rec = null, music = null;
+    var stream = null, rec = null, music = null, dest = null;
     vCfg = cfg;
     /* 첫 장면을 먼저 그리고 지도가 보이는지 확인한 뒤에 녹화를 건다 */
     drawFrame(0, 0);
     ensureMapVisible();
+    try { if (vAc && vAc.state === 'suspended' && vAc.resume) vAc.resume(); } catch (e) {}
     try { stream = vCanvas.captureStream(30); } catch (e) { stream = null; }
     if (!stream) { failVideo('이 브라우저에서는 화면을 녹화할 수 없어요.'); return; }
     if (cfg.audio) {
-      try { music = startPiano(vAc, vTotalMs); } catch (e) { music = null; }
+      try { dest = vAc.createMediaStreamDestination(); } catch (e) { dest = null; }
+    }
+    if (cfg.audio && dest) {
+      /* 목소리가 있으면 피아노는 뒤로 낮추고, 마무리 화면에서 부드럽게 줄인다 */
+      try { music = startPiano(vAc, vTotalMs, dest, vNarration ? 0.2 : 0.5, 2600); } catch (e) { music = null; }
       vMusic = music;
-      if (music && music.stream && stream.addTrack) {
-        try {
-          var at = music.stream.getAudioTracks();
-          for (var i = 0; i < at.length; i++) stream.addTrack(at[i]);
-        } catch (e) {}
-      }
+      try { if (vNarration) scheduleNarration(dest); } catch (e) {}
+      try {
+        var at = dest.stream.getAudioTracks();
+        for (var i = 0; i < at.length; i++) stream.addTrack(at[i]);
+      } catch (e) {}
     }
     try {
       rec = new MediaRecorder(stream, cfg.opts);
@@ -2717,9 +3259,10 @@
     if (el >= vTotalMs) {
       drawFrame(vScenes.length - 1, vDurs[vDurs.length - 1]);
       updateVideoProgress(vScenes.length - 1, vDurs[vDurs.length - 1]);
+      vRecMs = Math.round(el) + 700;
       setTimeout(function () {
         try { if (vRecorder && vRecorder.state !== 'inactive') vRecorder.stop(); } catch (e) {}
-      }, 320);
+      }, 700);
       return;
     }
     var acc = 0, idx = 0, inScene = 0;
@@ -2751,6 +3294,20 @@
       mapNote('동영상을 만들지 못했어요. 잠시 뒤 다시 해 보시고, 안 되면 ‘그림 파일로 저장’을 이용해 주세요.', true);
       return;
     }
+    var durMs = Math.max(1000, Math.round(vRecMs || vTotalMs));
+    if (!/mp4/i.test(type)) {
+      /* WebM: 녹화 길이와 탐색표를 채워 넣어야 빨리 돌려보기(시크)가 된다 */
+      var tx2 = $('fm-video-text');
+      if (tx2) tx2.textContent = '영상을 마무리하고 있어요… (빨리 돌려보기 정보 넣는 중)';
+      fixWebmDuration(blob, durMs).then(function (fixed) {
+        publishVideo(fixed || blob, type, durMs);
+      }, function () { publishVideo(blob, type, durMs); });
+      return;
+    }
+    publishVideo(blob, type, durMs);
+  }
+
+  function publishVideo(blob, type, durMs) {
     vBlob = blob;
     vName = '우리가족역사지도.' + (/mp4/i.test(type) ? 'mp4' : 'webm');
     if (vUrl) { try { URL.revokeObjectURL(vUrl); } catch (e) {} }
@@ -2769,8 +3326,9 @@
     var note = $('fm-video-note');
     var sizeMb = Math.max(0.1, Math.round(blob.size / 104857.6) / 10);
     if (note) {
-      note.textContent = '길이 ' + Math.round(vTotalMs / 1000) + '초 · ' + sizeMb + 'MB · ' +
-        (/mp4/i.test(type) ? 'MP4' : 'WebM') + ' 파일';
+      note.textContent = '길이 ' + Math.round((durMs || vTotalMs) / 1000) + '초 · ' + sizeMb + 'MB · ' +
+        (/mp4/i.test(type) ? 'MP4' : 'WebM') + ' 파일 · ' +
+        (vNarration ? '한국어 목소리 해설과 피아노 음악이 함께 들어 있어요.' : '피아노 음악이 들어 있어요.');
     }
     var tried = tryDownloadBlob(blob, vName);
     syncInAppNotice($('fm-video-inapp'));
@@ -3233,8 +3791,31 @@
 
   /* ---------- 붙여넣기 화면 ---------- */
   var PASTE_STORE = 'aibom.familyMap.paste';
+  var VIDEO_VOICE_STORE = 'aibom.familyMap.videoVoice';
   var pasteUndo = null;
   var pasteBusy = false;
+
+  /* 목록을 비우고 새로 만들기 단추 아래 안내 — 지금 몇 개가 지워지는지 함께 보여 준다 */
+  function renderWipeHint() {
+    var el = $('fm-wipe-hint');
+    if (!el) return;
+    var n = entries.length;
+    if (!n) {
+      el.innerHTML = '지금 목록은 비어 있어요. 붙여 넣은 글로 <b>새로 만듭니다</b>.';
+      return;
+    }
+    el.innerHTML = '지금 목록 <b>' + n + '개를 모두 지우고</b> 붙여 넣은 글로 새로 만듭니다. 지운 이야기는 한 번 되돌릴 수 있어요.';
+  }
+
+  function syncVideoVoiceLabel() {
+    var box = $('fm-video-voice-label');
+    var cb = $('fm-video-voice');
+    if (cb) vVoiceWanted = !!cb.checked;
+    if (box) {
+      if (vVoiceWanted) box.classList.remove('is-off');
+      else box.classList.add('is-off');
+    }
+  }
 
   function fmPasteStatus(msg, kind) {
     var el = $('fm-paste-status');
@@ -3570,6 +4151,20 @@
 
     /* 동영상 만들기: click 그대로 (소리·녹화가 사용자 손짓 안에서 시작되어야 함) */
     $('fm-video').addEventListener('click', startVideoSave);
+
+    /* 동영상에 목소리 해설을 넣을지 — 선택을 기기에 기억해 둔다 */
+    (function () {
+      var cb = $('fm-video-voice');
+      if (!cb) return;
+      try { if (localStorage.getItem(VIDEO_VOICE_STORE) === '0') cb.checked = false; } catch (e) {}
+      syncVideoVoiceLabel();
+      cb.addEventListener('change', function () {
+        syncVideoVoiceLabel();
+        try { localStorage.setItem(VIDEO_VOICE_STORE, cb.checked ? '1' : '0'); } catch (e) {}
+        if (cb.checked) mapNote('동영상에 목소리 해설을 넣습니다. ‘동영상으로 저장’을 누르면 목소리까지 함께 담깁니다.');
+        else mapNote('동영상은 피아노 음악만으로 만듭니다. (목소리 해설을 넣으려면 다시 체크해 주세요)');
+      });
+    })();
 
     /* 결과 카드 단추: 모두 표준 click 하나로만 연결 */
     on($('fm-save-close'), closeSaveResult);
