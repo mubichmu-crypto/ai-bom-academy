@@ -25,9 +25,16 @@
 .fm-paste-peek.is-ok{color:#1f5c2e}
 .fm-paste-peek.is-warn{color:#a63b21}
 .fm-paste-hint{margin:10px 0 0;font-size:14px;line-height:1.6;color:#5f6f5f;background:#fff8ec;border:1px solid #eddcbf;border-radius:10px;padding:10px 12px}
+.fm-recover{margin:14px 0 0;padding:12px 14px;border:1.5px solid #c96a4f;background:#fdf1ea;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.fm-recover[hidden]{display:none}
+.fm-recover p{margin:0;flex:1 1 240px;font-size:14.5px;line-height:1.6;color:#7a3d28;word-break:keep-all}
+.fm-recover .btn{flex:0 0 auto}
+.fm-recover-x{border:0;background:none;font-size:16px;line-height:1;color:#7a3d28;cursor:pointer;padding:4px 6px}
 .fm-paste-list{margin:0 0 10px;padding:0 0 0 22px;font-size:15px;line-height:1.55;color:#2d3d33}
 .fm-paste-list li{margin:0 0 8px}
 .fm-paste-list li strong{display:block;color:var(--green-deep);font-size:15.5px}
+.fm-result.is-undone .fm-paste-list{opacity:.42}
+.fm-result.is-undone .fm-paste-list li strong{text-decoration:line-through}
 .fm-paste-list li span{display:block;font-size:14.5px;color:#4b5a4f;word-break:keep-all;overflow-wrap:anywhere}
 .fm-or{margin:14px 0 12px;text-align:center;font-size:14.5px;color:#7a8a70}
 @media (max-width:720px){.fm-paste{padding:14px}.fm-paste > h3{font-size:18px}}
@@ -50,6 +57,11 @@
 
 <main id="main">
   <div class="wrap">
+    <div class="fm-recover" id="fm-recover" role="alert" hidden>
+      <p id="fm-recover-msg">화면에 잠깐 문제가 생겼어요. 적어 둔 이야기는 이 기기에 저장되어 있으니, 아래 ‘다시 그리기’를 누르면 대부분 바로 돌아옵니다.</p>
+      <button type="button" class="btn small" id="fm-recover-btn">다시 그리기</button>
+      <button type="button" class="fm-recover-x" id="fm-recover-x" aria-label="안내 닫기">✕</button>
+    </div>
     <section class="tool-hero">
       <p class="kicker">무료 · 로그인 없이 · 내 기기에서 만들고 저장</p>
       <h1>리얼 가족 역사 지도 만들기</h1>
@@ -191,7 +203,7 @@
           <button type="button" class="btn" id="fm-video">🎬 동영상으로 저장</button>
           <button type="button" class="btn" id="fm-print">인쇄하기</button>
         </div>
-        <p class="fm-version" id="fm-version">화면판 v2026-12-02 · 05:15 갱신 (번호 매긴 이야기 한 번에 붙여넣기 추가 · 아래 결과는 팝업이 아니라 이 화면 안에 나타납니다)</p>
+        <p class="fm-version" id="fm-version">화면판 v2026-12-02 · 05:50 갱신 (이름과 연도·지역이 줄로 나뉜 글도 읽기 · 제목은 본문 앞머리로 자동 · 되돌리기 안정화)</p>
 
         <div class="fm-video-progress" id="fm-video-progress" hidden>
           <div class="fm-video-bar" aria-hidden="true"><span id="fm-video-fill"></span></div>
@@ -285,7 +297,7 @@
     <a href="mailto:mubich@hanmail.net">mubich@hanmail.net</a>
     <a href="privacy.html">무료 이용·데이터 안내</a>
   </div>
-  <p class="wrap fm-version">가족 역사 지도 · 화면판 v2026-12-02 · 05:15 갱신 · 번호 매긴 이야기 한 번에 붙여넣기 · 모달 창 없이 화면 안에서 결과를 보여 주는 판</p>
+  <p class="wrap fm-version">가족 역사 지도 · 화면판 v2026-12-02 · 05:50 갱신 · 번호 매긴 이야기 한 번에 붙여넣기 · 줄로 나뉜 이름·연도·지역도 읽기 · 모달 창 없이 화면 안에서 결과를 보여 주는 판</p>
 </footer>
 
 <script>
@@ -531,6 +543,9 @@
 
   function uid() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
+  /* 좌표는 유한한 숫자만 받는다 (NaN·문자열이 지도 그리기를 멈추게 하지 않도록) */
+  function fmFinite(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
+
   function sortedEntries() {
     return entries.slice().sort(function (a, b) {
       if (a.year !== b.year) return a.year - b.year;
@@ -618,8 +633,8 @@
       return {
         id: e.id || uid(), name: e.name || '', place: e.place || '',
         year: Number(e.year) || 0, story: e.story || '',
-        lat: (typeof e.lat === 'number') ? e.lat : null,
-        lng: (typeof e.lng === 'number') ? e.lng : null,
+        lat: fmFinite(e.lat),
+        lng: fmFinite(e.lng),
         added: e.added || 0
       };
     });
@@ -706,8 +721,8 @@
     e.place = placeLabel;
     e.year = f.year;
     e.story = f.story;
-    e.lat = (typeof lat === 'number') ? lat : null;
-    e.lng = (typeof lng === 'number') ? lng : null;
+    e.lat = fmFinite(lat);
+    e.lng = fmFinite(lng);
     endEdit();
     save();
     render();
@@ -721,7 +736,7 @@
     $('fm-year').value = e.year || '';
     $('fm-story').value = e.story || '';
     $('fm-edit-banner').hidden = false;
-    $('fm-edit-what').textContent = (e.name || '이름 없음') + ' · ' + e.year + '년 · ' + e.place;
+    $('fm-edit-what').textContent = fmEntryTitle(e) + ' · ' + e.year + '년 · ' + e.place;
     $('fm-add').textContent = '수정 저장하기';
     if (quiet) return;
     var panel = document.querySelector('.panel.is-form');
@@ -750,7 +765,7 @@
   function pushEntry(name, place, year, story, lat, lng) {
     entries.push({
       id: uid(), name: name || '', place: place, year: year, story: story,
-      lat: (typeof lat === 'number' ? lat : null), lng: (typeof lng === 'number' ? lng : null),
+      lat: fmFinite(lat), lng: fmFinite(lng),
       added: Date.now()
     });
     save();
@@ -765,30 +780,51 @@
 
   function lookupOnline(q) {
     if (!window.fetch) return Promise.resolve(null);
-    var url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ko&q=' + encodeURIComponent(q + ' 대한민국');
-    return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) {
-      if (!r.ok) return null;
-      return r.json().then(function (rows) {
-        if (!rows || !rows.length) {
-          // 대한민국을 붙여 실패하면 원래 이름으로 한 번 더
-          return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ko&q=' + encodeURIComponent(q))
-            .then(function (r2) { return r2.ok ? r2.json() : null; })
-            .then(function (rows2) { return (rows2 && rows2.length) ? [parseFloat(rows2[0].lat), parseFloat(rows2[0].lon)] : null; });
-        }
-        return [parseFloat(rows[0].lat), parseFloat(rows[0].lon)];
-      });
+    var base = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ko&q=';
+    var pick = function (rows) {
+      if (!rows || !rows.length) return null;
+      var lat = parseFloat(rows[0].lat), lng = parseFloat(rows[0].lon);
+      return (isFinite(lat) && isFinite(lng)) ? [lat, lng] : null;
+    };
+    return fmFetchJson(base + encodeURIComponent(q + ' 대한민국'), 8000).then(function (rows) {
+      var hit = pick(rows);
+      if (hit) return hit;
+      // 대한민국을 붙여 찾지 못하면 원래 이름으로 한 번 더
+      return fmFetchJson(base + encodeURIComponent(q), 8000).then(pick);
+    }).catch(function () { return null; });
+  }
+
+  /* 시간이 오래 걸리는 조회가 화면을 붙잡지 않도록 스스로 끝나는 fetch */
+  function fmFetchJson(url, ms) {
+    if (!window.fetch) return Promise.resolve(null);
+    var opt = { headers: { 'Accept': 'application/json' } };
+    var ctl = null, timer = null;
+    try {
+      if (window.AbortController) { ctl = new AbortController(); opt.signal = ctl.signal; }
+    } catch (e) { ctl = null; }
+    return new Promise(function (resolve) {
+      var ended = false;
+      var finish = function (v) { if (ended) return; ended = true; if (timer) clearTimeout(timer); resolve(v); };
+      timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} finish(null); }, ms || 8000);
+      try {
+        window.fetch(url, opt).then(function (r) {
+          if (!r || !r.ok) { finish(null); return; }
+          r.json().then(finish, function () { finish(null); });
+        }, function () { finish(null); });
+      } catch (e) { finish(null); }
     });
   }
 
   /* ---------- 렌더 ---------- */
+  /* 한 군데가 틀려도 나머지(목록·개수·저장 표시)는 그려지게 단계별로 나눠 부른다 */
   function render() {
     sorted = sortedEntries();
-    renderList();
-    renderMap();
-    renderCount();
-    if (playing) stopPlay(true);
-    $('fm-player').hidden = true;
-    showSaved(true);
+    try { renderList(); } catch (e) { if (window.console) console.warn('목록 그리기:', e); }
+    try { renderMap(); } catch (e) { if (window.console) console.warn('지도 그리기:', e); }
+    try { renderCount(); } catch (e) { if (window.console) console.warn('개수 그리기:', e); }
+    try { if (playing) stopPlay(true); } catch (e) {}
+    try { var pl = $('fm-player'); if (pl) pl.hidden = true; } catch (e) {}
+    try { showSaved(true); } catch (e) {}
   }
 
   function renderCount() {
@@ -816,7 +852,7 @@
 
       var body = document.createElement('div');
       var h = document.createElement('h3');
-      h.textContent = e.name || '이름 없음';
+      h.textContent = fmEntryTitle(e);
       body.appendChild(h);
 
       var meta = document.createElement('p');
@@ -847,7 +883,7 @@
       del.className = 'btn small';
       del.textContent = '지우기';
       del.addEventListener('click', function () {
-        var q = '“' + (e.name || '이름 없음') + ' ' + e.year + '년” 이야기를 지울까요? 지우면 되돌릴 수 없어요.';
+        var q = '“' + fmEntryTitle(e) + ' ' + e.year + '년” 이야기를 지울까요? 지우면 되돌릴 수 없어요.';
         if (!window.confirm(q)) return;
         entries = entries.filter(function (x) { return x.id !== e.id; });
         if (editingId === e.id) endEdit();
@@ -900,7 +936,7 @@
   function mapGroups() {
     var groups = [], index = {};
     sorted.forEach(function (e, i) {
-      if (e.lat == null || e.lng == null) return;
+      if (!fmFinite(e.lat) || !fmFinite(e.lng)) return;
       var key = e.lat.toFixed(3) + ',' + e.lng.toFixed(3);
       if (index[key] == null) {
         index[key] = groups.length;
@@ -924,7 +960,7 @@
       var e = it.e;
       return '<div class="fm-pop">' +
         '<div class="fm-pop-head"><span class="fm-pop-no">' + it.n + '</span>' +
-        '<strong>' + escapeHtml(e.name || '이름 없음') + '</strong>' +
+        '<strong>' + escapeHtml(fmEntryTitle(e)) + '</strong>' +
         '<span class="fm-pop-meta">' + e.year + '년 · ' + escapeHtml(e.place) + '</span></div>' +
         (!compact && e.story ? '<p class="fm-pop-story">' + escapeHtml(e.story) + '</p>' : '') +
         '</div>';
@@ -1159,7 +1195,7 @@
     var total = sorted.length;
     $('fm-player').hidden = false;
     $('fm-player-count').textContent = (i + 1) + ' / ' + total;
-    $('fm-player-name').textContent = (e.name || '이름 없음');
+    $('fm-player-name').textContent = fmEntryTitle(e);
     $('fm-player-meta').textContent = e.year + '년 · ' + e.place;
     var story = $('fm-player-story');
     story.textContent = e.story || (e.place + '에서의 ' + e.year + '년 이야기');
@@ -1245,7 +1281,7 @@
       if (sp.text) sp.text.setAttribute('fill', '#3b2318');
     }
     focusMarker(i);
-    if (cur) mapNote((i + 1) + '번째 이야기 · ' + cur.year + '년 · ' + (cur.name || '이름 없음') + ' · ' + cur.place);
+    if (cur) mapNote((i + 1) + '번째 이야기 · ' + cur.year + '년 · ' + fmEntryTitle(cur) + ' · ' + cur.place);
   }
 
   function nextFromTimer() {
@@ -1462,7 +1498,7 @@
       g.textAlign = 'center'; g.fillText(String(i + 1), 120, y + 54);
       g.textAlign = 'left';
       g.fillStyle = '#233f32'; g.font = '700 30px "Malgun Gothic",sans-serif';
-      g.fillText((e.name || '이름 없음') + ' · ' + e.year + '년', 170, y + 44);
+      g.fillText((fmEntryTitle(e)) + ' · ' + e.year + '년', 170, y + 44);
       g.fillStyle = '#5f6f5f'; g.font = '24px "Malgun Gothic",sans-serif';
       g.fillText(e.place, 170, y + 78);
       if (e.story) {
@@ -2246,7 +2282,7 @@
 
     g.fillStyle = '#233f32';
     g.font = '800 38px ' + VFONT;
-    g.fillText(clip(e.name || '이름 없음', 13), c.x + 110, c.y + 80);
+    g.fillText(clip(fmEntryTitle(e), 13), c.x + 110, c.y + 80);
 
     g.fillStyle = '#5f6f5f';
     g.font = '600 24px ' + VFONT;
@@ -2832,7 +2868,7 @@
     var head = '우리 가족 역사 지도 · 이야기 ' + sorted.length + '개\n' +
       sorted[0].year + '년 ~ ' + sorted[sorted.length - 1].year + '년';
     var body = sorted.map(function (e, i) {
-      return (i + 1) + '. ' + (e.name || '이름 없음') + ' · ' + e.year + '년 · ' + e.place +
+      return (i + 1) + '. ' + fmEntryTitle(e) + ' · ' + e.year + '년 · ' + e.place +
         (e.story ? '\n   ' + e.story : '');
     }).join('\n\n');
     return head + '\n\n' + body + '\n';
@@ -2913,6 +2949,32 @@
     return false;
   }
 
+  /* ‘1951년 · 전남 화순군 동면’처럼 연도·지역만 적은 줄인가
+     (이름 다음 줄에 이런 줄이 오는 글을 읽기 위한 판별) */
+  function fmMetaLine(s) {
+    var t = fmTidy(s);
+    if (!t || fmLooksLikeStory(t)) return false;
+    var hasYear = fmYearOf(t) != null;
+    var hasPlace = !!fmFindPlaceIn(t);
+    if (hasYear) return hasPlace || t.length <= 20;
+    return hasPlace && t.length <= 26;
+  }
+
+  /* 제목을 따로 적지 않은 글에서 본문 앞머리로 카드 제목을 짧게 만든다
+     (‘이름 없음’이 뜨지 않게) */
+  function fmAutoTitle(text, maxLen) {
+    var max = maxLen || 18;
+    var t = fmTidy(text);
+    if (!t) return '';
+    /* 첫 문장·첫 절까지만 쓴다 */
+    var m = t.match(/^(.{2,80}?)(?:[.。!?…]|[,，]\s|\s[—–-]\s)/);
+    var head = (m && m[1] && fmTidy(m[1]).length >= 4) ? fmTidy(m[1]) : t;
+    if (head.length <= max) return head;
+    var cut = head.lastIndexOf(' ', max);
+    if (cut >= Math.max(6, Math.floor(max * 0.55))) return fmTidy(head.slice(0, cut));
+    return fmTidy(head.slice(0, max)) + '…';
+  }
+
   /* 마크다운·불릿이 붙은 줄을 조금 다듬는다 */
   function fmCleanLine(s) {
     return String(s == null ? '' : s)
@@ -2984,9 +3046,9 @@
       if (nextIdx < toks.length) {
         var gap = s.slice(best.end, toks[nextIdx].s);
         var nextWord = s.slice(toks[nextIdx].s, toks[nextIdx].e).replace(/[^\uAC00-\uD7A3]/g, '');
-        if (!gap.trim() && /^[\uAC00-\uD7A3]{1,8}(시|군|구)$/.test(nextWord) && !findPlace(nextWord)) {
+        if (!gap.trim() && /^[\uAC00-\uD7A3]{1,8}(시|군|구|읍|면|동|리)$/.test(nextWord) && !findPlace(nextWord)) {
           best.approx = [best.lat, best.lng];
-          best.label = best.label + ' ' + nextWord;
+          best.label = fmTidy(s.slice(best.start, toks[nextIdx].e));
           best.end = toks[nextIdx].e;
           best.lat = null;
           best.lng = null;
@@ -3039,7 +3101,16 @@
   /* 덩어리 하나 → {ok, year, place, name, story, lat, lng} 또는 {ok:false, why, text} */
   function fmParseBlock(b) {
     var head = String(b.head == null ? '' : b.head).trim();
-    var tail = b.tail.join(' ').replace(/[\s\u3000]+/g, ' ').trim();
+    var tailLines = (b.tail || []).slice();
+    /* ‘1.아버지’ 다음 줄에 ‘1951년 · 전남 화순군 동면’처럼 연도·지역만 적은 줄이 오면
+       그 줄을 이름 줄에 붙여 연도·지역을 읽는다 (본문에서는 뺀다) */
+    var pulled = 0;
+    while (pulled < 2 && tailLines.length && !(fmYearOf(head) != null && fmFindPlaceIn(head))) {
+      if (!fmMetaLine(tailLines[0])) break;
+      head = (head ? head + ' ' : '') + fmTidy(tailLines.shift());
+      pulled++;
+    }
+    var tail = tailLines.join(' ').replace(/[\s\u3000]+/g, ' ').trim();
     var rawText = fmTidy(head + (tail ? ' ' + tail : ''));
 
     /* 괄호 안에 연도가 든 칸은 따로 떼어 낸다: ‘고향의 시작 (1968, 전남 화순)’ */
@@ -3068,6 +3139,15 @@
           /* ‘~1975년’처럼 기간이 따라오면 그것도 떼어 낸다 */
           f = fmTidy(f.replace(/^[~∼\-–—]\s*(1[6-9]\d{2}|20\d{2}|21\d{2})\s*(년도|년|년대)?\s*/, ''));
           if (!f) continue;
+        }
+        if (year == null && fmYearOf(f) != null) {
+          /* 칸 가운데에 연도가 있으면 떼어 낸다: ‘아버지 1951년’ → ‘아버지’ */
+          var fy2 = f.match(FM_YEAR_RE);
+          if (fy2) {
+            year = parseInt(fy2[1], 10);
+            f = fmTidy(f.replace(new RegExp('\\(?\\s*' + fy2[1] + '\\s*(?:년도|년생|년쯤|년대|년)?\\s*\\)?'), ' '));
+            if (!f) continue;
+          }
         }
         if (place == null) {
           p = fmFindPlaceIn(f);
@@ -3103,15 +3183,24 @@
       var only = rest[0];
       var cm = only.match(/^(.{2,24}?)\s*[:：]\s*(.{6,})$/);
       if (!tail && cm && !/[.。!?…]$/.test(cm[1])) { name = cm[1]; story = cm[2]; }
+      else if (fmLooksLikeStory(only) && (tail || only.length > 24)) { story = (only + (tail ? ' ' + tail : '')).trim(); }
       else if (tail || !fmLooksLikeStory(only)) { name = only; story = tail; }
-      else { story = (only + (tail ? ' ' + tail : '')).trim(); }
+      else { story = only; }
     } else {
-      name = rest[0];
-      story = rest.slice(1).join(' ').trim();
-      if (tail) story = (story ? story + ' ' : '') + tail;
+      var first = rest[0];
+      if (fmLooksLikeStory(first) || first.length > 24) {
+        story = rest.join(' ').trim();
+        if (tail) story = (story ? story + ' ' : '') + tail;
+      } else {
+        name = first;
+        story = rest.slice(1).join(' ').trim();
+        if (tail) story = (story ? story + ' ' : '') + tail;
+      }
     }
     name = fmTidy(name).replace(/^이름\s*없음$/, '');
     story = fmTidy(story);
+    /* 제목을 적지 않았으면 본문 앞머리로 제목을 채운다 (‘이름 없음’ 대신) */
+    if (!name && story) name = fmAutoTitle(story);
 
     if (year == null) return { ok: false, no: b.no, why: '연도를 찾지 못했어요', text: rawText };
     if (!place) return { ok: false, no: b.no, why: '지역을 찾지 못했어요', text: rawText };
@@ -3122,6 +3211,14 @@
       approxLat: (place.approx ? place.approx[0] : null),
       approxLng: (place.approx ? place.approx[1] : null)
     };
+  }
+
+  function fmEntryTitle(e) {
+    if (!e) return '이름 없음';
+    var n = String(e.name || '').trim();
+    if (n) return n;
+    var t = fmAutoTitle(e.story || '');
+    return t || '이름 없음';
   }
 
   function fmParsePasted(raw) {
@@ -3137,6 +3234,7 @@
   /* ---------- 붙여넣기 화면 ---------- */
   var PASTE_STORE = 'aibom.familyMap.paste';
   var pasteUndo = null;
+  var pasteBusy = false;
 
   function fmPasteStatus(msg, kind) {
     var el = $('fm-paste-status');
@@ -3171,11 +3269,11 @@
 
   function fmResolveCoords(items, done) {
     var pending = [], i;
-    for (i = 0; i < items.length; i++) if (items[i].lat == null) pending.push(items[i]);
+    for (i = 0; i < items.length; i++) if (fmFinite(items[i].lat) == null) pending.push(items[i]);
     function applyApprox() {
       for (var j = 0; j < pending.length; j++) {
         var p = pending[j];
-        if (p.lat == null && typeof p.approxLat === 'number') { p.lat = p.approxLat; p.lng = p.approxLng; }
+        if (fmFinite(p.lat) == null && fmFinite(p.approxLat) != null) { p.lat = p.approxLat; p.lng = p.approxLng; }
       }
     }
     if (!pending.length) { done(); return; }
@@ -3185,14 +3283,21 @@
       if (k >= pending.length) { applyApprox(); done(); return; }
       var it = pending[k++];
       fmPasteStatus('사전에 없는 지역이라 지도에서 위치를 찾는 중이에요… (' + k + '/' + pending.length + ') ' + it.place);
-      lookupOnline(it.place).then(function (hit) {
-        if (hit) { it.lat = hit[0]; it.lng = hit[1]; }
+      var hitP = null;
+      try { hitP = lookupOnline(it.place); } catch (e) { hitP = null; }
+      if (!hitP || typeof hitP.then !== 'function') { next(); return; }
+      hitP.then(function (hit) {
+        if (hit && fmFinite(hit[0]) != null && fmFinite(hit[1]) != null) { it.lat = hit[0]; it.lng = hit[1]; }
         next();
       }, function () { next(); });
     })();
   }
 
   function fmPasteRun(replace) {
+    if (pasteBusy) {
+      fmPasteStatus('지금 붙여 넣은 글을 지도에 올리는 중이에요. 잠깐만 기다려 주세요.', 'warn');
+      return;
+    }
     var ta = $('fm-paste-text');
     var raw = ta ? ta.value : '';
     if (!raw.trim()) {
@@ -3200,7 +3305,8 @@
       if (ta) ta.focus();
       return;
     }
-    var r = fmParsePasted(raw);
+    var r = { items: [], skipped: [] };
+    try { r = fmParsePasted(raw); } catch (e) { r = { items: [], skipped: [] }; }
     if (!r.items.length) {
       fmPasteStatus('읽을 수 있는 이야기를 찾지 못했어요. ‘번호. 연도 지역 - 제목’ 꼴인지 보고, ‘예시 글 채우기’로 형식을 확인해 주세요.', 'warn');
       return;
@@ -3208,32 +3314,60 @@
     if (replace && entries.length) {
       if (!window.confirm('지금 저장된 이야기 ' + entries.length + '개를 지우고, 붙여 넣은 글의 ' + r.items.length + '개로 새로 만들까요? (지운 이야기는 되돌리기로 살릴 수 있어요)')) return;
     }
+    var before = entries.slice();
     var btn = $('fm-paste-run'), btn2 = $('fm-paste-replace');
+    pasteBusy = true;
     if (btn) btn.disabled = true;
     if (btn2) btn2.disabled = true;
     fmPasteStatus('붙여 넣은 글 ' + r.items.length + '개를 지도에 올리는 중이에요…');
-    fmResolveCoords(r.items, function () {
+    var watchdog = null;
+    var finish = function () {
+      pasteBusy = false;
+      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
       if (btn) btn.disabled = false;
       if (btn2) btn2.disabled = false;
-      var before = entries.slice();
-      var now = Date.now();
-      var added = r.items.map(function (it, i) {
-        return {
-          id: uid(), name: it.name || '', place: it.place, year: it.year, story: it.story || '',
-          lat: (typeof it.lat === 'number' ? it.lat : null),
-          lng: (typeof it.lng === 'number' ? it.lng : null),
-          added: now + i
-        };
+    };
+    /* 위치를 찾는 조회가 어떤 이유로든 끝나지 않아도 단추가 잠기지 않게 */
+    watchdog = setTimeout(function () {
+      if (!pasteBusy) return;
+      finish();
+      fmPasteStatus('지도 위치를 찾는 데 시간이 너무 오래 걸려요. 잠시 뒤 ‘이야기 자동 불러오기’를 다시 눌러 주세요. (붙여 넣은 글은 칸에 그대로 있어요)', 'warn');
+    }, 45000);
+    try {
+      fmResolveCoords(r.items, function () {
+        try {
+          var now = Date.now();
+          var added = r.items.map(function (it, i) {
+            return {
+              id: uid(), name: it.name || '', place: it.place, year: it.year, story: it.story || '',
+              lat: fmFinite(it.lat),
+              lng: fmFinite(it.lng),
+              added: now + i
+            };
+          });
+          entries = replace ? added : entries.concat(added);
+          pasteUndo = {
+            before: before,
+            ids: added.map(function (a) { return a.id; }),
+            count: added.length,
+            replaced: !!replace
+          };
+          try { save(true); } catch (e2) { dirty = true; }
+          render();
+          fmPasteStatus('붙여 넣은 글에서 ' + r.items.length + '개를 ' + (replace ? '새 목록으로' : '기존 목록에 이어') +
+            ' 넣었어요.' + (r.skipped.length ? ' ' + r.skipped.length + '개는 연도·지역이 없어 건너뛰었어요.' : ''));
+          fmPasteSave();
+          fmShowPasteResult(r.items, r.skipped, added.length, replace);
+        } catch (e) {
+          fmPasteStatus('이야기를 넣는 중 문제가 생겼어요. 화면을 한 번 새로 고쳐(F5) 보세요. 붙여 넣은 글은 칸에 그대로 두었어요.', 'warn');
+        } finally {
+          finish();
+        }
       });
-      entries = replace ? added : entries.concat(added);
-      pasteUndo = { before: before, count: added.length, replaced: !!replace };
-      save();
-      render();
-      fmPasteStatus('붙여 넣은 글에서 ' + r.items.length + '개를 ' + (replace ? '새 목록으로' : '기존 목록에 이어') +
-        ' 넣었어요.' + (r.skipped.length ? ' ' + r.skipped.length + '개는 연도·지역이 없어 건너뛰었어요.' : ''));
-      fmPasteSave();
-      fmShowPasteResult(r.items, r.skipped, added.length, replace);
-    });
+    } catch (e) {
+      finish();
+      fmPasteStatus('지도 위치를 찾는 중 문제가 생겼어요. 잠시 뒤 다시 눌러 주세요.', 'warn');
+    }
   }
 
   function fmShowPasteResult(items, skipped, count, replaced) {
@@ -3243,9 +3377,9 @@
       items.forEach(function (it) {
         var li = document.createElement('li');
         var strong = document.createElement('strong');
-        strong.textContent = (it.name || '이름 없음') + ' · ' + it.year + '년';
+        strong.textContent = (it.name || fmAutoTitle(it.story || '') || '이름 없음') + ' · ' + it.year + '년';
         var span = document.createElement('span');
-        span.textContent = it.place + (it.lat == null ? ' (지도 위치 못 찾음)' : '') +
+        span.textContent = it.place + (fmFinite(it.lat) == null ? ' (지도 위치 못 찾음)' : '') +
           (it.story ? ' — ' + it.story : '');
         li.appendChild(strong);
         li.appendChild(span);
@@ -3263,22 +3397,60 @@
     var undo = $('fm-paste-undo');
     if (undo) {
       undo.textContent = (replaced ? '넣기 전 목록으로 되돌리기' : '방금 넣은 ' + count + '개 되돌리기');
+      undo.disabled = false;
       undo.hidden = !pasteUndo;
     }
-    showResult($('fm-paste-result'));
+    var res = $('fm-paste-result');
+    if (res) res.classList.remove('is-undone');
+    showResult(res);
   }
 
+  /* 되돌리기: 어떤 상태에서도 화면에 결과를 남기고, 예외가 나도 페이지를 죽이지 않는다 */
   function fmPasteUndoRun() {
-    if (!pasteUndo) return;
+    var undo = $('fm-paste-undo');
     var d = pasteUndo;
-    entries = d.before.slice();
-    pasteUndo = null;
-    save();
-    render();
-    hideResult($('fm-paste-result'));
-    fmPasteStatus(d.replaced
-      ? '넣기 전 목록 ' + entries.length + '개로 되돌렸어요. 붙여 넣은 글은 칸에 그대로 있어요.'
-      : '방금 넣은 ' + d.count + '개를 되돌렸어요. 붙여 넣은 글은 칸에 그대로 있어요.');
+    if (!d) {
+      fmPasteStatus('되돌릴 것이 없어요. 붙여 넣어 넣은 이야기는 마지막 한 번만 되돌릴 수 있어요.', 'warn');
+      if (undo) { undo.textContent = '되돌리기 완료'; undo.disabled = true; }
+      return;
+    }
+    var left = 0, removed = 0;
+    try {
+      if (d.replaced) {
+        entries = (d.before || []).slice();
+        left = entries.length;
+      } else {
+        /* 방금 넣은 것만 정확히 빼고, 그 사이에 넣거나 고친 다른 카드는 그대로 둔다 */
+        var ids = d.ids || [];
+        var kept = [];
+        for (var i = 0; i < entries.length; i++) {
+          if (ids.indexOf(entries[i].id) < 0) kept.push(entries[i]);
+          else removed++;
+        }
+        entries = kept;
+        left = entries.length;
+        if (!removed && d.count) left = entries.length;
+      }
+      pasteUndo = null;
+      try { save(true); } catch (e) { dirty = true; }
+      render();
+      var msg = d.replaced
+        ? '넣기 전 목록 ' + left + '개로 되돌렸어요. 붙여 넣은 글은 칸에 그대로 있어요.'
+        : '방금 넣은 ' + (removed || d.count) + '개를 되돌렸어요. 지금 목록은 ' + left + '개이고, 붙여 넣은 글은 칸에 그대로 있어요.';
+      fmPasteStatus(msg);
+      setResultStatus($('fm-paste-result-status'),
+        '되돌리기 완료 — 지도와 카드가 넣기 전으로 돌아갔어요. 다시 넣으려면 위의 ‘📋 이야기 자동 불러오기’를 누르세요.', 'ok');
+      var note = $('fm-paste-skipped');
+      if (note) note.textContent = '';
+      /* 결과 카드는 닫지 않는다 (화면이 튀지 않고, 되돌렸다는 것이 눈에 보이게) */
+      var res = $('fm-paste-result');
+      if (res) res.classList.add('is-undone');
+      if (undo) { undo.textContent = '되돌리기 완료'; undo.disabled = true; }
+    } catch (e) {
+      fmPasteStatus('되돌리는 중 문제가 생겼어요. 화면을 한 번 새로 고쳐(F5) 보세요. 저장된 이야기는 그대로예요.', 'warn');
+      try { render(); } catch (e2) {}
+      if (undo) { undo.textContent = '되돌리기 완료'; undo.disabled = true; }
+    }
   }
 
   /* ---------- 예시 ---------- */
@@ -3356,6 +3528,15 @@
     on($('fm-paste-undo'), fmPasteUndoRun);
     on($('fm-paste-close'), function () { hideResult($('fm-paste-result')); });
     on($('fm-paste-x'), function () { hideResult($('fm-paste-result')); });
+    on($('fm-recover-btn'), function () {
+      var box = $('fm-recover');
+      try { load(); } catch (e) {}
+      try { render(); } catch (e) {}
+      try { fmPastePeek(); } catch (e) {}
+      if (box) box.hidden = true;
+      setStatus('화면을 다시 그렸어요. 이야기가 보이지 않으면 ‘백업 불러오기’로 되살릴 수 있어요.');
+    });
+    on($('fm-recover-x'), function () { var b = $('fm-recover'); if (b) b.hidden = true; });
     fmPastePeek();
     $('fm-clear').addEventListener('click', function () {
       if (!entries.length) { setStatus('지울 이야기가 없어요.'); return; }
@@ -3459,6 +3640,17 @@
       if ($('fm-text-result') && !$('fm-text-result').hidden) closeTextView();
     });
   }
+
+  /* 예상 못 한 오류가 나도 화면이 잠긴 채로 남지 않게 살리는 길을 띄운다 */
+  function fmShowRecover() {
+    var box = $('fm-recover');
+    if (!box) return;
+    box.hidden = false;
+  }
+  try {
+    window.addEventListener('error', function () { fmShowRecover(); });
+    window.addEventListener('unhandledrejection', function () { fmShowRecover(); });
+  } catch (e) {}
 
   function onLoad() { initMap(); if (mapReady) renderMap(); }
 
