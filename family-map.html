@@ -37,6 +37,7 @@
 .fm-result.is-undone .fm-paste-list li strong{text-decoration:line-through}
 .fm-paste-list li span{display:block;font-size:14.5px;color:#4b5a4f;word-break:keep-all;overflow-wrap:anywhere}
 .fm-or{margin:14px 0 12px;text-align:center;font-size:14.5px;color:#7a8a70}
+.fm-clear-btn{border:2px solid #e0a86a;background:#fff7ec;color:#7a3f00;font-weight:800}
 
 /* 이어 붙이기 안내 + 목록을 비우고 새로 만들기(눈에 확 띄는 단추) */
 .fm-run-hint{margin:8px 0 0;font-size:14.5px;line-height:1.5;color:#5f6f5f}
@@ -199,7 +200,7 @@
         </div>
         <div class="row" style="margin-top:12px">
           <button type="button" class="btn small" id="fm-sample">예시 불러오기</button>
-          <button type="button" class="btn small" id="fm-clear">모두 지우기</button>
+          <button type="button" class="btn small fm-clear-btn" id="fm-clear">🧹 모두 지우기</button>
         </div>
         <p class="fm-saved" id="fm-saved" role="status" aria-live="polite">이 기기에 자동 저장됩니다.</p>
         <div class="row" style="margin-top:10px">
@@ -245,7 +246,7 @@
           <input type="checkbox" id="fm-video-voice" checked>
           <span>🎙️ 동영상에 <b>목소리 해설</b> 넣기 — 가족 이야기를 한국어 목소리로 읽어 주고, 그 소리를 영상에 그대로 담습니다. (인터넷이 필요해요)</span>
         </label>
-        <p class="fm-version" id="fm-version">화면판 v2026-12-02 · 07:20 갱신 (목소리 해설이 들어간 동영상 · 글자를 다 읽을 때까지 장면 유지 · 빨리 돌려보기 가능)</p>
+        <p class="fm-version" id="fm-version">화면판 v2026-12-02 · 06:20 갱신 (목소리 해설이 들어간 동영상 · 글자를 다 읽을 때까지 장면 유지 · 빨리 돌려보기 가능)</p>
 
         <div class="fm-video-progress" id="fm-video-progress" hidden>
           <div class="fm-video-bar" aria-hidden="true"><span id="fm-video-fill"></span></div>
@@ -339,7 +340,7 @@
     <a href="mailto:mubich@hanmail.net">mubich@hanmail.net</a>
     <a href="privacy.html">무료 이용·데이터 안내</a>
   </div>
-  <p class="wrap fm-version">가족 역사 지도 · 화면판 v2026-12-02 · 07:20 갱신 · 번호 매긴 이야기 한 번에 붙여넣기 · 줄로 나뉜 이름·연도·지역도 읽기 · 모달 창 없이 화면 안에서 결과를 보여 주는 판</p>
+  <p class="wrap fm-version">가족 역사 지도 · 화면판 v2026-12-02 · 06:20 갱신 · 번호 매긴 이야기 한 번에 붙여넣기 · 줄로 나뉜 이름·연도·지역도 읽기 · 모달 창 없이 화면 안에서 결과를 보여 주는 판</p>
 </footer>
 
 <script>
