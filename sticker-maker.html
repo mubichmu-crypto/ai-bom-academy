@@ -6,6 +6,14 @@
 <title>내 사진으로 스티커 만들기 | AI봄</title>
 <meta name="description" content="내 사진 한 장으로 둥근 인물 컷·하트·원형·둥근 사각 스티커를 만들고, 한글 문구와 장식을 더해 투명 배경 PNG로 저장하는 무료 도구입니다.">
 <link rel="stylesheet" href="assets/life-tools.css?v=20261130-sticker">
+<style>
+  /* 저장 결과의 스티커 그림은 투명한 부분이 보이도록 체크무늬 바탕에 놓는다 */
+  #st-result .fm-result-imgbox img{
+    background:
+      linear-gradient(45deg,#eef0e6 25%,transparent 25%,transparent 75%,#eef0e6 75%) 0 0/24px 24px,
+      linear-gradient(45deg,#eef0e6 25%,#fbfcf5 25%,#fbfcf5 75%,#eef0e6 75%) 12px 12px/24px 24px;
+  }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -755,7 +763,7 @@
     syncInAppNotice();
 
     if (inApp) {
-      setResultStatus('스티커를 만들었어요. 앱 안 브라우저라 자동 저장이 막혀 있으니, 아래 그림을 2초 길게 눌러 ‘이미지 저장’을 고르거나 ‘사진첩에 저장·공유’를 눌러 주세요.', 'warn');
+      setResultStatus('스티커를 만들었어요. 아래 그림을 2초 길게 누르거나 ‘사진첩에 저장·공유’를 눌러 주세요.', 'warn');
     } else if (tried) {
       setResultStatus('저장을 요청했어요. 사진첩(갤러리)이나 다운로드 폴더에서 “' + IMAGE_NAME + '”를 찾아보세요. 안 보이면 아래 그림을 2초 길게 눌러 저장하세요.', 'ok');
     } else {
