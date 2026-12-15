@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>리얼 가족 역사 지도 만들기 | AI봄</title>
 <meta name="description" content="가족 이름, 지역, 연도, 한 줄 사연만 넣으면 지도 위에 번호 마커와 이동 경로가 그려지고, 이야기 재생·그림 저장·동영상 저장까지 되는 무료 도구입니다.">
+<link rel="icon" type="image/png" href="assets/familymap-logo.png">
+<link rel="apple-touch-icon" href="assets/familymap-logo.png">
+<meta property="og:image" content="https://mubichmu-crypto.github.io/ai-bom-academy/assets/familymap-logo.png">
 <link rel="stylesheet" href="assets/life-tools.css?v=20261201-family6">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="window.__leafletFailed=true"></script>
@@ -39,6 +42,12 @@
 .fm-or{margin:14px 0 12px;text-align:center;font-size:14.5px;color:#7a8a70}
 .fm-clear-btn{border:2px solid #e0a86a;background:#fff7ec;color:#7a3f00;font-weight:800}
 
+/* 제목 옆 가족 역사 지도 로고 */
+.fm-hero-title{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.fm-hero-title h1{margin:0}
+.fm-hero-logo{flex:0 0 auto;width:44px;height:44px;border-radius:12px;display:block;
+  background:#fdf6e6;box-shadow:0 2px 6px rgba(45,61,51,.16)}
+
 /* 이어 붙이기 안내 + 목록을 비우고 새로 만들기(눈에 확 띄는 단추) */
 .fm-run-hint{margin:8px 0 0;font-size:14.5px;line-height:1.5;color:#5f6f5f}
 .fm-run-hint b{color:var(--green-deep)}
@@ -72,7 +81,9 @@
 .fm-video-voice.is-off{background:#f4f4ef;border-color:#dcdcd2;color:#6f7a6b}
 @media (max-width:720px){.fm-paste{padding:14px}.fm-paste > h3{font-size:18px}
   .btn.fm-wipe{font-size:18px;min-height:62px}
-  .fm-wipe-zone{padding:11px 10px 10px}}
+  .fm-wipe-zone{padding:11px 10px 10px}
+  .fm-hero-title{gap:10px;margin-bottom:10px}
+  .fm-hero-logo{width:38px;height:38px;border-radius:10px}}
 
 /* 지도 위 ‘지금 보는 범위’ 표시 + 전국/가까이 보기 */
 .map-holder .fm-scope{position:absolute;right:10px;top:10px;z-index:620;display:flex;align-items:center;gap:8px;
@@ -113,7 +124,10 @@
     </div>
     <section class="tool-hero">
       <p class="kicker">무료 · 로그인 없이 · 내 기기에서 만들고 저장</p>
-      <h1>리얼 가족 역사 지도 만들기</h1>
+      <div class="fm-hero-title">
+        <img class="fm-hero-logo" src="assets/familymap-logo.png" alt="가족 역사 지도 로고" width="44" height="44">
+        <h1>리얼 가족 역사 지도 만들기</h1>
+      </div>
       <p>가족의 이름, 살던 지역, 그해의 연도, 한 줄 사연을 적어 보세요. 연도 순서대로 지도 위에 번호가 찍히고, 한 곳에서 다른 곳으로 옮겨 간 길이 점선으로 이어집니다. 만든 지도는 그림 파일로 저장하거나 그대로 인쇄할 수 있고, 가족에게 보여 줄 <strong>동영상</strong>으로도 만들 수 있어요. 동영상은 가족 이야기를 <strong>한국어 목소리로 읽어 주며</strong> 만들어집니다.</p>
       <p style="margin-top:8px">메모나 카카오톡에 <strong>번호를 매겨 적어 둔 가족 이야기</strong>가 있다면, 한 글자씩 다시 치지 않아도 됩니다. <strong>‘📋 번호 매긴 이야기 한 번에 붙여넣기’</strong>에 그대로 넣으면 연도와 지역을 알아서 찾아 지도로 만들어 드려요.</p>
       <details class="fm-open-tip" id="fm-open-tip">
