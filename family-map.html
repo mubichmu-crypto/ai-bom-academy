@@ -98,6 +98,11 @@
 .map-holder .fm-scope-btn:active{transform:translateY(1px)}
 .map-holder .fm-scope-btn[hidden]{display:none}
 @media (max-width:420px){.map-holder .fm-scope{font-size:12.5px;right:8px;top:8px;padding:5px 6px 5px 9px;max-width:calc(100% - 82px)}}
+
+/* 쌍둥이 페이지 전환 버튼 (고조선 역사 지도) */
+.head-nav a.fm-sibling{border:1.5px solid #d3a648;background:#fff8e8;color:#7a4a00;font-weight:800;letter-spacing:-.02em;gap:6px}
+.head-nav a.fm-sibling:hover{background:#fdf0d2}
+.head-nav a.fm-sibling .fm-sibling-logo{width:24px;height:24px;border-radius:6px;display:block;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -109,6 +114,7 @@
     <nav class="head-nav" aria-label="도구 메뉴">
       <a class="is-home" href="index.html">← AI봄 홈으로 돌아가기</a>
       <a href="family-map.html" aria-current="page">가족 역사 지도</a>
+      <a class="fm-sibling" href="./gojoseon-map.html"><img class="fm-sibling-logo" src="assets/gojoseon-map-logo.png" alt="" width="24" height="24">🗺️ 고조선 역사 지도 보기</a>
       <a href="sticker-maker.html">사진 스티커</a>
       <a href="doc-to-pptx.html">문서 → 발표자료</a>
     </nav>

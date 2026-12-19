@@ -1,0 +1,1230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두시쁨이의 고조선 역사 지도 | AI봄</title>
+<meta name="description" content="두시쁨이의 고대사 — 고조선 쇼츠 35편을 지도 위 핀으로 만나는 페이지. 핀을 누르면 그 자리의 이야기가 유튜브 쇼츠로 바로 열립니다. 실물 유적은 실제 좌표에, 전승·학설과 주제는 모양이 다른 핀으로 표시했어요.">
+<link rel="icon" type="image/png" href="assets/gojoseon-map-logo.png">
+<link rel="apple-touch-icon" href="assets/gojoseon-map-logo.png">
+<meta property="og:title" content="두시쁨이의 고조선 역사 지도 | AI봄">
+<meta property="og:description" content="지도 위 핀을 눌러 바로 보는 고조선 쇼츠 35편 — 입구부터 5막 격변·멸망·그 이후까지 6막 전시관 순서.">
+<meta property="og:image" content="https://mubichmu-crypto.github.io/ai-bom-academy/assets/gojoseon-map-logo.png">
+<link rel="stylesheet" href="assets/life-tools.css?v=20261220-gojoseon1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+/* ────────────────────────────────────────────────
+   두시쁨이의 고조선 역사 지도 — 가족 역사 지도와 쌍둥이 화면
+   (공통 뼈대·글꼴·머리말·꼬리말은 assets/life-tools.css 를 그대로 씁니다)
+   ──────────────────────────────────────────────── */
+:root{
+  --gm-navy:#16304d;
+  --gm-navy-deep:#0f2238;
+  --gm-navy-2:#234a6b;
+  --gm-gold:#c8963e;
+  --gm-gold-soft:#f6e7c4;
+  --gm-gold-line:#d9c08c;
+  --gm-ink:#21313f;
+  --gm-muted:#6a6c62;
+  --gm-paper:#f7f1e2;
+  --gm-card:#fffdf7;
+  --gm-line:#e2d6ba;
+  --gm-ok:#2e7d55;
+  --gm-guess:#2c67b0;
+  --gm-legend:#7b519c;
+  --gm-debate:#c2631b;
+}
+.gm-body{background:linear-gradient(180deg,#fbf7ea 0%,#f7f1e3 36%,#f8f3e6 100%);color:var(--gm-ink)}
+.gm-body .wrap{max-width:1220px}
+.gm-body a{color:inherit}
+
+/* 머리말 쌍둥이 전환 버튼 */
+.head-nav a.gm-sibling{
+  background:var(--gm-navy);border:1px solid var(--gm-navy);color:#fff7e3;
+  font-weight:800;letter-spacing:-.02em;
+}
+.head-nav a.gm-sibling:hover{background:var(--gm-navy-2);border-color:var(--gm-navy-2)}
+.gm-body .btn.primary{background:var(--gm-navy);border-color:var(--gm-navy)}
+.gm-body .btn.primary:hover{background:var(--gm-navy-deep)}
+.gm-body .skip:focus{color:#1b2b3a}
+
+/* 첫 화면 */
+.gm-hero{
+  position:relative;overflow:hidden;margin:22px 0 16px;padding:30px 32px 28px;border-radius:24px;
+  background:
+    radial-gradient(circle at 88% 15%,rgba(238,192,98,.34),transparent 42%),
+    radial-gradient(circle at 6% 96%,rgba(238,192,98,.16),transparent 44%),
+    linear-gradient(135deg,#12253c 0%,#1a3553 52%,#274c68 100%);
+  color:#fdf7e8;box-shadow:0 10px 30px rgba(14,28,46,.22);
+}
+.gm-hero::after{
+  content:'';position:absolute;right:-70px;top:-90px;width:320px;height:320px;border-radius:50%;
+  border:1px solid rgba(240,204,128,.28);box-shadow:0 0 0 26px rgba(240,204,128,.06),0 0 0 60px rgba(240,204,128,.04);
+  pointer-events:none;
+}
+.gm-hero-in{position:relative;z-index:1;display:flex;gap:20px;align-items:flex-start}
+.gm-emblem{
+  flex:0 0 auto;width:80px;height:80px;border-radius:20px;display:block;object-fit:cover;
+  background:#fdf6e6;border:2px solid rgba(240,204,128,.55);
+  box-shadow:0 6px 18px rgba(0,0,0,.32)
+}
+.gm-kicker{
+  display:inline-flex;align-items:center;gap:8px;margin:2px 0 10px;padding:5px 13px;border-radius:999px;
+  background:rgba(246,231,196,.14);border:1px solid rgba(240,204,128,.45);color:#f8e7be;
+  font-size:14px;font-weight:700;line-height:1.4;letter-spacing:-.01em
+}
+.gm-hero h1{
+  margin:0 0 10px;font-size:clamp(28px,3.7vw,44px);line-height:1.25;letter-spacing:-.04em;color:#fffaf0;
+  font-weight:800;text-wrap:balance
+}
+.gm-hero p{margin:0;max-width:820px;font-size:17px;line-height:1.72;color:#e9e2cf;word-break:keep-all}
+.gm-hero p b{color:#fbeac2}
+.gm-hero-note{margin-top:12px !important;font-size:14.5px !important;color:#cfc6ae !important}
+.gm-hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.gm-hero-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  background:rgba(15,34,56,.42);border:1px solid rgba(240,204,128,.28);font-size:13px;font-weight:700;color:#f4e6c4
+}
+
+/* 필터 */
+.gm-controls{
+  background:var(--gm-card);border:1px solid var(--gm-line);border-radius:18px;
+  padding:14px 16px 12px;margin:0 0 18px;box-shadow:0 2px 0 #e6dcc4
+}
+.gm-controls-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.gm-controls-title h2{margin:0;font-size:16px;letter-spacing:-.02em;color:#5a4517;font-weight:800}
+.gm-tabs{display:flex;flex-wrap:wrap;gap:7px}
+.gm-tab{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 13px;border-radius:999px;
+  border:1px solid #e0d0ab;background:#fffdf6;color:#3f3a2d;font:inherit;font-size:15px;font-weight:700;
+  letter-spacing:-.02em;cursor:pointer;line-height:1.25;white-space:nowrap
+}
+.gm-tab:hover{background:#faf3e2}
+.gm-tab .gm-tab-n{
+  display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;
+  border-radius:999px;background:#f1e7cf;color:#6c5320;font-size:12.5px;font-weight:800
+}
+.gm-tab[aria-pressed="true"]{background:var(--gm-navy);border-color:var(--gm-navy);color:#fff8e7}
+.gm-tab[aria-pressed="true"] .gm-tab-n{background:rgba(246,231,196,.22);color:#fbeac2}
+.gm-filter-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-top:11px}
+.gm-bfilters{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.gm-bfilters-label{font-size:13.5px;font-weight:800;color:#7a6a4d;margin-right:2px}
+.gm-bfilter{
+  display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;
+  border:1px solid #e0d5be;background:#fffdf7;color:#4a4639;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer
+}
+.gm-bfilter:hover{background:#faf4e6}
+.gm-bdot{width:11px;height:11px;border-radius:50%;background:var(--bc,#9c9382);flex:0 0 auto;box-shadow:0 0 0 1px rgba(0,0,0,.08) inset}
+.gm-bfilter[aria-pressed="true"]{border-color:var(--bc,#16304d);background:#fffaf0;box-shadow:0 0 0 2px var(--bc,#16304d) inset;color:#2c2a22}
+.gm-search{
+  flex:1 1 230px;max-width:360px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;
+  border:1px solid #e0d5be;border-radius:12px;background:#fffdf7;color:#7a6a4d;font-size:14.5px
+}
+.gm-search input{flex:1 1 auto;min-width:0;border:0;background:transparent;font:inherit;font-size:15.5px;color:var(--gm-ink);padding:9px 0;outline:0}
+.gm-search input::placeholder{color:#9c927d}
+.gm-search:focus-within{outline:3px solid #b57542;outline-offset:2px}
+.gm-count{margin:9px 2px 0;font-size:13.5px;color:#7a6a4d;font-weight:700;min-height:20px}
+
+/* 지도 + 목록 배치 */
+.gm-layout{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(330px,1fr);gap:20px;align-items:start}
+.gm-map-panel{position:sticky;top:12px;align-self:start}
+.gm-map-shell{position:relative;border-radius:18px;overflow:hidden;border:1px solid #cdbb92;background:#e7dcc1;box-shadow:0 6px 18px rgba(50,40,15,.12)}
+#gm-map{width:100%;height:clamp(430px,66vh,660px);background:#e7dcc1}
+.gm-map-cap{
+  display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;
+  padding:10px 4px 2px;font-size:13px;color:#7a6a4d;line-height:1.5
+}
+.gm-map-cap b{color:#5a4517}
+.gm-map-fallback{margin:0;padding:16px 18px;border-radius:14px;border:1px dashed #cdbb92;background:#fff9ea;font-size:15px;color:#6c5521;line-height:1.6}
+.gm-map-fallback[hidden]{display:none}
+
+/* Leaflet 꾸밈 — 고지도 느낌의 따뜻한 색 */
+.leaflet-container{font-family:inherit;background:#e7dcc1}
+#gm-map .leaflet-tile-pane{filter:sepia(.30) saturate(.78) contrast(1.02) brightness(1.03) hue-rotate(-6deg)}
+#gm-map .leaflet-control-attribution{font-size:11px;background:rgba(255,252,244,.88)!important;color:#5e5544}
+#gm-map .leaflet-control-attribution a{color:#4a3a1c}
+#gm-map .leaflet-bar a{background:#fffdf6;color:#1b3552;border-color:#dccdaa}
+#gm-map .leaflet-bar a:hover{background:#f8f0de}
+#gm-map .leaflet-control-zoom{border:1px solid #d8c59a;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(60,40,10,.18);margin:8px 0 0 8px}
+.gm-map-shell::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:18px;box-shadow:inset 0 0 46px rgba(105,78,30,.20)}
+
+/* 핀 */
+.gm-pin-wrap,.gm-cluster-w{background:none!important;border:0!important}
+.gm-pin{position:relative;display:flex;align-items:center;justify-content:center;width:30px;height:30px}
+.gm-pin-b{
+  display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;
+  background:var(--gm-navy);color:#fff;font-size:12.5px;font-weight:800;line-height:1;
+  border:3px solid var(--bc,var(--gm-gold));box-shadow:0 2px 7px rgba(15,28,46,.42)
+}
+.gm-pin--site .gm-pin-b{background:var(--gm-navy)}
+.gm-pin--region .gm-pin-b{background:#24516a;border-radius:9px}
+.gm-pin--legend .gm-pin-b{width:26px;height:26px;border-radius:5px;background:#5c3d78;border-style:dashed;border-width:2.5px}
+.gm-pin--legend .gm-pin-b span{display:block;transform:rotate(-45deg)}
+.gm-pin--theme .gm-pin-b{
+  background:#fff7e2;color:#5d4414;border:2.5px dashed var(--bc,var(--gm-gold));
+  box-shadow:0 2px 7px rgba(90,60,10,.26)
+}
+.gm-pin--site::after,.gm-pin--region::after{
+  content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+  border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--bc,var(--gm-gold))
+}
+.gm-pin.is-active{transform:scale(1.2);transform-origin:50% 100%;filter:drop-shadow(0 0 6px rgba(238,192,98,.95))}
+.gm-pin--legend.is-active,.gm-pin--theme.is-active{transform-origin:50% 50%}
+.gm-cluster{
+  display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;
+  background:var(--gm-navy);color:#fff;font-size:14px;font-weight:800;border:3px solid var(--bc,var(--gm-gold));
+  box-shadow:0 3px 10px rgba(15,28,46,.45)
+}
+.leaflet-tooltip.gm-tip{
+  background:#172d47;color:#fff8e7;border:1px solid rgba(240,204,128,.5);border-radius:9px;
+  box-shadow:0 4px 12px rgba(0,0,0,.28);font-weight:700;font-size:13px;line-height:1.4;
+  padding:6px 9px;max-width:260px;white-space:normal;word-break:keep-all
+}
+.leaflet-tooltip.gm-tip::before{border-top-color:rgba(240,204,128,.5)}
+
+/* 범례 */
+.gm-legend{
+  position:absolute;right:10px;bottom:30px;z-index:640;max-width:min(320px,calc(100% - 20px));
+  background:rgba(255,252,244,.95);border:1px solid #d7c393;border-radius:12px;
+  box-shadow:0 3px 12px rgba(60,40,10,.2);font-size:12.5px;line-height:1.45;color:#4f4a3b
+}
+.gm-legend summary{
+  cursor:pointer;list-style:none;padding:8px 11px;font-size:13px;font-weight:800;color:#5a4517;
+  display:flex;align-items:center;gap:6px
+}
+.gm-legend summary::-webkit-details-marker{display:none}
+.gm-legend summary::before{content:'▸';color:#a58643}
+.gm-legend[open] summary::before{content:'▾'}
+.gm-legend-body{padding:0 11px 10px}
+.gm-legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin:2px 0 8px}
+.gm-lg{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.gm-lg-pin{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;
+  border-radius:50%;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--gm-navy);
+  border:2px solid var(--gm-gold)
+}
+.gm-lg-region{border-radius:5px;background:#24516a}
+.gm-lg-legend{width:17px;height:17px;border-radius:3px;background:#5c3d78;border:2px dashed var(--gm-gold);transform:rotate(45deg)}
+.gm-lg-theme{background:#fff7e2;color:#5d4414;border:2px dashed #a98336}
+.gm-legend-badges{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
+.gm-legend-badges .gm-badge{font-size:11.5px;padding:2px 7px}
+.gm-legend-note{margin:0;font-size:11.5px;color:#7a6a4d;line-height:1.45}
+
+/* 4색 사료 신뢰도 배지 */
+.gm-badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  font-size:12.5px;font-weight:800;line-height:1.25;border:1px solid;white-space:nowrap;letter-spacing:-.01em
+}
+.gm-badge::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.gm-badge[data-badge="확실"]{color:#1f6a46;background:#e9f4ed;border-color:#a9d1b9}
+.gm-badge[data-badge="추정"]{color:#245a9a;background:#eaf1fa;border-color:#abc4e3}
+.gm-badge[data-badge="전승·신화"]{color:#653f86;background:#f2ecf9;border-color:#c9b3de}
+.gm-badge[data-badge="논쟁"]{color:#9a4a10;background:#fdf0e3;border-color:#e8bf98}
+.gm-act{
+  display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:800;
+  background:#f4ebd5;color:#6a511b;border:1px solid #e2d0a5;white-space:nowrap;letter-spacing:-.01em
+}
+.gm-type{font-size:12.5px;font-weight:700;color:#7a6a4d}
+
+/* 목록 */
+.gm-list-panel{
+  background:var(--gm-card);border:1px solid var(--gm-line);border-radius:18px;padding:16px 16px 14px;
+  box-shadow:0 2px 0 #e6dcc4;min-width:0
+}
+.gm-list-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.gm-list-head h2{margin:0;font-size:20px;letter-spacing:-.03em;color:#5a4517}
+.gm-list-head span{font-size:13.5px;font-weight:700;color:#7a6a4d}
+.gm-group{display:flex;align-items:center;gap:8px;margin:15px 2px 8px;font-size:13.5px;font-weight:800;color:#7a5a1f;letter-spacing:.01em}
+.gm-group:first-child{margin-top:2px}
+.gm-group::after{content:'';flex:1 1 auto;height:1px;background:linear-gradient(90deg,#dcc89b,rgba(220,200,155,0))}
+.gm-group b{font-weight:800;color:#a47f35}
+.gm-card{
+  display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;margin:0 0 8px;padding:12px 12px 12px 12px;
+  background:#fffdf8;border:1px solid var(--gm-line);border-radius:14px;cursor:pointer;font:inherit;color:inherit;
+  transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease
+}
+.gm-card:hover{border-color:var(--gm-gold);box-shadow:0 4px 14px rgba(90,60,10,.12);transform:translateY(-1px)}
+.gm-card:active{transform:translateY(0)}
+.gm-card.is-current{border-color:var(--gm-gold);box-shadow:0 0 0 2px rgba(200,150,62,.28)}
+.gm-card-no{
+  flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--gm-navy);color:#fff;font-size:15px;font-weight:800;border:3px solid var(--bc,var(--gm-gold));
+  line-height:1
+}
+.gm-card-body{flex:1 1 auto;min-width:0;display:block}
+.gm-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:0 0 5px}
+.gm-card-ep{font-size:12.5px;font-weight:800;color:#7a6a4d}
+.gm-card-title{display:block;font-size:16.5px;font-weight:800;line-height:1.38;letter-spacing:-.025em;color:#1b2b3a;word-break:keep-all}
+.gm-card-sum{display:block;font-size:14px;line-height:1.58;color:#5d625b;margin-top:3px;word-break:keep-all}
+.gm-card-place{display:block;font-size:13px;line-height:1.45;color:#7a6a4d;margin-top:5px;word-break:keep-all}
+.gm-card-play{
+  flex:0 0 auto;align-self:center;display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;border-radius:50%;background:#f6ecd6;color:#6b4d17;font-size:12px;border:1px solid #e4d2ab
+}
+.gm-empty{margin:14px 2px;padding:18px 16px;border:1px dashed #d5c39a;border-radius:14px;background:#fffbf0;font-size:15px;color:#7a6436;text-align:center;line-height:1.6}
+.gm-empty[hidden]{display:none}
+.gm-list-foot{margin:12px 2px 0;font-size:13px;line-height:1.55;color:#7a6a4d}
+
+/* 쇼츠 팝업 모달 */
+.gm-modal{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:18px}
+.gm-modal[hidden]{display:none}
+.gm-modal-backdrop{position:absolute;inset:0;background:rgba(8,16,28,.7);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.gm-modal-card{
+  position:relative;z-index:1;display:grid;grid-template-columns:minmax(230px,320px) minmax(0,1fr);gap:22px;
+  width:min(920px,100%);max-height:min(93vh,780px);overflow:auto;background:#fffdf7;border:1px solid #e3d3ae;
+  border-radius:22px;padding:22px;box-shadow:0 26px 70px rgba(4,12,24,.55);overscroll-behavior:contain
+}
+.gm-modal-x{
+  position:absolute;right:12px;top:12px;z-index:3;width:44px;height:44px;border-radius:50%;
+  border:1px solid #d9c8a0;background:#fffaf0;color:#4c3c1d;font-size:18px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-family:inherit
+}
+.gm-modal-x:hover{background:#f9efd8}
+.gm-media{display:flex;align-items:flex-start;justify-content:center;min-width:0}
+.gm-frame{position:relative;height:min(64vh,600px);aspect-ratio:9/16;max-width:100%;border-radius:16px;overflow:hidden;background:#08111c;box-shadow:0 8px 24px rgba(10,20,35,.28)}
+.gm-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.gm-modal-info{min-width:0;padding:4px 2px 2px 0}
+.gm-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 34px 0 0}
+.gm-modal-info h2{margin:10px 0 8px;font-size:clamp(20px,2.2vw,26px);line-height:1.34;letter-spacing:-.035em;color:#182939;font-weight:800;word-break:keep-all}
+.gm-modal-sum{margin:0 0 12px;font-size:16px;line-height:1.72;color:#3b4a43;word-break:keep-all}
+.gm-m-place{margin:0 0 8px;padding:8px 11px;border-radius:10px;background:#fbf4e2;border:1px solid #e7d6ae;font-size:14.5px;font-weight:700;line-height:1.5;color:#5f4a1f;word-break:keep-all}
+.gm-m-place:empty{display:none}
+.gm-m-source{margin:0 0 8px;font-size:13.5px;line-height:1.55;color:#6c6a5f;word-break:keep-all}
+.gm-m-caution{margin:0 0 10px;padding:7px 10px;border-left:3px solid #d79a3d;border-radius:0 8px 8px 0;background:#fff5e2;font-size:13.5px;line-height:1.55;color:#824d0c;word-break:keep-all}
+.gm-m-caution[hidden]{display:none}
+.gm-modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.gm-modal-actions .btn{min-height:50px;font-size:16px;padding:11px 18px}
+.gm-modal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.gm-modal-nav .btn{min-height:46px;font-size:15px;padding:9px 14px}
+.gm-modal-nav .btn:disabled{opacity:.42;cursor:default}
+.gm-m-pos{font-size:13px;font-weight:800;color:#7a6a4d;white-space:nowrap}
+.gm-playlist{display:inline-block;font-size:14.5px;font-weight:800;color:#214c77;text-decoration:none;border-bottom:1px dashed #8ba6c1;line-height:1.5}
+.gm-playlist:hover{color:#123456;border-bottom-style:solid}
+.gm-lock{overflow:hidden}
+
+/* 꼬리말 안내 */
+.gm-foot-note{margin:22px 0 0;padding:16px 18px;border:1px solid var(--gm-line);border-radius:16px;background:#fffdf7;font-size:14px;line-height:1.7;color:#63635a}
+.gm-foot-note b{color:#5a4517}
+.gm-foot-note a{font-weight:700;color:#214c77;text-underline-offset:3px}
+
+@media (max-width:1040px){
+  .gm-layout{grid-template-columns:1fr}
+  .gm-map-panel{position:static}
+  #gm-map{height:min(62vh,520px);min-height:380px}
+}
+@media (max-width:760px){
+  .gm-hero{padding:22px 18px 20px;border-radius:20px;margin:14px 0 12px}
+  .gm-hero-in{gap:13px}
+  .gm-emblem{width:56px;height:56px;border-radius:15px}
+  .gm-hero p{font-size:15.5px;line-height:1.68}
+  .gm-hero-note{font-size:13.5px !important}
+  .gm-controls{padding:12px 12px 10px;border-radius:16px}
+  .gm-tab{min-height:42px;font-size:14.5px;padding:7px 11px}
+  .gm-bfilter{min-height:40px}
+  .gm-search{flex:1 1 100%;max-width:none}
+  .gm-list-panel{padding:13px 12px 12px;border-radius:16px}
+  .gm-card{padding:11px 10px;gap:10px}
+  .gm-card-no{width:32px;height:32px;font-size:14px;border-width:2.5px}
+  .gm-card-title{font-size:15.5px}
+  .gm-card-play{display:none}
+  .gm-modal{align-items:flex-end;padding:0}
+  .gm-modal-card{
+    grid-template-columns:1fr;width:100%;max-height:95vh;border-radius:22px 22px 0 0;padding:16px 16px 22px;
+    gap:13px;border-bottom:0
+  }
+  .gm-frame{height:min(48vh,440px);width:auto}
+  .gm-modal-info{padding:0 2px}
+  .gm-modal-info h2{font-size:21px;margin-top:8px;padding-right:6px}
+  .gm-modal-sum{font-size:15.5px}
+  .gm-modal-nav .btn{flex:1 1 0;min-height:48px}
+  .gm-legend{right:8px;bottom:28px;max-width:calc(100% - 16px)}
+  .gm-legend-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:420px){
+  .gm-legend-grid{grid-template-columns:1fr 1fr;gap:4px 6px}
+  .gm-tab{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .gm-card{transition:none}
+}
+</style>
+</head>
+<body class="gm-body">
+<a class="skip" href="#gm-main">본문 바로가기</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="AI봄 홈으로"><img src="assets/logo.png" alt="AI봄">AI봄</a>
+    <nav class="head-nav" aria-label="도구 메뉴">
+      <a class="is-home" href="index.html">← AI봄 홈으로 돌아가기</a>
+      <a href="sticker-maker.html">사진 스티커</a>
+      <a href="doc-to-pptx.html">문서 → 발표자료</a>
+      <a class="gm-sibling" href="./family-map.html">리얼 가족 역사 지도 만들기 →</a>
+    </nav>
+  </div>
+</header>
+
+<main id="gm-main">
+  <div class="wrap">
+
+    <section class="gm-hero" aria-labelledby="gm-title">
+      <div class="gm-hero-in">
+        <img class="gm-emblem" src="assets/gojoseon-map-logo.png" alt="" width="80" height="80">
+        <div>
+          <p class="gm-kicker">두시쁨이의 고대사 · 지도 핀을 눌러 바로 보는 고조선 쇼츠 35편</p>
+          <h1 id="gm-title">두시쁨이의 고조선 역사 지도</h1>
+          <p>지도 위 <b>핀을 누르면 그 자리의 이야기가 유튜브 쇼츠로 바로 열립니다.</b> 핀 번호는 6막 전시관 순서 — 입구에서 출발해 하늘과 신화, 별·기도·노래, 땅과 유물·기술, 법·여인·강대국, 격변·멸망·그 이후로 이어집니다. 실물 유적은 실제 좌표에, 전승·학설과 주제는 모양이 다른 핀으로 표시했어요.</p>
+          <p class="gm-hero-note">지금은 공개된 35편을 지도에 올렸습니다. 36~47편과 공식 예고편은 유튜브에 공개되는 대로 이 지도에 차례로 추가됩니다.</p>
+          <div class="gm-hero-chips" aria-hidden="true">
+            <span class="gm-hero-chip">🗺️ 6막 전시관 순서 1~35</span>
+            <span class="gm-hero-chip">🏷️ 4색 사료 신뢰도 — 확실·추정·전승·신화·논쟁</span>
+            <span class="gm-hero-chip">📍 실물 유적 · 전승·학설 · 주제 핀 구분</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="gm-controls" aria-label="전시관과 사료 신뢰도 필터">
+      <div class="gm-controls-title">
+        <h2>6막 전시관에서 고르기</h2>
+      </div>
+      <div class="gm-tabs" id="gm-tabs" role="group" aria-label="6막 전시관 탭"></div>
+      <div class="gm-filter-row">
+        <div class="gm-bfilters" id="gm-bfilters" role="group" aria-label="4색 사료 신뢰도 배지 필터">
+          <span class="gm-bfilters-label">사료 신뢰도</span>
+        </div>
+        <label class="gm-search" for="gm-q">
+          <span aria-hidden="true">🔎</span>
+          <input type="search" id="gm-q" placeholder="제목·해설·지명 검색 (예: 고인돌, 평양)" autocomplete="off" enterkeyhint="search">
+        </label>
+      </div>
+      <p class="gm-count" id="gm-count" role="status" aria-live="polite">공개된 쇼츠 35편 전체를 보여 줍니다.</p>
+    </section>
+
+    <div class="gm-layout">
+      <section class="gm-map-panel" aria-label="고조선 역사 지도">
+        <div class="gm-map-shell">
+          <div id="gm-map" role="application" aria-label="고조선 유적·전승·주제 지도. 핀을 누르면 해당 쇼츠가 열립니다."></div>
+          <details class="gm-legend" id="gm-legend">
+            <summary>범례 · 핀 모양과 4색 배지</summary>
+            <div class="gm-legend-body">
+              <div class="gm-legend-grid">
+                <span class="gm-lg"><i class="gm-lg-pin gm-lg-site" aria-hidden="true">1</i> 실물 유적·유물</span>
+                <span class="gm-lg"><i class="gm-lg-pin gm-lg-region" aria-hidden="true">2</i> 문헌·출토 권역</span>
+                <span class="gm-lg"><i class="gm-lg-pin gm-lg-legend" aria-hidden="true"></i> 전승·학설</span>
+                <span class="gm-lg"><i class="gm-lg-pin gm-lg-theme" aria-hidden="true">4</i> 주제 핀(유적 아님)</span>
+              </div>
+              <div class="gm-legend-badges">
+                <span class="gm-badge" data-badge="확실">확실</span>
+                <span class="gm-badge" data-badge="추정">추정</span>
+                <span class="gm-badge" data-badge="전승·신화">전승·신화</span>
+                <span class="gm-badge" data-badge="논쟁">논쟁</span>
+              </div>
+              <p class="gm-legend-note">핀 번호는 6막 전시관 순서(1~35)이고, 핀 테두리 색은 4색 사료 신뢰도 배지와 같습니다. 바다·외곽의 점선 핀은 특정 유적의 위치가 아닌 <b>주제 핀</b>입니다.</p>
+            </div>
+          </details>
+        </div>
+        <div class="gm-map-fallback" id="gm-map-fallback" hidden>
+          <strong>지도를 불러오지 못했어요.</strong> 인터넷 연결이나 지도 라이브러리를 확인해 주세요. 오른쪽(아래) <b>목록</b>의 카드를 눌러도 같은 쇼츠 팝업이 열립니다.
+        </div>
+        <p class="gm-map-cap"><span><b>지도 사용법</b> · 핀을 누르면 쇼츠 팝업이 열립니다. 같은 곳에 핀이 겹치면 숫자 묶음(클러스터)을 눌러 확대하세요.</span><span>지도 타일 © OpenStreetMap</span></p>
+      </section>
+
+      <section class="gm-list-panel" aria-labelledby="gm-list-title">
+        <div class="gm-list-head">
+          <h2 id="gm-list-title">전시관 순서로 보기</h2>
+          <span id="gm-list-count"></span>
+        </div>
+        <div id="gm-list"></div>
+        <p class="gm-empty" id="gm-empty" hidden>조건에 맞는 편이 없습니다. 위의 <b>전체</b> 탭을 누르거나 검색어를 지워 보세요.</p>
+        <p class="gm-list-foot">카드를 눌러도 핀과 같은 쇼츠 팝업이 열립니다. 팝업에서 <b>이전 편 / 다음 편</b>으로 이어 볼 수 있어요.</p>
+      </section>
+    </div>
+
+    <div class="gm-foot-note">
+      <p style="margin:0 0 6px"><b>사료 정직성 안내</b> — 핀 위치는 실제 출토 유적·유물과 사료의 지명을 따랐습니다. 위치가 전승이거나 학설이 갈리는 주제(아사달·태백산·삼위태백·패수·왕검성 등)는 <b>전승·학설 핀</b>으로, 장소가 정해지지 않은 주제(하늘·노래·법·사상 등)는 <b>주제 핀</b>으로 구분해 표시했어요. 각 팝업에는 <b>4색 사료 신뢰도 배지</b>(확실·추정·전승·신화·논쟁)와 근거가 함께 있습니다. 위서나 미확인 주장은 담지 않았습니다.</p>
+      <p style="margin:0">쌍둥이 페이지 — <a href="./family-map.html">리얼 가족 역사 지도 만들기 →</a> · <a href="index.html">AI봄 홈으로</a> · <a href="privacy.html">무료 이용·데이터 안내</a></p>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p style="margin:0 0 6px"><strong>AI봄 · 배움의 봄이 오다.</strong> — 두시쁨이의 고대사 · 고조선 역사 지도</p>
+    <p style="margin:0;font-size:13.5px;line-height:1.6">지도 핀을 눌러 바로 보는 고조선 쇼츠 35편 · 6막 전시관 순서 · 4색 사료 신뢰도 배지 · 지도 타일 © OpenStreetMap contributors</p>
+  </div>
+</footer>
+
+<!-- 쇼츠 팝업 모달 -->
+<div class="gm-modal" id="gm-modal" hidden>
+  <div class="gm-modal-backdrop" data-close="1"></div>
+  <div class="gm-modal-card" role="dialog" aria-modal="true" aria-labelledby="gm-modal-title" aria-describedby="gm-modal-sum">
+    <button type="button" class="gm-modal-x" id="gm-modal-x" aria-label="팝업 닫기">✕</button>
+    <div class="gm-media">
+      <div class="gm-frame">
+        <iframe id="gm-iframe" src="about:blank" title="유튜브 쇼츠 플레이어" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+    </div>
+    <div class="gm-modal-info">
+      <div class="gm-meta">
+        <span class="gm-act" id="gm-m-act"></span>
+        <span class="gm-badge" id="gm-m-badge" data-badge="확실"></span>
+        <span class="gm-card-ep" id="gm-m-ep"></span>
+        <span class="gm-type" id="gm-m-type"></span>
+      </div>
+      <h2 id="gm-modal-title"></h2>
+      <p class="gm-modal-sum" id="gm-modal-sum"></p>
+      <p class="gm-m-place" id="gm-m-place"></p>
+      <p class="gm-m-source" id="gm-m-source"></p>
+      <p class="gm-m-caution" id="gm-m-caution" hidden></p>
+      <div class="gm-modal-actions">
+        <a class="btn primary" id="gm-m-youtube" href="https://www.youtube.com/" target="_blank" rel="noopener">유튜브에서 크게 보기 ↗</a>
+        <a class="btn" id="gm-m-playlist" href="https://www.youtube.com/playlist?list=PLbW-bx7-D1Hs" target="_blank" rel="noopener">재생목록 전체 보기 ↗</a>
+      </div>
+      <div class="gm-modal-nav">
+        <button type="button" class="btn small" id="gm-m-prev">← 이전 편</button>
+        <span class="gm-m-pos" id="gm-m-pos"></span>
+        <button type="button" class="btn small" id="gm-m-next">다음 편 →</button>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.55;color:#7a6a4d">팝업을 닫으면 재생이 멈춥니다. 영상이 열리지 않는 앱에서는 <b>‘유튜브에서 크게 보기 ↗’</b>를 눌러 주세요.</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="window.__leafletFailed=true"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" onerror="window.__markerClusterFailed=true"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ══════════════════════════════════════════════════════════════════
+     두시쁨이의 고조선 역사 지도 — 데이터
+     ──────────────────────────────────────────────────────────────────
+     · EPISODES : 지금 공개된 35편 (6막 전시관 순서 seq 1~35)
+       - videoId : 유튜브 Shorts 영상 ID (실제 공개된 ID만)
+       - ep      : 고대사 회차 번호 (제목·안내에 표시)
+       - act     : '입구' | '1막' | '2막' | '3막' | '4막' | '5막'
+       - badge   : '확실' | '추정' | '전승·신화' | '논쟁'  (4색 사료 신뢰도)
+       - type    : 'site'(실물 유적·유물) | 'region'(문헌·출토 권역)
+                   | 'legend'(전승·학설) | 'theme'(주제 핀)
+       - lat,lng : 지도 좌표. 전승·학설·주제 핀은 권역 중심이며 팝업에 그 사실을 적습니다.
+     · 새 편(36~47편·공식 예고편)이 유튜브에 공개되면
+       ① 아래 UPCOMING_PLAN에서 그 편을 빼고,
+       ② EPISODES 맨 아래에 같은 형식으로 한 줄을 추가하고 videoId만 채우면
+       지도 핀·목록·필터·이전/다음 편이 자동으로 붙습니다.
+       videoId가 비어 있는 항목은 화면에 그리지 않습니다(가짜 버튼·깨진 핀 금지).
+     ══════════════════════════════════════════════════════════════════ */
+  var EPISODES = [
+    /* ── 입구 (4편) ─────────────────────────────────────────────── */
+    { seq: 1, ep: 26, act: '입구', videoId: 't_9s1XurU0w',
+      title: '전설과 역사 사이 — 고조선 기록 한눈에 보기',
+      summary: '13세기 전승 문헌(『삼국유사』·『제왕운기』), 기원전 사서(『관자』·『전국책』·『사기』·『한서』), 그리고 비파형동검·강상 적석묘까지 — 고조선을 증언하는 기록을 한눈에 정리합니다.',
+      badge: '확실', type: 'theme', lat: 42.9, lng: 127.2,
+      place: '한반도·요동·만주 전역 (기록의 무대)',
+      source: '『삼국유사』·『제왕운기』·『관자』·『전국책』·『위략』·『사기』·『한서』 + 고고학 유물',
+      caution: '주제 핀 — 특정 유적의 위치가 아닙니다.' },
+    { seq: 2, ep: 25, act: '입구', videoId: 'Ka7m5oCeb4c',
+      title: '기원전 2333년은 어디서 왔을까?',
+      summary: '『삼국유사』는 요 즉위 50년 경인, 『제왕운기』는 무진년, 『동국통감』은 요 25년 무진년이라 적었습니다. 요 원년 기준이 달라 계산이 갈렸고, 기원전 2333년은 15세기 『동국통감』이 정리한 연대입니다.',
+      badge: '논쟁', type: 'theme', lat: 35.0, lng: 130.6,
+      place: '문헌 연대 (특정 유적 아님)',
+      source: '『삼국유사』 권1 기이 고조선조 · 『제왕운기』 · 『동국통감』',
+      caution: '주제 핀 — 연대 계산이 기록마다 달라 학계에서 논쟁 중입니다.' },
+    { seq: 3, ep: 1, act: '입구', videoId: 'rcslSwWEs4I',
+      title: '고조선의 건국이념 — 네 가지 빛',
+      summary: '『삼국유사』가 전하는 재세이화(在世理化)·이화세계(理化世界)·광명이세(光明理世)·홍익인간(弘益人間) — 하늘에만 머물지 않고 사람 사는 땅으로 내려온 삶의 철학.',
+      badge: '전승·신화', type: 'theme', lat: 36.8, lng: 130.6,
+      place: '『삼국유사』 전승 (특정 유적 아님)',
+      source: '『삼국유사』 권1 기이 고조선조',
+      caution: '주제 핀 — 사상 주제로 특정 유적의 위치가 아닙니다.' },
+    { seq: 4, ep: 6, act: '입구', videoId: 'S6iLTDbMiUs',
+      title: '‘조선(朝鮮)’이라는 이름의 비밀',
+      summary: '동쪽 끝 아침 햇살이 가장 먼저 선명하게 비추는 땅(『신증동국여지승람』), 습수·열수·산수 세 강물이 합쳐진 곳(『사기』 주석), 아침 ‘아사’와 산·땅 ‘달’(『삼국유사』 아사달) — 사료마다 다른 이름 풀이.',
+      badge: '추정', type: 'theme', lat: 37.7, lng: 131.0,
+      place: '옛 문헌의 이름 풀이 (주제 핀)',
+      source: '『신증동국여지승람』 · 『사기 집해』 · 『삼국유사』',
+      caution: '주제 핀 — 이름의 뜻을 푸는 해석으로 학설이 나뉩니다.' },
+
+    /* ── 1막 하늘과 신화 (6편) ──────────────────────────────────── */
+    { seq: 5, ep: 19, act: '1막', videoId: 'x-I93kicODI',
+      title: '하늘의 증표, 천부인 — 곰의 기도와 단군왕검',
+      summary: '환인이 홍익인간을 위해 천부인 세 개를 내려 환웅을 신단수 아래 보냈고, 쑥과 마늘을 견딘 곰은 웅녀가 되어 단군왕검을 낳았습니다. 아사달에 도읍해 조선이라 했습니다.',
+      badge: '전승·신화', type: 'legend', lat: 40.25, lng: 126.35,
+      place: '아사달·신단수 (전승 — 평양설·만주설 등)',
+      source: '『삼국유사』 권1 기이 고조선조',
+      caution: '전승·학설 핀 — 아사달의 위치는 학설이 갈립니다.' },
+    { seq: 6, ep: 27, act: '1막', videoId: 'pTXcNZvxTIM',
+      title: '삼위태백과 360여 가지 일 — 하늘이 돌본 살림살이',
+      summary: '환웅이 내려다본 높고 험한 세 봉우리 삼위와 흰 산 태백 — 풍백·우사·운사를 거느리고 곡식·생명·질병·형벌·선악 등 인간 세상 360여 가지 일을 하루도 빠짐없이 돌본 재세이화.',
+      badge: '전승·신화', type: 'legend', lat: 42.0, lng: 128.05,
+      place: '삼위태백 (전승 — 백두산 권역 학설)',
+      source: '『삼국유사』 권1 기이 고조선조 인용 『고기』',
+      caution: '전승·학설 핀 — 삼위태백의 실제 위치는 정해져 있지 않습니다.' },
+    { seq: 7, ep: 9, act: '1막', videoId: 'TqcPQbsfCX0',
+      title: '『제왕운기』가 전하는 또 다른 단군 이야기',
+      summary: '고려 이승휴가 1287년 펴낸 『제왕운기』 — 환웅의 손녀가 약을 먹고 사람이 되어 박달나무 신의 화신과 혼인해 단군을 낳았고, 신라·고구려·옥저·예·맥이 모두 단군의 자손에서 갈라졌다고 노래했습니다.',
+      badge: '전승·신화', type: 'theme', lat: 41.3, lng: 131.0,
+      place: '고려 문헌 전승 (박달나무 신단 — 주제 핀)',
+      source: '이승휴 『제왕운기』(1287) 하권',
+      caution: '주제 핀 — 문헌 전승으로 특정 유적의 위치가 아닙니다.' },
+    { seq: 8, ep: 18, act: '1막', videoId: '2AJoxI8Ynsk',
+      title: '바람과 구름을 읽던 나라 — 풍백·우사·운사',
+      summary: '환웅이 거느리고 내려온 풍백·우사·운사는 바람·비·구름을 살펴 곡식과 생명을 돌보던 하늘의 관측자였습니다. 그 기록 전통은 『삼국사기』의 기상·천문 기록으로 이어졌습니다.',
+      badge: '전승·신화', type: 'theme', lat: 38.6, lng: 130.6,
+      place: '『삼국유사』 전승 (주제 핀)',
+      source: '『삼국유사』 고조선조 · 『삼국사기』',
+      caution: '주제 핀 — 특정 유적의 위치가 아닙니다.' },
+    { seq: 9, ep: 12, act: '1막', videoId: 'WeUVrFF5-tw',
+      title: '신시에서 소도까지 — 하늘이 지킨 성역',
+      summary: '환웅이 태백산 신단수 아래 연 신성 도시 ‘신시’의 하늘 신앙이 삼한의 ‘소도’로 이어졌습니다. 큰 나무에 방울과 북을 매달고, 왕의 힘도 넘지 못한 성역이 죄인까지 품었습니다. 오늘의 ‘솟대’도 그 기억.',
+      badge: '전승·신화', type: 'legend', lat: 37.15, lng: 128.95,
+      place: '태백산·신시 (전승 — 강원 태백산설)',
+      source: '『삼국유사』 · 『삼국지』 위서 동이전',
+      caution: '전승·학설 핀 — 태백산의 위치는 학설이 갈립니다.' },
+    { seq: 10, ep: 17, act: '1막', videoId: 'NnJy_8MbAb8',
+      title: '태양을 품은 세 발 까마귀, 고구려 삼족오',
+      summary: '각저총·쌍영총·덕흥리 고분 벽화의 해 속 삼족오와 평양 청암리 토성 금동관 — 홀수 ‘3’은 하늘과 양의 기운이며, 고조선 천제 신앙이 고구려 ‘하늘의 자손’ 기상으로 이어졌습니다.',
+      badge: '확실', type: 'site', lat: 39.08, lng: 125.82,
+      place: '평양 — 고구려 고분벽화·청암리 토성 금동관',
+      source: '각저총·쌍영총·덕흥리 고분 벽화 · 평양 청암리 토성 금동관' },
+
+    /* ── 2막 별·기도·노래 (7편) ─────────────────────────────────── */
+    { seq: 11, ep: 4, act: '2막', videoId: 'QoInDIjq5rw',
+      title: '돌에 새긴 밤하늘, 고인돌 별자리',
+      summary: '한반도 고인돌 약 3만~4만 기 — 삼백 기 넘는 덮개돌의 성혈(性穴), 그리고 충북 청원 아득이 고인돌에서 2,500년 만에 나온 돌판에 북두칠성·작은곰자리·용자리. 별자리 해석은 천문학·민속학 중심의 유력한 추정입니다.',
+      badge: '추정', type: 'site', lat: 36.55, lng: 127.46,
+      place: '충북 청원(청주 문의) 아득이 고인돌',
+      source: '아득이 고인돌 출토 돌판(1978 발굴) · 고인돌 성혈 연구',
+      caution: '성혈을 별자리로 보는 해석은 추정입니다.' },
+    { seq: 12, ep: 5, act: '2막', videoId: 'xRxVJZucnIg',
+      title: '하늘을 읽던 나라, 천상열차분야지도',
+      summary: '1395년(태조 4년) 돌에 새긴 국보 제228호 — 1,467개의 별. 권근의 기록에 고구려 평양성 옛 돌 지도를 본떴다 했고, 별의 위치가 고조선 즈음 하늘을 닮았다는 분석이 있으나 관측 연대는 BC 1세기·2세기·4~6세기설 등으로 논쟁 중입니다.',
+      badge: '논쟁', type: 'site', lat: 37.578, lng: 126.977,
+      place: '서울 국립고궁박물관 (평양성 옛 석본 전승)',
+      source: '국보 제228호 천상열차분야지도 각석(1395) · 권근 발문',
+      caution: '유물은 확실하나, 별자리 관측 연대는 논쟁 중입니다.' },
+    { seq: 13, ep: 11, act: '2막', videoId: '_Xz_2SFmLRg',
+      title: '동이족의 가무, 우리 흥의 뿌리',
+      summary: '『후한서』 동이열전은 동이족을 “술 마시고 노래하며 춤추기를 좋아한다”고 적었습니다. 부여 영고·고구려 동맹·예 무천의 제천 축제와 무용총 벽화의 춤사위로 이어진 우리 흥의 뿌리.',
+      badge: '확실', type: 'site', lat: 41.13, lng: 126.20,
+      place: '집안 무용총 (고구려 고분 벽화)',
+      source: '『후한서』 동이열전 · 『삼국지』 동이전 · 무용총 벽화' },
+    { seq: 14, ep: 13, act: '2막', videoId: 'ot_LbkACsZw',
+      title: '고조선의 무속과 점 — 방울, 거울, 뼈점',
+      summary: '단군은 제사장, 왕검은 임금. 무덤에서 함께 나오는 청동검·거울·팔주령, 불로 지져 갈라진 금으로 길흉을 본 점뼈, 부여·고구려의 우제점까지 — 하늘의 뜻을 묻던 고대의 정신세계.',
+      badge: '확실', type: 'theme', lat: 39.5, lng: 131.0,
+      place: '출토 유물·사서 (주제 핀)',
+      source: '청동의기(팔주령·청동검·청동거울) · 청동기 집터 점뼈 · 『삼국지』 동이전',
+      caution: '주제 핀 — 여러 유적에서 나온 유물·기록을 묶은 주제입니다.' },
+    { seq: 15, ep: 14, act: '2막', videoId: 'OfgjJhrNZlI',
+      title: '고조선의 제기가 무속이 되기까지',
+      summary: '청동거울 다뉴세문경 → 해·달·북두칠성을 새긴 ‘명두’, 여덟 방울 팔주령 → ‘요령’, 하늘의 권위를 상징한 청동검 → ‘신칼’, 굽다리 그릇 → ‘놋그릇 제기’로 이어진 긴 연결의 이야기.',
+      badge: '추정', type: 'theme', lat: 40.4, lng: 130.6,
+      place: '유물 계보 (주제 핀)',
+      source: '청동유물·무속 의구 비교',
+      caution: '주제 핀 — 고대 유물과 오늘날 무속 도구의 연결 해석입니다.' },
+    { seq: 16, ep: 15, act: '2막', videoId: 'ryROju6lrXw',
+      title: '진실 편 — 미신이라 불렸지만, 사실은 기도였다',
+      summary: '우리 무속의 시작은 고조선의 가장 신성한 하늘 제사였습니다. 유교 질서와 일제강점기 ‘미신 타파’ 속에서도 굿·무가·춤·소리로 백성의 곁을 지킨 우리 고유의 문화이자 위로.',
+      badge: '추정', type: 'theme', lat: 35.9, lng: 131.0,
+      place: '우리 무속 문화 (주제 핀)',
+      source: '고조선 제천 의례 · 무속 문화사',
+      caution: '주제 핀 — 문화사 해석의 주제입니다.' },
+    { seq: 17, ep: 29, act: '2막', videoId: 'XOixj6r6fTA',
+      title: '님아, 그 물을 건너지 마오 — 공무도하가',
+      summary: '머리 하얀 광부가 술병을 들고 강으로 걸어 들어가 빠지자, 아내가 공후를 타며 노래하고 스스로 강물에 몸을 던졌습니다. 뱃사공 곽리자고의 아내 여옥이 그 노래를 세상에 남겼습니다.',
+      badge: '전승·신화', type: 'legend', lat: 38.72, lng: 125.52,
+      place: '대동강 (『해동역사』의 패하 풀이 — 전승)',
+      source: '최표 『고금주』 · 채옹 『금조』 · 『해동역사』',
+      caution: '전승·학설 핀 — 무대가 대동강이라는 풀이는 후대 기록입니다.' },
+
+    /* ── 3막 땅과 유물·기술 (10편) ──────────────────────────────── */
+    { seq: 18, ep: 7, act: '3막', videoId: 'oBCwZc13_4I',
+      title: '지도 위에 겹쳐 본 고조선의 땅',
+      summary: '『산해경』 연의 동쪽, 『전국책』 연 동쪽의 조선·요동, 『위략』·『사기』의 만번한 경계와 패수·왕검성 — 서쪽 연에서 요동, 평양까지 문헌의 지명이 한 줄로 이어지고, 비파형동검의 요동에서 평양으로의 이동 해석과도 맞아떨어집니다.',
+      badge: '추정', type: 'theme', lat: 38.7, lng: 123.4,
+      place: '문헌 지명을 겹친 지도 (주제 핀)',
+      source: '『산해경』·『전국책』·『위략』·『사기』 조선열전',
+      caution: '주제 핀 — 문헌 지명을 지도에 겹쳐 보는 해석입니다.' },
+    { seq: 19, ep: 33, act: '3막', videoId: 'Qs6fwrGasEg',
+      title: '전 세계 고인돌의 절반이 왜 한반도에?',
+      summary: '한반도에만 약 3만~4만 기 — 고창·화순·강화 고인돌은 2000년 유네스코 세계유산입니다. 탁자식·바둑판식·개석식, 통나무 굴림대와 흙 경사로, 280톤 핑매바위까지 — 돌 하나에 담긴 공동체의 힘.',
+      badge: '확실', type: 'site', lat: 35.53, lng: 126.60,
+      place: '전북 고창 고인돌 유적 (대표 — 화순·강화 포함)',
+      source: '유네스코 세계유산 「고창, 화순, 강화의 고인돌 유적」(2000)' },
+    { seq: 20, ep: 31, act: '3막', videoId: 'HP9Kl_drf6k',
+      title: '미송리식 토기와 반달돌칼 — 고조선의 살림과 농사',
+      summary: '평북 의주 미송리 동굴에서 처음 나온 미송리식 토기(납작한 밑·양쪽 손잡이·가로줄 무늬)는 고인돌·비파형동검과 함께 고조선 문화권을 읽는 지표입니다. 반달돌칼은 익은 이삭을 따던 농기구.',
+      badge: '확실', type: 'site', lat: 40.05, lng: 124.45,
+      place: '평북 의주 미송리 동굴 유적',
+      source: '미송리식 토기(1959 의주 미송리 첫 출토) · 반달돌칼' },
+    { seq: 21, ep: 16, act: '3막', videoId: 'n1GuYecbaFA',
+      title: '고조선의 밥상과 그림 — 시루, 숟가락, 반구대 암각화',
+      summary: '여주·부여 유적의 탄화미와 오곡, 함경도 유적의 청동 숟가락과 흙 시루, 『한서』 지리지의 나무·대나무 그릇 ‘조두’. 반구대 암각화의 고래와 제사장, 농경문 청동기의 밭 갈이.',
+      badge: '확실', type: 'site', lat: 35.57, lng: 129.17,
+      place: '울산 반구대 암각화 (대표 — 여주·부여·함경도 유적 포함)',
+      source: '탄화미·청동 숟가락·흙 시루 · 반구대 암각화 · 농경문 청동기(보물 제1823호)' },
+    { seq: 22, ep: 22, act: '3막', videoId: 'paXIPX-lpy8',
+      title: '비파를 닮은 청동검 — 고조선의 예술과 위상',
+      summary: '비파처럼 배부른 칼몸과 등뼈 같은 등날, 칼날·손잡이·끝 장식을 따로 부어 맞춘 조립식 주조. 요령과 한반도에서만 빛나는 위세품 — 옥과 청동 거울 곁에 묻힌 군장과 제사장의 검.',
+      badge: '확실', type: 'site', lat: 38.95, lng: 121.60,
+      place: '랴오닝성 대련 강상·누상 유적 (대표 출토)',
+      source: '대련 강상·누상 적석묘 · 부여 송국리 돌널무덤 · 국립중앙박물관 소장품',
+      caution: '‘고조선 문화권’ 해석의 폭은 학계에서 열려 있습니다.' },
+    { seq: 23, ep: 32, act: '3막', videoId: 'p6nGNoOqc8M',
+      title: '비파형동검에서 세형동검으로 — 거푸집이 만든 독자 기술',
+      summary: '기원전 4세기 철기 시대, 청동검은 가늘고 곧은 세형동검(한국식 동검)으로 진화했습니다. 영암의 국보 활석 거푸집으로 33cm 검을 부어 냈고, 화순 대곡리에서도 검·거울·방울이 함께 나왔습니다.',
+      badge: '확실', type: 'site', lat: 34.80, lng: 126.70,
+      place: '전남 영암 (국보 활석 거푸집) · 화순 대곡리',
+      source: '영암 국보 거푸집 · 화순 대곡리 청동기 일괄(국보 제143호)' },
+    { seq: 24, ep: 3, act: '3막', videoId: 'WgomVB885cI',
+      title: '유리 없던 시절의 거울, 다뉴세문경',
+      summary: '국보 제141호 정문경 — 지름 21cm 원 안에 0.3mm 간격으로 새긴 1만 3천 개의 빛줄기. 구리에 주석을 30% 섞어 은빛 달처럼 닦아 낸 청동 거울, 땅속에서 이천 년이 피워 올린 동녹.',
+      badge: '확실', type: 'site', lat: 36.13, lng: 127.10,
+      place: '전(傳) 충남 논산 출토 · 숭실대 한국기독교박물관 소장',
+      source: '국보 제141호 정문경(다뉴세문경)',
+      caution: '출토지는 ‘전(傳) 논산’으로, 정확한 경위는 학술적으로 정리 중입니다.' },
+    { seq: 25, ep: 30, act: '3막', videoId: 'vebii7xm87k',
+      title: '칼 모양의 돈, 명도전 — 왜 땅에 묻어 뒀을까?',
+      summary: '손칼 모양 청동 화폐 명도전(明刀錢)이 요동과 한반도 서북부, 청천강 이북 땅속에서 수백~수천 점씩 묻힌 채 나옵니다. 연나라 화폐로 보는 견해가 다수이나, 고조선이 직접 주조했는지는 논쟁입니다.',
+      badge: '논쟁', type: 'region', lat: 40.35, lng: 123.3,
+      place: '압록강~청천강 이북 매납 유적 권역',
+      source: '명도전 매납 유적 · 한국고고학전문사전',
+      caution: '출토 사실은 확실하나, 고조선 자체 주조 여부는 논쟁입니다.' },
+    { seq: 26, ep: 35, act: '3막', videoId: 'Vw0wknZ3RXY',
+      title: '기원전 1세기, 이미 붓으로 썼다 — 창원 다호리 붓',
+      summary: '1988년 경남 창원 다호리 통나무 널 아래 바구니에서 23cm 붓 다섯 자루 — 양쪽 끝에 붓털을 끼운 독특한 붓. 삭도(서도)는 틀린 글자를 깎던 지우개였고, 오수전·성운문경·저울추도 함께 나왔습니다.',
+      badge: '확실', type: 'site', lat: 35.24, lng: 128.72,
+      place: '경남 창원 다호리 유적',
+      source: '창원 다호리 유적 출토 붓 5자루(1988) · 오수전·성운문경',
+      caution: '고조선의 글자 자체는 아직 확인되지 않았습니다.' },
+    { seq: 27, ep: 2, act: '3막', videoId: 'ag6ODYQpOrQ',
+      title: '고조선 세 가지 이야기 — 8조법·공무도하가·다뉴세문경',
+      summary: '밤에도 대문을 잠그지 않았다는 8조법의 질서, 가장 오래된 이별의 노래 「공무도하가」(옛 전승), 0.3mm 선 1만 3천 개를 새긴 다뉴세문경 — 세 이야기로 만나는 고조선.',
+      badge: '확실', type: 'theme', lat: 34.1, lng: 129.6,
+      place: '고조선 세 이야기 (주제 핀)',
+      source: '『한서』 지리지 · 『고금주』 · 국보 제141호 정문경',
+      caution: '주제 핀 — 세 이야기를 묶은 안내 편입니다.' },
+
+    /* ── 4막 법·여인·강대국 (4편) ───────────────────────────────── */
+    { seq: 28, ep: 21, act: '4막', videoId: 'Z2MSpPB3ilY',
+      title: '목숨값을 법으로 매긴 나라, 고조선 8조법',
+      summary: '『한서』 지리지에 전하는 범금팔조 가운데 오늘 남은 셋 — 사람을 죽인 자는 즉시 죽음, 남을 다치게 한 자는 곡식으로 배상, 도둑은 노비가 되거나 50만 전으로 속죄. 법이 지킨 것은 벌이 아니라 부끄러움이었습니다.',
+      badge: '확실', type: 'theme', lat: 37.3, lng: 123.5,
+      place: '『한서』 지리지 낙랑조선조 (주제 핀)',
+      source: '『한서』 권28하 지리지 「낙랑조선민 범금팔조」',
+      caution: '주제 핀 — 법 기록의 내용을 다룬 편으로 특정 유적의 위치가 아닙니다.' },
+    { seq: 29, ep: 24, act: '4막', videoId: 'u3xghpci9Qk',
+      title: '한서가 바르다고 적은 고조선 여인, 어떤 자유가 숨어 있었을까',
+      summary: '『한서』 지리지가 ‘곧고 신의가 있다(貞信)’고 적은 고조선 여인 — 삼베와 명주를 짠 베틀, 웅녀의 기도, 고구려 서옥 풍습까지. 갇힘이 아니라 스스로를 귀하게 여긴 당당함의 기록.',
+      badge: '확실', type: 'theme', lat: 42.2, lng: 130.6,
+      place: '『한서』 지리지 · 『삼국지』 동이전 (주제 핀)',
+      source: '『한서』 지리지 · 『삼국유사』 · 『삼국지』 위서 동이전 고구려조',
+      caution: '주제 핀 — 사료 기록을 풀어낸 주제입니다.' },
+    { seq: 30, ep: 23, act: '4막', videoId: 'ogR5r4jyJfI',
+      title: '요동을 호령하던 고조선의 힘 — 연나라와 맞선 왕국',
+      summary: '기원전 4세기 연이 왕을 칭하자 조선후도 왕을 칭하며 맞섰습니다. 대련 강상·누상 적석묘의 비파형동검과 청동 장신구가 지배층의 부와 힘을 보여 줍니다. 기원전 3세기 초 진개의 침공 뒤 중심을 평양으로 옮긴 것으로 보입니다.',
+      badge: '추정', type: 'region', lat: 41.27, lng: 123.18,
+      place: '요동 지역 — 랴오양 일대 (대련 강상·누상 적석묘 포함)',
+      source: '『위략』(『삼국지』 배송지 주 인용) · 대련 강상·누상 적석묘',
+      caution: '요동 권역 핀 — 중심지 이동은 학계의 추정입니다.' },
+    { seq: 31, ep: 8, act: '4막', videoId: '8yQHTa15Vtw',
+      title: '칼보다 강했던 고조선의 외교와 교역',
+      summary: '『관자』는 팔천 리 떨어진 조선의 무늬 있는 호랑이 가죽을 세상의 일곱 보물로 꼽았습니다. 연이 왕을 칭하며 동쪽을 노리자 대부 ‘예’가 홀로 연나라로 건너가 말로 설득해 침략을 스스로 거두게 했습니다.',
+      badge: '확실', type: 'region', lat: 36.75, lng: 119.30,
+      place: '『관자』(제나라)·『위략』(연나라) 기록 권역 — 산둥',
+      source: '『관자』 · 『위략』 · 『전국책』',
+      caution: '문헌 기록 권역 핀 — 제나라·연나라 쪽 기록의 무대입니다.' },
+
+    /* ── 5막 격변·멸망·그 이후 (4편) ────────────────────────────── */
+    { seq: 32, ep: 20, act: '5막', videoId: '7L_qGnfKglU',
+      title: '준왕과 위만 — 고조선 왕조 교체의 진실',
+      summary: '호복을 입고 패수를 건너온 위만에게 준왕이 박사와 규를 내리고 서쪽 변방을 맡겼습니다. 위만은 ‘한 군사가 열 갈래로 온다’며 속여 들어가 왕검성을 차지했고, 준왕은 바다로 남쪽 한 땅에 한왕을 칭했습니다.',
+      badge: '확실', type: 'region', lat: 38.96, lng: 125.72,
+      place: '왕검성(평양 다수설) · 패수 국경',
+      source: '『사기』 권115 조선열전 · 『삼국지』 위서 동이전 배송지 주 인용 『위략』',
+      caution: '권역 핀 — 왕검성과 패수의 정확한 위치는 학설이 있습니다.' },
+    { seq: 33, ep: 28, act: '5막', videoId: 's5y8H7vY5ZA',
+      title: '사신이 전쟁을 만들었다, 섭하',
+      summary: '기원전 109년 한 사신 섭하가 우거왕을 설득하려다 실패하자, 돌아가는 길 패수에서 마부를 시켜 조선의 비왕 장을 찔러 죽이고 ‘조선 장수를 죽였다’고 보고해 승진했습니다. 조선은 섭하를 죽였고, 한은 군을 일으켰습니다.',
+      badge: '확실', type: 'region', lat: 39.40, lng: 125.25,
+      place: '패수 국경 (청천강설·대동강설 등 논쟁)',
+      source: '『사기』 조선열전 · 『한서』 무제기',
+      caution: '사건 경위는 사료로 확실하나, 패수의 위치는 논쟁 중입니다.' },
+    { seq: 34, ep: 10, act: '5막', videoId: 'UfASFB66-xw',
+      title: '무너지지 않았던 왕검성의 1년 — 우거왕의 최후 항전',
+      summary: '기원전 109년 한 무제의 육군·수군 5만이 쳐들어왔을 때, 우거왕의 고조선군은 성문을 걸어 잠그고 한 장수들을 연달아 물리쳤습니다. 1년을 버틴 성은 항복파의 배신으로 무너졌고, 기원전 108년 고조선은 막을 내렸습니다.',
+      badge: '확실', type: 'region', lat: 39.14, lng: 125.70,
+      place: '왕검성 (평양 다수설)',
+      source: '『사기』 권115 조선열전 · 『한서』',
+      caution: '왕검성의 위치는 평양설이 다수이나 학설이 있습니다.' },
+    { seq: 35, ep: 34, act: '5막', videoId: 'iAHoSnL6DDA',
+      title: '고조선 멸망 그 이후 — 한사군과 초원4년 호구부 목간',
+      summary: '기원전 108년 한 무제가 세운 낙랑·진번·임둔·현도 네 군 — 진번·임둔은 25년 만에 사라지고 현도는 밀려났으며, 낙랑군은 400년을 이어가다 313년 고구려 미천왕에게 축출됐습니다. 평양 정백동에서 나온 ‘초원4년 호구부 목간’에는 25현·4만 4천 호·28만 명이 적혀 있습니다.',
+      badge: '확실', type: 'site', lat: 39.03, lng: 125.93,
+      place: '평양 정백동 364호분 (초원4년 호구부 목간 출토)',
+      source: '『사기』·『한서』 · 평양 정백동 364호분 출토 호구부 목간',
+      caution: '낙랑=평양은 학계 다수설이며, 나머지 세 군의 위치는 논쟁 중입니다.' }
+  ];
+
+  /* ── 아직 공개되지 않은 예정 편 (36~47편·공식 예고편) ──────────────
+     ※ 지금은 화면에 그리지 않습니다(가짜 ID·깨진 버튼 금지).
+       유튜브에 공개되면 해당 항목을 빼서 EPISODES에 videoId와 함께 추가하세요.
+       act: '입구' | '1막' | '2막' | '3막' | '4막' | '5막'   (미정은 추후 지정) */
+  var UPCOMING_PLAN = [
+    { ep: '예고편', act: '입구', title: '하늘 · 환인 · 곰 · 그리고 밭 아래서 나온 부부 무덤 — 공식 예고편' },
+    { ep: 36, act: '3막', title: '고조선의 멋 — 옥과 청동 단추' },
+    { ep: 37, act: '3막', title: '고조선 사람들은 어떤 신발을 신었을까?' },
+    { ep: 38, act: '3막', title: '2,500년 전 고조선인의 진짜 얼굴 — 타완촌 거푸집과 상투' },
+    { ep: 39, act: '3막', title: '고조선의 옷감과 청동 단추' },
+    { ep: 40, act: '3막', title: '고조선의 집과 겨울 난방 — 움집·부뚜막·쪽구들' },
+    { ep: 41, act: '입구', title: '단군·기자·위만 — 고조선 세 시기 정리' },
+    { ep: 42, act: '5막', title: '시험 단골 고조선 O/X 퀴즈' },
+    { ep: 43, act: '3막', title: '십이대영자 유적 — 부부합장 무덤 속 비파형동검과 청동거울' },
+    { ep: 44, act: '입구', title: '고조선은 어디에 있었을까? — 요령설·평양설·중심지 이동설' },
+    { ep: 45, act: '입구', title: '평양의 단군릉, 진짜 단군의 무덤일까?' },
+    { ep: 46, act: '4막', title: '서쪽과 남쪽 사이, 길목 장사로 번 나라 — 위만조선 중계무역' },
+    { ep: 47, act: '1막', title: '아사달은 어디이고, 무슨 뜻일까?' }
+  ];
+
+  /* ── 공통 설정 ─────────────────────────────────────────────── */
+  var YT_EMBED = 'https://www.youtube-nocookie.com/embed/';
+  var YT_SHORTS = 'https://youtube.com/shorts/';
+  var YT_PLAYLIST = 'https://www.youtube.com/playlist?list=PLbW-bx7-D1Hs';
+  var ACT_ORDER = ['입구', '1막', '2막', '3막', '4막', '5막'];
+  var ACT_NAME = {
+    '입구': '입구', '1막': '1막 하늘과 신화', '2막': '2막 별·기도·노래',
+    '3막': '3막 땅과 유물·기술', '4막': '4막 법·여인·강대국', '5막': '5막 격변·멸망·그 이후'
+  };
+  var BADGE_ORDER = ['확실', '추정', '전승·신화', '논쟁'];
+  var BADGE_COLOR = { '확실': '#2e7d55', '추정': '#2c67b0', '전승·신화': '#7b519c', '논쟁': '#c2631b' };
+  var TYPE_NAME = {
+    'site': '실물 유적·유물 핀', 'region': '문헌·출토 권역 핀',
+    'legend': '전승·학설 핀', 'theme': '주제 핀 (특정 유적 아님)'
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function badgeHTML(badge) {
+    return '<span class="gm-badge" data-badge="' + esc(badge) + '">' + esc(badge) + '</span>';
+  }
+
+  /* videoId가 실제로 있는 편만 화면에 그립니다. */
+  var LIST = EPISODES.filter(function (e) { return e && e.videoId; }).slice().sort(function (a, b) { return a.seq - b.seq; });
+
+  var state = { act: '전체', badge: '전체', q: '' };
+  var currentList = LIST.slice();
+  var map = null, clusterGroup = null;
+  var markers = {};
+  var lastFocus = null;
+  var modalList = LIST;
+
+  /* ── 필터·목록 만들기 ─────────────────────────────────────────── */
+  function countActs() {
+    var m = {}; ACT_ORDER.forEach(function (k) { m[k] = 0; });
+    LIST.forEach(function (e) { if (m[e.act] == null) m[e.act] = 0; m[e.act]++; });
+    return m;
+  }
+  function countBadges() {
+    var m = {}; BADGE_ORDER.forEach(function (k) { m[k] = 0; }); m['전체'] = LIST.length;
+    LIST.forEach(function (e) { m[e.badge] = (m[e.badge] || 0) + 1; });
+    return m;
+  }
+
+  function buildTabs() {
+    var host = $('gm-tabs');
+    var ac = countActs();
+    var html = '<button type="button" class="gm-tab" data-act="전체" aria-pressed="true">전체 <span class="gm-tab-n">' + LIST.length + '</span></button>';
+    ACT_ORDER.forEach(function (k) {
+      html += '<button type="button" class="gm-tab" data-act="' + esc(k) + '" aria-pressed="false">' + esc(ACT_NAME[k]) +
+        ' <span class="gm-tab-n">' + (ac[k] || 0) + '</span></button>';
+    });
+    host.innerHTML = html;
+    host.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('.gm-tab') : null;
+      if (!btn) return;
+      state.act = btn.getAttribute('data-act') || '전체';
+      syncFilterButtons();
+      applyFilters(true);
+    });
+  }
+
+  function buildBadgeFilters() {
+    var host = $('gm-bfilters');
+    var bc = countBadges();
+    var html = '<button type="button" class="gm-bfilter" data-badge="전체" aria-pressed="true" style="--bc:#16304d">' +
+      '전체 <span class="gm-bfilter-n">' + LIST.length + '</span></button>';
+    BADGE_ORDER.forEach(function (b) {
+      html += '<button type="button" class="gm-bfilter" data-badge="' + esc(b) + '" aria-pressed="false" style="--bc:' + BADGE_COLOR[b] + '">' +
+        '<span class="gm-bdot" aria-hidden="true"></span>' + esc(b) + ' <span class="gm-bfilter-n">' + (bc[b] || 0) + '</span></button>';
+    });
+    host.innerHTML += html;
+    host.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('.gm-bfilter') : null;
+      if (!btn) return;
+      state.badge = btn.getAttribute('data-badge') || '전체';
+      syncFilterButtons();
+      applyFilters(true);
+    });
+  }
+
+  function syncFilterButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll('.gm-tab'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-act') === state.act ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.gm-bfilter'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-badge') === state.badge ? 'true' : 'false');
+    });
+  }
+
+  function filterList() {
+    var q = state.q.trim().toLowerCase();
+    return LIST.filter(function (e) {
+      if (state.act !== '전체' && e.act !== state.act) return false;
+      if (state.badge !== '전체' && e.badge !== state.badge) return false;
+      if (!q) return true;
+      var hay = (e.title + ' ' + e.summary + ' ' + e.place + ' ' + e.source + ' ' + e.ep + '편 ' + e.act + ' ' + ACT_NAME[e.act] + ' ' + e.badge).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+  }
+
+  function renderList() {
+    var host = $('gm-list');
+    var html = '';
+    var lastAct = null;
+    if (!currentList.length) {
+      host.innerHTML = '';
+      $('gm-empty').hidden = false;
+      $('gm-list-count').textContent = '0편';
+      return;
+    }
+    $('gm-empty').hidden = true;
+    currentList.forEach(function (e) {
+      if (e.act !== lastAct) {
+        var n = 0; currentList.forEach(function (x) { if (x.act === e.act) n++; });
+        html += '<div class="gm-group"><span>' + esc(ACT_NAME[e.act]) + '</span> <b>' + n + '</b></div>';
+        lastAct = e.act;
+      }
+      html += '<button type="button" class="gm-card" data-seq="' + e.seq + '" aria-haspopup="dialog">' +
+        '<span class="gm-card-no" style="--bc:' + BADGE_COLOR[e.badge] + '">' + e.seq + '</span>' +
+        '<span class="gm-card-body">' +
+          '<span class="gm-card-meta"><span class="gm-act">' + esc(ACT_NAME[e.act]) + '</span>' + badgeHTML(e.badge) +
+            '<span class="gm-card-ep">고대사 ' + e.ep + '편</span></span>' +
+          '<span class="gm-card-title">' + esc(e.title) + '</span>' +
+          '<span class="gm-card-sum">' + esc(e.summary) + '</span>' +
+          '<span class="gm-card-place">📍 ' + esc(e.place) + '</span>' +
+        '</span>' +
+        '<span class="gm-card-play" aria-hidden="true">▶</span>' +
+      '</button>';
+    });
+    host.innerHTML = html;
+    $('gm-list-count').textContent = currentList.length + '편';
+  }
+
+  function updateCount() {
+    var el = $('gm-count');
+    var n = currentList.length;
+    if (state.act === '전체' && state.badge === '전체' && !state.q.trim()) {
+      el.textContent = '공개된 쇼츠 ' + LIST.length + '편 전체를 보여 줍니다.';
+      return;
+    }
+    var parts = [];
+    if (state.act !== '전체') parts.push(ACT_NAME[state.act]);
+    if (state.badge !== '전체') parts.push('배지 ' + state.badge);
+    if (state.q.trim()) parts.push('검색어 “' + state.q.trim() + '”');
+    el.textContent = parts.join(' · ') + ' — ' + n + '편을 보여 줍니다.';
+  }
+
+  function applyFilters(fit) {
+    currentList = filterList();
+    renderList();
+    updateMapMarkers();
+    updateCount();
+    if (fit) fitToCurrent();
+  }
+
+  /* ── 지도 (Leaflet + MarkerCluster, 실패하면 목록만으로도 동작) ── */
+  function pinIcon(e) {
+    var bc = BADGE_COLOR[e.badge] || '#c8963e';
+    var hasTail = (e.type === 'site' || e.type === 'region');
+    var html = '<div class="gm-pin gm-pin--' + e.type + '" style="--bc:' + bc + '">' +
+      '<span class="gm-pin-b"><span>' + e.seq + '</span></span></div>';
+    return L.divIcon({
+      className: 'gm-pin-wrap', html: html,
+      iconSize: hasTail ? [30, 40] : [30, 30],
+      iconAnchor: hasTail ? [15, 40] : [15, 15],
+      tooltipAnchor: [0, -14]
+    });
+  }
+
+  function makeClusterIcon(cluster) {
+    var kids = cluster.getAllChildMarkers ? cluster.getAllChildMarkers() : [];
+    var seen = {}, one = null, multi = false;
+    kids.forEach(function (m) {
+      var b = (m.options && m.options.__badge) || '';
+      if (!seen[b]) { seen[b] = 1; if (!one) one = b; else multi = true; }
+    });
+    var bc = (!multi && one && BADGE_COLOR[one]) ? BADGE_COLOR[one] : '#c8963e';
+    return L.divIcon({
+      className: 'gm-cluster-w',
+      html: '<div class="gm-cluster" style="--bc:' + bc + '"><span>' + cluster.getChildCount() + '</span></div>',
+      iconSize: [40, 40], iconAnchor: [20, 20]
+    });
+  }
+
+  function initMap() {
+    var mapEl = $('gm-map');
+    if (!window.L || window.__leafletFailed) {
+      mapEl.hidden = true;
+      $('gm-map-fallback').hidden = false;
+      return;
+    }
+    try {
+      map = L.map(mapEl, {
+        scrollWheelZoom: false, zoomControl: true, attributionControl: true,
+        minZoom: 4, maxZoom: 12, worldCopyJump: false
+      });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+      }).addTo(map);
+      if (map.attributionControl && map.attributionControl.setPrefix) map.attributionControl.setPrefix(false);
+
+      var isMobile = window.matchMedia('(max-width: 720px)').matches;
+      var bounds = isMobile ? [[34.2, 122.1], [42.4, 131.2]] : [[33.0, 116.2], [43.4, 132.2]];
+      map.fitBounds(bounds, { padding: [8, 8] });
+
+      if (window.L.markerClusterGroup && !window.__markerClusterFailed) {
+        clusterGroup = L.markerClusterGroup({
+          maxClusterRadius: 46, disableClusteringAtZoom: 10,
+          spiderfyOnMaxZoom: true, showCoverageOnHover: false, zoomToBoundsOnClick: true,
+          iconCreateFunction: makeClusterIcon
+        });
+        map.addLayer(clusterGroup);
+      } else {
+        clusterGroup = null;
+      }
+
+      LIST.forEach(function (e) {
+        var m = L.marker([e.lat, e.lng], {
+          icon: pinIcon(e), keyboard: true, riseOnHover: true,
+          title: e.seq + '. ' + e.title, alt: e.seq + '. ' + e.title,
+          __badge: e.badge
+        });
+        m.bindTooltip(e.seq + '. ' + esc(e.title), { className: 'gm-tip', direction: 'top', offset: [0, -14], opacity: 1 });
+        m.on('click', function () { openModal(e.seq); });
+        markers[e.seq] = m;
+      });
+
+      updateMapMarkers();
+    } catch (err) {
+      map = null;
+      clusterGroup = null;
+      if (window.console && console.warn) console.warn('지도 초기화 실패:', err);
+      mapEl.hidden = true;
+      $('gm-map-fallback').hidden = false;
+    }
+  }
+
+  function updateMapMarkers() {
+    if (!map) return;
+    var layers = [];
+    currentList.forEach(function (e) { if (markers[e.seq]) layers.push(markers[e.seq]); });
+    if (clusterGroup) {
+      clusterGroup.clearLayers();
+      clusterGroup.addLayers(layers);
+    } else {
+      Object.keys(markers).forEach(function (k) {
+        if (map.hasLayer(markers[k])) map.removeLayer(markers[k]);
+      });
+      layers.forEach(function (m) { m.addTo(map); });
+    }
+  }
+
+  function fitToCurrent() {
+    if (!map || !currentList.length || !window.L) return;
+    var pts = currentList.map(function (e) { return [e.lat, e.lng]; });
+    var b = L.latLngBounds(pts);
+    map.fitBounds(b, { padding: [42, 42], maxZoom: 7 });
+  }
+
+  function setActivePin(seq) {
+    Object.keys(markers).forEach(function (k) {
+      var m = markers[k];
+      var el = m && m.getElement ? m.getElement() : null;
+      if (!el) return;
+      var pin = el.querySelector ? el.querySelector('.gm-pin') : null;
+      if (pin) pin.classList.toggle('is-active', Number(k) === Number(seq));
+    });
+  }
+
+  /* ── 쇼츠 팝업 모달 ───────────────────────────────────────────── */
+  function openModal(seq, fromHash) {
+    var idx = currentList.findIndex(function (e) { return e.seq === Number(seq); });
+    if (idx < 0) return;
+    modalList = currentList.slice();
+    var modal = $('gm-modal');
+    if (modal.hidden) {
+      lastFocus = document.activeElement;
+      modal.hidden = false;
+      document.body.classList.add('gm-lock');
+    }
+    showEpisode(modalList[idx], idx);
+    try { $('gm-modal-x').focus({ preventScroll: true }); } catch (e) { $('gm-modal-x').focus(); }
+    if (map) { try { map.panTo([modalList[idx].lat, modalList[idx].lng], { animate: true, duration: 0.45 }); } catch (e2) {} }
+    if (!fromHash) {
+      try { history.replaceState(null, '', '#ep' + modalList[idx].ep); } catch (e3) {}
+    }
+  }
+
+  function showEpisode(e, idx) {
+    var modal = $('gm-modal');
+    modal.setAttribute('data-seq', e.seq);
+    $('gm-m-act').textContent = ACT_NAME[e.act];
+    var badge = $('gm-m-badge');
+    badge.setAttribute('data-badge', e.badge);
+    badge.textContent = e.badge;
+    $('gm-m-ep').textContent = '고대사 ' + e.ep + '편';
+    $('gm-m-type').textContent = TYPE_NAME[e.type] || '';
+    $('gm-modal-title').textContent = e.title;
+    $('gm-modal-sum').textContent = e.summary;
+    $('gm-m-place').textContent = '📍 ' + e.place;
+    $('gm-m-source').textContent = '근거 · ' + e.source;
+    var c = $('gm-m-caution');
+    if (e.caution) { c.textContent = 'ℹ ' + e.caution; c.hidden = false; }
+    else { c.textContent = ''; c.hidden = true; }
+    $('gm-m-youtube').href = YT_SHORTS + encodeURIComponent(e.videoId);
+    $('gm-m-playlist').href = YT_PLAYLIST;
+    var iframe = $('gm-iframe');
+    iframe.src = YT_EMBED + encodeURIComponent(e.videoId) + '?rel=0';
+    iframe.title = '고대사 ' + e.ep + '편 — ' + e.title + ' (유튜브 쇼츠)';
+    $('gm-m-pos').textContent = (idx + 1) + ' / ' + modalList.length;
+    var single = modalList.length < 2;
+    $('gm-m-prev').disabled = single;
+    $('gm-m-next').disabled = single;
+    setActivePin(e.seq);
+    Array.prototype.forEach.call(document.querySelectorAll('.gm-card'), function (card) {
+      card.classList.toggle('is-current', Number(card.getAttribute('data-seq')) === Number(e.seq));
+    });
+    try { history.replaceState(null, '', '#ep' + e.ep); } catch (e4) {}
+  }
+
+  function stepModal(dir) {
+    if (!modalList.length) return;
+    var modal = $('gm-modal');
+    var cur = Number(modal.getAttribute('data-seq'));
+    var idx = modalList.findIndex(function (e) { return e.seq === cur; });
+    if (idx < 0) idx = 0;
+    idx = (idx + dir + modalList.length) % modalList.length;
+    var e = modalList[idx];
+    showEpisode(e, idx);
+    if (map) { try { map.panTo([e.lat, e.lng], { animate: false }); } catch (err) {} }
+    var card = document.querySelector('.gm-card[data-seq="' + e.seq + '"]');
+    if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: 'nearest' }); } catch (err2) {} }
+  }
+
+  function closeModal() {
+    var modal = $('gm-modal');
+    if (modal.hidden) return;
+    var iframe = $('gm-iframe');
+    iframe.src = 'about:blank';            /* 유튜브 소리·재생 정지 */
+    modal.hidden = true;
+    document.body.classList.remove('gm-lock');
+    setActivePin(null);
+    Array.prototype.forEach.call(document.querySelectorAll('.gm-card.is-current'), function (c) { c.classList.remove('is-current'); });
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { lastFocus.focus(); } }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e2) {}
+  }
+
+  function wireModal() {
+    $('gm-modal-x').addEventListener('click', closeModal);
+    Array.prototype.forEach.call(document.querySelectorAll('#gm-modal [data-close]'), function (el) {
+      el.addEventListener('click', closeModal);
+    });
+    $('gm-m-prev').addEventListener('click', function () { stepModal(-1); });
+    $('gm-m-next').addEventListener('click', function () { stepModal(1); });
+    document.addEventListener('keydown', function (ev) {
+      var modal = $('gm-modal');
+      if (modal.hidden) return;
+      if (ev.key === 'Escape') { ev.preventDefault(); closeModal(); return; }
+      if (ev.key === 'Tab') {
+        var focusables = Array.prototype.filter.call(
+          modal.querySelectorAll('button:not([disabled]), a[href], iframe, [tabindex]:not([tabindex="-1"])'),
+          function (el) { return el.offsetParent !== null || el.tagName === 'IFRAME'; }
+        );
+        if (!focusables.length) return;
+        var first = focusables[0], last = focusables[focusables.length - 1];
+        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+      }
+    });
+  }
+
+  /* ── 시작 ─────────────────────────────────────────────────────── */
+  function init() {
+    buildTabs();
+    buildBadgeFilters();
+    wireModal();
+
+    var qEl = $('gm-q');
+    var timer = null;
+    qEl.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        state.q = qEl.value || '';
+        applyFilters(false);
+      }, 140);
+    });
+    qEl.addEventListener('search', function () {
+      state.q = qEl.value || '';
+      applyFilters(false);
+    });
+
+    $('gm-list').addEventListener('click', function (ev) {
+      var card = ev.target.closest ? ev.target.closest('.gm-card') : null;
+      if (!card) return;
+      openModal(Number(card.getAttribute('data-seq')));
+    });
+
+    initMap();
+    applyFilters(false);
+
+    /* 주소 끝의 #ep26 같은 해시로 바로 열기 */
+    var m = (location.hash || '').match(/^#ep(\d+)$/);
+    if (m) {
+      var found = LIST.filter(function (e) { return e.ep === Number(m[1]); })[0];
+      if (found) {
+        state.act = '전체'; state.badge = '전체'; state.q = '';
+        syncFilterButtons();
+        applyFilters(false);
+        openModal(found.seq, true);
+      }
+    }
+
+    document.documentElement.setAttribute('data-gm-ready', '1');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  /* 테스트·확장 편의를 위한 최소한의 공개(읽기 전용) */
+  window.GM_GOJOSEON = {
+    episodes: LIST,
+    upcoming: UPCOMING_PLAN,
+    openBySeq: function (seq) { openModal(seq); },
+    close: closeModal,
+    filter: function (act, badge, q) {
+      state.act = act || '전체'; state.badge = badge || '전체'; state.q = q || '';
+      syncFilterButtons(); applyFilters(true);
+    },
+    getState: function () { return { act: state.act, badge: state.badge, q: state.q, shown: currentList.length }; }
+  };
+})();
+</script>
+</body>
+</html>
