@@ -103,20 +103,35 @@
 .head-nav a.fm-sibling{border:1.5px solid #d3a648;background:#fff8e8;color:#7a4a00;font-weight:800;letter-spacing:-.02em;gap:6px}
 .head-nav a.fm-sibling:hover{background:#fdf0d2}
 .head-nav a.fm-sibling .fm-sibling-logo{width:24px;height:24px;border-radius:6px;display:block;flex:0 0 auto}
+
+/* 언어 전환 (KO | EN) */
+.fm-lang{display:inline-flex;align-items:center;gap:1px;min-height:48px;padding:0 4px;border:1px solid #b9c7ab;border-radius:10px;background:#fffef9}
+.fm-lang-btn{appearance:none;-webkit-appearance:none;border:0;background:transparent;font:inherit;font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.02em;color:#5f7452;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:38px;line-height:1}
+.fm-lang-btn:hover{background:#eef3e4}
+.fm-lang-btn[aria-pressed="true"]{background:var(--green,#28573d);color:#fff}
+.fm-lang-sep{color:#b9c7ab;font-weight:700;font-size:14px;line-height:1;user-select:none}
+@media (max-width:720px){.fm-lang{min-height:44px}.fm-lang-btn{min-height:36px;padding:7px 10px;font-size:14px}}
+/* 세계 지도 첫 화면일 때 바다와 타일 경계가 어울리게 */
+#fm-map.leaflet-container{background:#aad3df}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">본문 바로가기</a>
+<a class="skip" href="#main" data-en="Skip to content">본문 바로가기</a>
 
 <header class="site-head">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="AI봄 홈으로"><img src="assets/logo.png" alt="AI봄">AI봄</a>
-    <nav class="head-nav" aria-label="도구 메뉴">
-      <a class="is-home" href="index.html">← AI봄 홈으로 돌아가기</a>
-      <a href="family-map.html" aria-current="page">가족 역사 지도</a>
-      <a class="fm-sibling" href="./gojoseon-map.html"><img class="fm-sibling-logo" src="assets/gojoseon-map-logo.png" alt="" width="24" height="24">🗺️ 고조선 역사 지도 보기</a>
-      <a href="sticker-maker.html">사진 스티커</a>
-      <a href="doc-to-pptx.html">문서 → 발표자료</a>
+    <a class="brand" href="index.html" aria-label="AI봄 홈으로" data-en-aria-label="AI봄 home"><img src="assets/logo.png" alt="AI봄">AI봄</a>
+    <nav class="head-nav" aria-label="도구 메뉴" data-en-aria-label="Tools menu">
+      <a class="is-home" href="index.html" data-en="← Back to AI봄 Home">← AI봄 홈으로 돌아가기</a>
+      <a href="family-map.html" aria-current="page" data-en="Family History Map">가족 역사 지도</a>
+      <a class="fm-sibling" id="fm-sibling-link" href="./gojoseon-map.html"><img class="fm-sibling-logo" src="assets/gojoseon-map-logo.png" alt="" width="24" height="24"><span data-en="🗺️ Gojoseon History Map">🗺️ 고조선 역사 지도 보기</span></a>
+      <a href="sticker-maker.html" data-en="Photo Stickers">사진 스티커</a>
+      <a href="doc-to-pptx.html" data-en="Docs → Slides">문서 → 발표자료</a>
+      <span class="fm-lang" id="fm-lang" role="group" aria-label="언어 선택 / Language">
+        <button type="button" class="fm-lang-btn" data-lang="ko" aria-pressed="true">KO</button>
+        <span class="fm-lang-sep" aria-hidden="true">|</span>
+        <button type="button" class="fm-lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </span>
     </nav>
   </div>
 </header>
@@ -124,23 +139,23 @@
 <main id="main">
   <div class="wrap">
     <div class="fm-recover" id="fm-recover" role="alert" hidden>
-      <p id="fm-recover-msg">화면에 잠깐 문제가 생겼어요. 적어 둔 이야기는 이 기기에 저장되어 있으니, 아래 ‘다시 그리기’를 누르면 대부분 바로 돌아옵니다.</p>
-      <button type="button" class="btn small" id="fm-recover-btn">다시 그리기</button>
-      <button type="button" class="fm-recover-x" id="fm-recover-x" aria-label="안내 닫기">✕</button>
+      <p id="fm-recover-msg" data-en="Something went wrong for a moment. Your stories are saved on this device, so pressing “Redraw” below usually brings them right back.">화면에 잠깐 문제가 생겼어요. 적어 둔 이야기는 이 기기에 저장되어 있으니, 아래 ‘다시 그리기’를 누르면 대부분 바로 돌아옵니다.</p>
+      <button type="button" class="btn small" id="fm-recover-btn" data-en="Redraw">다시 그리기</button>
+      <button type="button" class="fm-recover-x" id="fm-recover-x" aria-label="안내 닫기" data-en-aria-label="Close notice">✕</button>
     </div>
     <section class="tool-hero">
-      <p class="kicker">무료 · 로그인 없이 · 내 기기에서 만들고 저장</p>
+      <p class="kicker" data-en="Free · No sign-in · Built and saved on your device">무료 · 로그인 없이 · 내 기기에서 만들고 저장</p>
       <div class="fm-hero-title">
-        <img class="fm-hero-logo" src="assets/familymap-logo.png" alt="가족 역사 지도 로고" width="44" height="44">
-        <h1>리얼 가족 역사 지도 만들기</h1>
+        <img class="fm-hero-logo" src="assets/familymap-logo.png" alt="가족 역사 지도 로고" data-en-alt="Family History Map logo" width="44" height="44">
+        <h1 data-en="Real Family History Map">리얼 가족 역사 지도 만들기</h1>
       </div>
-      <p>가족의 이름, 살던 지역, 그해의 연도, 한 줄 사연을 적어 보세요. 연도 순서대로 지도 위에 번호가 찍히고, 한 곳에서 다른 곳으로 옮겨 간 길이 점선으로 이어집니다. 만든 지도는 그림 파일로 저장하거나 그대로 인쇄할 수 있고, 가족에게 보여 줄 <strong>동영상</strong>으로도 만들 수 있어요. 동영상은 가족 이야기를 <strong>한국어 목소리로 읽어 주며</strong> 만들어집니다.</p>
-      <p style="margin-top:8px">메모나 카카오톡에 <strong>번호를 매겨 적어 둔 가족 이야기</strong>가 있다면, 한 글자씩 다시 치지 않아도 됩니다. <strong>‘📋 번호 매긴 이야기 한 번에 붙여넣기’</strong>에 그대로 넣으면 연도와 지역을 알아서 찾아 지도로 만들어 드려요.</p>
+      <p data-en-html="Write down your family members’ names, the places they lived, the year, and a one-line story. Numbered markers appear on the map in year order, and the path between places is joined by a dotted line. You can save the finished map as an image, print it as it is, or turn it into a <strong>video</strong> to show your family. The video reads your family story aloud <strong>in Korean</strong>.">가족의 이름, 살던 지역, 그해의 연도, 한 줄 사연을 적어 보세요. 연도 순서대로 지도 위에 번호가 찍히고, 한 곳에서 다른 곳으로 옮겨 간 길이 점선으로 이어집니다. 만든 지도는 그림 파일로 저장하거나 그대로 인쇄할 수 있고, 가족에게 보여 줄 <strong>동영상</strong>으로도 만들 수 있어요. 동영상은 가족 이야기를 <strong>한국어 목소리로 읽어 주며</strong> 만들어집니다.</p>
+      <p style="margin-top:8px" data-en-html="If you already have a <strong>numbered family story</strong> in a memo or KakaoTalk, you don’t have to retype it. Paste it into <strong>“📋 Paste a numbered story all at once”</strong>, and the years and places are found for you to make the map.">메모나 카카오톡에 <strong>번호를 매겨 적어 둔 가족 이야기</strong>가 있다면, 한 글자씩 다시 치지 않아도 됩니다. <strong>‘📋 번호 매긴 이야기 한 번에 붙여넣기’</strong>에 그대로 넣으면 연도와 지역을 알아서 찾아 지도로 만들어 드려요.</p>
       <details class="fm-open-tip" id="fm-open-tip">
-        <summary>휴대폰 앱 안에서 열려서 저장·복사가 안 되나요? (크롬으로 여는 방법)</summary>
+        <summary data-en="Opened inside a phone app and can’t save or copy? (How to open in Chrome)">휴대폰 앱 안에서 열려서 저장·복사가 안 되나요? (크롬으로 여는 방법)</summary>
         <div>
-          <p>아래쪽 <strong>공유 버튼(📤)</strong>이나 <strong>‘이 페이지 주소 복사’</strong>를 눌러 주소를 복사한 뒤, <strong>크롬</strong>이나 <strong>삼성 인터넷</strong> 주소창에 붙여 넣어 여세요. 오른쪽 위에 <strong>⋮</strong> 메뉴가 있는 앱이라면 <strong>⋮ → ‘크롬/삼성 인터넷으로 열기’</strong>를 고르셔도 됩니다. (피클·라디오 앱처럼 ⋮ 메뉴가 없는 앱은 📤 공유 버튼을 쓰세요.)</p>
-          <p>PC 크롬에서 열면 이 화면에서 적은 이야기는 <strong>그 PC에만</strong> 저장돼요. 휴대폰에서 적은 글은 카카오톡 <strong>‘나에게 보내기’</strong>로 보낸 뒤 PC에서 복사해, 아래 <strong>‘📋 번호 매긴 이야기 한 번에 붙여넣기’</strong>에 넣으면 그대로 옮겨집니다.</p>
+          <p data-en-html="Press the <strong>share button (📤)</strong> below or <strong>“Copy this page address”</strong>, copy the address, and paste it into the address bar of <strong>Chrome</strong> or <strong>Samsung Internet</strong>. If your app has a <strong>⋮</strong> menu at the top right, you can choose <strong>⋮ → “Open in Chrome / Samsung Internet”</strong>. (For apps without a ⋮ menu, such as Pickle or Radio, use the 📤 share button.)">아래쪽 <strong>공유 버튼(📤)</strong>이나 <strong>‘이 페이지 주소 복사’</strong>를 눌러 주소를 복사한 뒤, <strong>크롬</strong>이나 <strong>삼성 인터넷</strong> 주소창에 붙여 넣어 여세요. 오른쪽 위에 <strong>⋮</strong> 메뉴가 있는 앱이라면 <strong>⋮ → ‘크롬/삼성 인터넷으로 열기’</strong>를 고르셔도 됩니다. (피클·라디오 앱처럼 ⋮ 메뉴가 없는 앱은 📤 공유 버튼을 쓰세요.)</p>
+          <p data-en-html="When opened in Chrome on a PC, the stories you write here are saved <strong>only on that PC</strong>. Text written on a phone can be sent to yourself with KakaoTalk <strong>“Send to me”</strong>, copied on the PC, and pasted into <strong>“📋 Paste a numbered story all at once”</strong> below to move it over as is.">PC 크롬에서 열면 이 화면에서 적은 이야기는 <strong>그 PC에만</strong> 저장돼요. 휴대폰에서 적은 글은 카카오톡 <strong>‘나에게 보내기’</strong>로 보낸 뒤 PC에서 복사해, 아래 <strong>‘📋 번호 매긴 이야기 한 번에 붙여넣기’</strong>에 넣으면 그대로 옮겨집니다.</p>
         </div>
       </details>
     </section>
@@ -148,126 +163,126 @@
     <div class="tool-layout">
       <!-- 입력 -->
       <section class="panel is-form" aria-labelledby="fm-form-title">
-        <h2 id="fm-form-title">1. 가족 이야기 넣기</h2>
-        <p class="panel-sub">이미 번호를 매겨 적어 둔 글이 있으면 <strong>한 번에 붙여넣기</strong>로, 없으면 아래 칸에 <strong>한 줄씩</strong> 적어 주세요. 한 사람이 여러 곳에 살았다면 곳마다 따로 넣습니다.</p>
+        <h2 id="fm-form-title" data-en="1. Add your family story">1. 가족 이야기 넣기</h2>
+        <p class="panel-sub" data-en-html="If you already have a numbered text, use <strong>Paste all at once</strong>. If not, fill in the boxes below <strong>one line at a time</strong>. If one person lived in several places, add each place separately.">이미 번호를 매겨 적어 둔 글이 있으면 <strong>한 번에 붙여넣기</strong>로, 없으면 아래 칸에 <strong>한 줄씩</strong> 적어 주세요. 한 사람이 여러 곳에 살았다면 곳마다 따로 넣습니다.</p>
 
         <!-- 번호 매긴 이야기 한 번에 붙여넣기 -->
         <section class="fm-paste" id="fm-paste" aria-labelledby="fm-paste-title">
-          <h3 id="fm-paste-title">📋 번호 매긴 이야기 한 번에 붙여넣기</h3>
-          <p class="fm-paste-lead">메모장·카카오톡·AI 대화에서 <strong>번호를 매겨 적은 글</strong>을 통째로 복사해 아래에 붙여 넣고 <strong>‘이야기 자동 불러오기’</strong>를 누르면, 연도와 지역을 알아서 찾아 지도에 카드로 만들어 드려요.</p>
+          <h3 id="fm-paste-title" data-en="📋 Paste a numbered story all at once">📋 번호 매긴 이야기 한 번에 붙여넣기</h3>
+          <p class="fm-paste-lead" data-en-html="Copy a <strong>numbered text</strong> from Notes, KakaoTalk, or an AI chat, paste it below, and press <strong>“Load stories automatically”</strong>. Years and places are found for you and turned into cards on the map.">메모장·카카오톡·AI 대화에서 <strong>번호를 매겨 적은 글</strong>을 통째로 복사해 아래에 붙여 넣고 <strong>‘이야기 자동 불러오기’</strong>를 누르면, 연도와 지역을 알아서 찾아 지도에 카드로 만들어 드려요.</p>
           <label class="field" style="margin-bottom:8px">
-            <span>붙여넣기 칸</span>
-            <textarea id="fm-paste-text" rows="7" spellcheck="false" placeholder="1. 1968 | 전남 화순 | 고향의 시작 | 아버지가 탄광에서 일하며 여덟 남매를 키우셨어요.&#10;2. 1975년 서울 도봉구 - 첫 집을 마련한 날&#10;   방학동 작은 아파트에 온 가족이 짐을 풀었어요.&#10;3) 1991 서울 노원구: 아이들과 살림을 꾸린 동네"></textarea>
-            <small>형식이 조금 달라도 괜찮아요. 연도(4자리)와 지역만 있으면 읽습니다. ‘전체 이야기 글자로 보기’로 복사한 글을 그대로 붙여 넣어도 됩니다.</small>
+            <span data-en="Paste box">붙여넣기 칸</span>
+            <textarea id="fm-paste-text" rows="7" spellcheck="false" data-en-placeholder="1. 1968 | 전남 화순 | Hometown beginnings | My father worked in the mines and raised eight siblings.&#10;2. 1975 | 서울 도봉구 - The day we got our first home&#10;   The whole family unpacked in a small apartment in Banghak-dong.&#10;3) 1991 | 서울 노원구: The neighborhood where I raised my children" placeholder="1. 1968 | 전남 화순 | 고향의 시작 | 아버지가 탄광에서 일하며 여덟 남매를 키우셨어요.&#10;2. 1975년 서울 도봉구 - 첫 집을 마련한 날&#10;   방학동 작은 아파트에 온 가족이 짐을 풀었어요.&#10;3) 1991 서울 노원구: 아이들과 살림을 꾸린 동네"></textarea>
+            <small data-en="The format doesn’t have to be exact. As long as there is a 4-digit year and a place, it will be read. Text copied with “View all stories as text” can also be pasted as is.">형식이 조금 달라도 괜찮아요. 연도(4자리)와 지역만 있으면 읽습니다. ‘전체 이야기 글자로 보기’로 복사한 글을 그대로 붙여 넣어도 됩니다.</small>
           </label>
           <p class="fm-paste-peek" id="fm-paste-peek" role="status" aria-live="polite">아직 붙여 넣은 글이 없어요.</p>
           <div class="row" style="margin-top:8px">
-            <button type="button" class="btn small" id="fm-paste-sample">예시 글 채우기</button>
-            <button type="button" class="btn small" id="fm-paste-clear">붙여넣기 칸 비우기</button>
+            <button type="button" class="btn small" id="fm-paste-sample" data-en="Fill with sample text">예시 글 채우기</button>
+            <button type="button" class="btn small" id="fm-paste-clear" data-en="Clear paste box">붙여넣기 칸 비우기</button>
           </div>
-          <button type="button" class="btn primary block" id="fm-paste-run" style="margin-top:10px">📋 이야기 자동 불러오기 (지도 만들기)</button>
-          <p class="fm-run-hint">지금 목록에 이야기가 있으면, 위 초록 단추는 <b>기존 목록 뒤에 이어 붙입니다</b>.</p>
+          <button type="button" class="btn primary block" id="fm-paste-run" style="margin-top:10px" data-en="📋 Load stories automatically (make the map)">📋 이야기 자동 불러오기 (지도 만들기)</button>
+          <p class="fm-run-hint" data-en-html="If there are already stories in the list, the green button above <b>adds after the existing list</b>.">지금 목록에 이야기가 있으면, 위 초록 단추는 <b>기존 목록 뒤에 이어 붙입니다</b>.</p>
           <div class="fm-wipe-zone">
-            <button type="button" class="btn fm-wipe" id="fm-paste-replace"><span class="fm-wipe-ico" aria-hidden="true">✨</span><span class="fm-wipe-txt">지금 목록 지우고 이 글로 새로 만들기</span><span class="fm-wipe-broom" aria-hidden="true">🧹</span></button>
+            <button type="button" class="btn fm-wipe" id="fm-paste-replace"><span class="fm-wipe-ico" aria-hidden="true">✨</span><span class="fm-wipe-txt" data-en="Clear the current list and make a fresh map from this text">지금 목록 지우고 이 글로 새로 만들기</span><span class="fm-wipe-broom" aria-hidden="true">🧹</span></button>
             <p class="fm-wipe-hint" id="fm-wipe-hint">지금 목록을 <b>모두 지우고</b> 붙여 넣은 글로 새로 만듭니다.</p>
           </div>
           <p class="status" id="fm-paste-status" role="status" aria-live="polite"></p>
-          <p class="fm-paste-hint">휴대폰에서 적은 글은 카카오톡 <strong>‘나에게 보내기’</strong>로 보낸 뒤 PC에서 복사해 붙여 넣으면 1초 만에 그대로 옮겨집니다. 같은 글을 두 번 누르면 같은 이야기가 또 들어가니, 한 번 넣은 글은 ‘붙여넣기 칸 비우기’로 지워 두세요.</p>
+          <p class="fm-paste-hint" data-en-html="Text written on a phone can be sent to yourself with KakaoTalk <strong>“Send to me”</strong>, copied on a PC, and pasted here to move it over in a second. Pressing the same text twice adds the same stories again, so clear the box with “Clear paste box” after loading once.">휴대폰에서 적은 글은 카카오톡 <strong>‘나에게 보내기’</strong>로 보낸 뒤 PC에서 복사해 붙여 넣으면 1초 만에 그대로 옮겨집니다. 같은 글을 두 번 누르면 같은 이야기가 또 들어가니, 한 번 넣은 글은 ‘붙여넣기 칸 비우기’로 지워 두세요.</p>
 
           <section class="fm-result" id="fm-paste-result" aria-labelledby="fm-paste-result-title" hidden>
             <div class="fm-result-head">
-              <h3 id="fm-paste-result-title">붙여넣은 글에서 읽은 이야기</h3>
-              <button type="button" class="fm-result-x" id="fm-paste-x" aria-label="닫기">✕</button>
+              <h3 id="fm-paste-result-title" data-en="Stories read from your pasted text">붙여넣은 글에서 읽은 이야기</h3>
+              <button type="button" class="fm-result-x" id="fm-paste-x" aria-label="닫기" data-en-aria-label="Close">✕</button>
             </div>
             <p class="fm-result-status" id="fm-paste-result-status" role="status" aria-live="polite"></p>
             <ol class="fm-paste-list" id="fm-paste-list"></ol>
             <div class="fm-result-btns">
-              <button type="button" class="btn small" id="fm-paste-undo">방금 넣은 것 되돌리기</button>
-              <button type="button" class="btn small" id="fm-paste-close">닫기</button>
+              <button type="button" class="btn small" id="fm-paste-undo" data-en="Undo what was just added">방금 넣은 것 되돌리기</button>
+              <button type="button" class="btn small" id="fm-paste-close" data-en="Close">닫기</button>
             </div>
             <p class="fm-result-note" id="fm-paste-skipped"></p>
           </section>
         </section>
 
-        <p class="fm-or">— 또는 아래 칸에 <strong>한 줄씩</strong> 직접 넣기 —</p>
+        <p class="fm-or" data-en-html="— or enter <strong>one line at a time</strong> below —">— 또는 아래 칸에 <strong>한 줄씩</strong> 직접 넣기 —</p>
 
         <div class="fm-edit-banner" id="fm-edit-banner" hidden>
-          <p><strong>‘<span id="fm-edit-what"></span>’</strong> 이야기를 고치는 중이에요. 내용을 고친 뒤 <strong>‘수정 저장하기’</strong>를 눌러 주세요.</p>
-          <button type="button" class="btn small" id="fm-edit-cancel">수정 취소</button>
+          <p><strong data-en-html="You are editing the story “<span id=&quot;fm-edit-what&quot;></span>”.">‘<span id="fm-edit-what"></span>’ 이야기를 고치는 중이에요.</strong> <span data-en-html="After fixing it, press <strong>“Save changes”</strong>.">내용을 고친 뒤 <strong>‘수정 저장하기’</strong>를 눌러 주세요.</span></p>
+          <button type="button" class="btn small" id="fm-edit-cancel" data-en="Cancel edit">수정 취소</button>
         </div>
 
         <form id="fm-form" autocomplete="off">
           <label class="field">
-            <span>가족 이름 또는 별명</span>
-            <input type="text" id="fm-name" maxlength="20" placeholder="예: 할머니, 아버지, 나">
+            <span data-en="Family member or nickname">가족 이름 또는 별명</span>
+            <input type="text" id="fm-name" maxlength="20" placeholder="예: 할머니, 아버지, 나" data-en-placeholder="e.g. Grandmother, Dad, Me">
           </label>
 
           <label class="field">
-            <span>지역</span>
-            <input type="text" id="fm-place" list="fm-places" maxlength="40" placeholder="예: 전남 화순, 서울 도봉구, 오사카">
-            <small>목록에서 고르면 지도 위치가 바로 잡혀요. 목록에 없는 곳은 이름을 그대로 적으면 찾아봅니다.</small>
+            <span data-en="Place">지역</span>
+            <input type="text" id="fm-place" list="fm-places" maxlength="40" placeholder="예: 전남 화순, 서울 도봉구, 오사카" data-en-placeholder="e.g. Hwasun, Jeonnam / Seoul, Korea / Osaka, Japan">
+            <small data-en="Pick from the list and the map location is set right away. If a place is not in the list, type its name and it will be looked up.">목록에서 고르면 지도 위치가 바로 잡혀요. 목록에 없는 곳은 이름을 그대로 적으면 찾아봅니다.</small>
           </label>
           <datalist id="fm-places"></datalist>
 
           <div class="row">
             <label class="field">
-              <span>연도</span>
-              <input type="number" id="fm-year" min="1800" max="2100" step="1" placeholder="예: 1962">
+              <span data-en="Year">연도</span>
+              <input type="number" id="fm-year" min="1800" max="2100" step="1" placeholder="예: 1962" data-en-placeholder="e.g. 1962">
             </label>
             <label class="field">
-              <span>연도가 기억 안 나면</span>
-              <button type="button" class="btn small block" id="fm-year-near">올해로 채우기</button>
+              <span data-en="Don’t remember the year?">연도가 기억 안 나면</span>
+              <button type="button" class="btn small block" id="fm-year-near" data-en="Use this year">올해로 채우기</button>
             </label>
           </div>
 
           <label class="field">
-            <span>한 줄 사연 (선택)</span>
-            <textarea id="fm-story" maxlength="200" placeholder="예: 열여덟 살에 무명을 짜며 살림을 꾸렸어요."></textarea>
+            <span data-en="One-line story (optional)">한 줄 사연 (선택)</span>
+            <textarea id="fm-story" maxlength="200" placeholder="예: 열여덟 살에 무명을 짜며 살림을 꾸렸어요." data-en-placeholder="e.g. At eighteen she wove cotton cloth and kept the household going."></textarea>
           </label>
 
           <button type="submit" class="btn primary block" id="fm-add">지도에 추가하기</button>
           <p class="status" id="fm-status" role="status" aria-live="polite"></p>
         </form>
 
-        <div class="hint">
+        <div class="hint" data-en-html="<strong>New here?</strong> Load the sample first to see how it looks.">
           <strong>처음이세요?</strong> 예시를 먼저 불러 와서 어떻게 나오는지 보세요.
         </div>
         <div class="row" style="margin-top:12px">
-          <button type="button" class="btn small" id="fm-sample">예시 불러오기</button>
-          <button type="button" class="btn small fm-clear-btn" id="fm-clear">🧹 모두 지우기</button>
+          <button type="button" class="btn small" id="fm-sample" data-en="Load sample">예시 불러오기</button>
+          <button type="button" class="btn small fm-clear-btn" id="fm-clear" data-en="🧹 Clear all">🧹 모두 지우기</button>
         </div>
         <p class="fm-saved" id="fm-saved" role="status" aria-live="polite">이 기기에 자동 저장됩니다.</p>
         <div class="row" style="margin-top:10px">
-          <button type="button" class="btn small" id="fm-backup">백업 파일로 저장</button>
-          <button type="button" class="btn small" id="fm-restore">백업 불러오기</button>
+          <button type="button" class="btn small" id="fm-backup" data-en="Save backup file">백업 파일로 저장</button>
+          <button type="button" class="btn small" id="fm-restore" data-en="Load backup">백업 불러오기</button>
         </div>
-        <button type="button" class="btn small block" id="fm-textview" style="margin-top:8px">전체 이야기 글자로 보기</button>
+        <button type="button" class="btn small block" id="fm-textview" style="margin-top:8px" data-en="View all stories as text">전체 이야기 글자로 보기</button>
 
         <!-- 글자 결과: 모달 대신 이 자리에 -->
         <section class="fm-result" id="fm-text-result" aria-labelledby="fm-text-title" hidden>
           <div class="fm-result-head">
-            <h3 id="fm-text-title">이야기 전부 글자로</h3>
-            <button type="button" class="fm-result-x" id="fm-text-x" aria-label="닫기">✕</button>
+            <h3 id="fm-text-title" data-en="All stories as text">이야기 전부 글자로</h3>
+            <button type="button" class="fm-result-x" id="fm-text-x" aria-label="닫기" data-en-aria-label="Close">✕</button>
           </div>
-          <p class="fm-result-note">아래 글자를 길게 눌러 복사하면 메모·카카오톡·메일 어디에든 붙여 넣어 보관할 수 있어요.</p>
+          <p class="fm-result-note" data-en="Press and hold the text below to copy it, then paste it into a memo, KakaoTalk, or an email to keep it.">아래 글자를 길게 눌러 복사하면 메모·카카오톡·메일 어디에든 붙여 넣어 보관할 수 있어요.</p>
           <div class="fm-result-btns">
-            <button type="button" class="btn small primary" id="fm-text-copy">전체 복사</button>
-            <button type="button" class="btn small" id="fm-text-close">닫기</button>
+            <button type="button" class="btn small primary" id="fm-text-copy" data-en="Copy all">전체 복사</button>
+            <button type="button" class="btn small" id="fm-text-close" data-en="Close">닫기</button>
           </div>
-          <textarea id="fm-text-body" class="fm-text-body" readonly aria-label="가족 이야기 전체 글자"></textarea>
+          <textarea id="fm-text-body" class="fm-text-body" readonly aria-label="가족 이야기 전체 글자" data-en-aria-label="All family stories as text"></textarea>
           <p class="fm-result-status" id="fm-text-note" role="status" aria-live="polite"></p>
         </section>
         <input type="file" id="fm-restore-file" accept=".json,application/json" hidden>
-        <p class="hint">적은 내용은 내 브라우저(이 기기)에만 저장됩니다. 서버로 보내지 않아요. 화면을 새로 고치거나 앱을 다시 열어도 그대로 남아 있어요. 휴대폰을 바꾸거나 앱을 지우기 전에는 <strong>‘백업 파일로 저장’</strong>을 눌러 두세요.</p>
+        <p class="hint" data-en-html="Everything you write is saved only in your browser (on this device). It is not sent to a server. Your stories stay even if you refresh the page or reopen the app. Before changing phones or deleting the app, press <strong>“Save backup file”</strong>.">적은 내용은 내 브라우저(이 기기)에만 저장됩니다. 서버로 보내지 않아요. 화면을 새로 고치거나 앱을 다시 열어도 그대로 남아 있어요. 휴대폰을 바꾸거나 앱을 지우기 전에는 <strong>‘백업 파일로 저장’</strong>을 눌러 두세요.</p>
       </section>
 
       <!-- 지도 -->
       <section class="panel" aria-labelledby="fm-map-title">
-        <h2 id="fm-map-title">2. 지도에서 길을 따라가 보기</h2>
+        <h2 id="fm-map-title" data-en="2. Follow the journey on the map">2. 지도에서 길을 따라가 보기</h2>
         <p class="panel-sub" id="fm-count">아직 넣은 이야기가 없어요.</p>
         <div class="map-holder" id="fm-holder">
-          <div id="fm-map" role="application" aria-label="가족 이동 경로 지도"></div>
-          <svg id="fm-svg" class="map-fallback" viewBox="0 0 800 900" role="img" aria-label="가족 이동 경로 약식 지도" hidden></svg>
+          <div id="fm-map" role="application" aria-label="가족 이동 경로 지도" data-en-aria-label="Family journey map"></div>
+          <svg id="fm-svg" class="map-fallback" viewBox="0 0 800 900" role="img" aria-label="가족 이동 경로 약식 지도" data-en-aria-label="Simplified family journey map" hidden></svg>
           <div class="fm-scope" id="fm-scope" hidden>
             <span class="fm-scope-txt" id="fm-scope-txt"></span>
             <button type="button" class="fm-scope-btn" id="fm-scope-btn">전국 보기</button>
@@ -275,16 +290,16 @@
         </div>
         <div class="map-tools">
           <button type="button" class="btn primary" id="fm-play">▶ 이야기 재생</button>
-          <button type="button" class="btn" id="fm-stop" disabled>■ 멈춤</button>
-          <button type="button" class="btn" id="fm-image">그림 파일로 저장</button>
+          <button type="button" class="btn" id="fm-stop" disabled data-en="■ Stop">■ 멈춤</button>
+          <button type="button" class="btn" id="fm-image" data-en="Save as image">그림 파일로 저장</button>
           <button type="button" class="btn" id="fm-video">🎬 동영상으로 저장</button>
-          <button type="button" class="btn" id="fm-print">인쇄하기</button>
+          <button type="button" class="btn" id="fm-print" data-en="Print">인쇄하기</button>
         </div>
         <label class="fm-video-voice" id="fm-video-voice-label" for="fm-video-voice">
           <input type="checkbox" id="fm-video-voice" checked>
-          <span>🎙️ 동영상에 <b>목소리 해설</b> 넣기 — 가족 이야기를 한국어 목소리로 읽어 주고, 그 소리를 영상에 그대로 담습니다. (인터넷이 필요해요)</span>
+          <span data-en-html="🎙️ Add a <b>voice narration</b> to the video — your family story is read aloud in Korean and the sound is recorded into the video. (Internet required)">🎙️ 동영상에 <b>목소리 해설</b> 넣기 — 가족 이야기를 한국어 목소리로 읽어 주고, 그 소리를 영상에 그대로 담습니다. (인터넷이 필요해요)</span>
         </label>
-        <p class="fm-version" id="fm-version">화면판 v2026-12-02 · 08:40 갱신 (가까운 지역은 그 지역만 크게 자동 확대 · 지도 위 범위 표시와 전국 보기 · 목소리 해설이 들어간 동영상)</p>
+        <p class="fm-version" id="fm-version" data-en="Screen v2026-12-02 · updated 08:40 (auto-zoom for nearby places · range label and full-Korea view · videos with voice narration)">화면판 v2026-12-02 · 08:40 갱신 (가까운 지역은 그 지역만 크게 자동 확대 · 지도 위 범위 표시와 전국 보기 · 목소리 해설이 들어간 동영상)</p>
 
         <div class="fm-video-progress" id="fm-video-progress" hidden>
           <div class="fm-video-bar" aria-hidden="true"><span id="fm-video-fill"></span></div>
@@ -294,24 +309,24 @@
         <!-- 그림 결과: 모달·오버레이 없이 이 자리에 그대로 -->
         <section class="fm-result" id="fm-save-result" aria-labelledby="fm-save-title" hidden>
           <div class="fm-result-head">
-            <h3 id="fm-save-title">그림이 완성됐어요</h3>
-            <button type="button" class="fm-result-x" id="fm-save-x" aria-label="결과 닫기">✕</button>
+            <h3 id="fm-save-title" data-en="Your image is ready">그림이 완성됐어요</h3>
+            <button type="button" class="fm-result-x" id="fm-save-x" aria-label="결과 닫기" data-en-aria-label="Close result">✕</button>
           </div>
           <p class="fm-result-status" id="fm-save-status" role="status" aria-live="polite"></p>
-          <div class="fm-result-inapp" id="fm-save-inapp" hidden>
+          <div class="fm-result-inapp" id="fm-save-inapp" hidden data-en-html="<strong>Download buttons are blocked in the in-app browser you are using.</strong> Press and hold the image below for <b>2 seconds</b> to save it, or copy the address with the <b>share button (📤) below</b> or <b>“Copy this page address”</b> and open it in <b>Chrome / Samsung Internet</b>. If your app has a <b>⋮ menu at the top right</b>, you can choose ⋮ → <b>“Open in Chrome / Samsung Internet”</b>.">
             <strong>지금 열린 앱 안 브라우저에서는 파일 다운로드 버튼이 막혀 있어요.</strong>
             아래 그림을 <b>2초 길게 눌러</b> 저장하거나, <b>아래쪽 공유 버튼(📤)</b>·<b>‘이 페이지 주소 복사’</b>로 주소를 복사해 <b>크롬/삼성 인터넷</b>에서 열어 주세요. <b>오른쪽 위 메뉴(⋮)</b>가 있는 앱이면 ⋮ → <b>‘크롬/삼성 인터넷으로 열기’</b>를 고르셔도 됩니다.
           </div>
           <div class="fm-result-btns">
-            <button type="button" class="btn small primary" id="fm-save-retry">한 번 더 저장</button>
-            <button type="button" class="btn small" id="fm-save-share" hidden>사진첩에 저장·공유</button>
+            <button type="button" class="btn small primary" id="fm-save-retry" data-en="Save again">한 번 더 저장</button>
+            <button type="button" class="btn small" id="fm-save-share" hidden data-en="Save / share to Photos">사진첩에 저장·공유</button>
             <button type="button" class="btn small" id="fm-save-big">그림만 크게 보기</button>
-            <a class="btn small" id="fm-save-open" target="_blank" rel="noopener">새 창에서 열기</a>
-            <button type="button" class="btn small" id="fm-save-close">닫기</button>
+            <a class="btn small" id="fm-save-open" target="_blank" rel="noopener" data-en="Open in new window">새 창에서 열기</a>
+            <button type="button" class="btn small" id="fm-save-close" data-en="Close">닫기</button>
           </div>
-          <div class="fm-result-imgbox"><img id="fm-save-img" alt="가족 역사 지도 그림 미리보기"></div>
-          <p class="fm-result-hint">그림을 <b>2초 길게</b> 누르면 ‘이미지 저장’ 메뉴가 떠요. 그 메뉴가 없으면 아래쪽 <b>공유 버튼(📤)</b>·<b>‘이 페이지 주소 복사’</b>로 주소를 복사해 크롬/삼성 인터넷에서 열거나, 오른쪽 위 ⋮ → ‘크롬/삼성 인터넷으로 열기’를 골라 주세요.
-            <button type="button" class="fm-linkbtn" id="fm-save-helpbtn">저장이 안 될 때 안내 보기</button>
+          <div class="fm-result-imgbox"><img id="fm-save-img" alt="가족 역사 지도 그림 미리보기" data-en-alt="Preview of your family history map image"></div>
+          <p class="fm-result-hint"><span data-en-html="Press and hold the image for <b>2 seconds</b> and the “Save image” menu appears. If it doesn’t, copy the address with the <b>share button (📤)</b> or <b>“Copy this page address”</b> and open it in Chrome / Samsung Internet, or use the ⋮ menu at the top right → “Open in Chrome / Samsung Internet”.">그림을 <b>2초 길게</b> 누르면 ‘이미지 저장’ 메뉴가 떠요. 그 메뉴가 없으면 아래쪽 <b>공유 버튼(📤)</b>·<b>‘이 페이지 주소 복사’</b>로 주소를 복사해 크롬/삼성 인터넷에서 열거나, 오른쪽 위 ⋮ → ‘크롬/삼성 인터넷으로 열기’를 골라 주세요.</span>
+            <button type="button" class="fm-linkbtn" id="fm-save-helpbtn" data-en="Show saving help">저장이 안 될 때 안내 보기</button>
           </p>
           <p class="fm-result-note" id="fm-save-note"></p>
         </section>
@@ -319,22 +334,22 @@
         <!-- 동영상 결과 -->
         <section class="fm-result" id="fm-video-result" aria-labelledby="fm-video-title" hidden>
           <div class="fm-result-head">
-            <h3 id="fm-video-title">동영상이 완성됐어요</h3>
-            <button type="button" class="fm-result-x" id="fm-video-x" aria-label="결과 닫기">✕</button>
+            <h3 id="fm-video-title" data-en="Your video is ready">동영상이 완성됐어요</h3>
+            <button type="button" class="fm-result-x" id="fm-video-x" aria-label="결과 닫기" data-en-aria-label="Close result">✕</button>
           </div>
           <p class="fm-result-status" id="fm-video-status" role="status" aria-live="polite"></p>
-          <div class="fm-result-inapp" id="fm-video-inapp" hidden>
+          <div class="fm-result-inapp" id="fm-video-inapp" hidden data-en-html="<strong>Download buttons are blocked in the in-app browser you are using.</strong> Press and hold the video below to save it, or copy the address with the <b>share button (📤) below</b> or <b>“Copy this page address”</b> and open it in <b>Chrome / Samsung Internet</b>. If your app has a <b>⋮ menu at the top right</b>, you can choose ⋮ → <b>“Open in Chrome / Samsung Internet”</b>.">
             <strong>지금 열린 앱 안 브라우저에서는 파일 다운로드 버튼이 막혀 있어요.</strong>
             아래 영상을 <b>길게 눌러</b> 저장하거나, <b>아래쪽 공유 버튼(📤)</b>·<b>‘이 페이지 주소 복사’</b>로 주소를 복사해 <b>크롬/삼성 인터넷</b>에서 열어 주세요. <b>오른쪽 위 메뉴(⋮)</b>가 있는 앱이면 ⋮ → <b>‘크롬/삼성 인터넷으로 열기’</b>를 고르셔도 됩니다.
           </div>
           <div class="fm-result-btns">
-            <button type="button" class="btn small primary" id="fm-video-retry">한 번 더 저장</button>
-            <button type="button" class="btn small" id="fm-video-share" hidden>영상 저장·공유</button>
-            <a class="btn small" id="fm-video-open" target="_blank" rel="noopener">새 창에서 열기</a>
-            <button type="button" class="btn small" id="fm-video-close">닫기</button>
+            <button type="button" class="btn small primary" id="fm-video-retry" data-en="Save again">한 번 더 저장</button>
+            <button type="button" class="btn small" id="fm-video-share" hidden data-en="Save / share video">영상 저장·공유</button>
+            <a class="btn small" id="fm-video-open" target="_blank" rel="noopener" data-en="Open in new window">새 창에서 열기</a>
+            <button type="button" class="btn small" id="fm-video-close" data-en="Close">닫기</button>
           </div>
           <div class="fm-result-imgbox"><video id="fm-video-el" controls playsinline preload="metadata"></video></div>
-          <p class="fm-result-hint">영상이 안 내려받아지면 <b>영상 저장·공유</b>를 누르거나, 아래쪽 <b>공유 버튼(📤)</b>·<b>‘이 페이지 주소 복사’</b>로 주소를 복사해 크롬/삼성 인터넷에서 열어 주세요. 오른쪽 위 ⋮ → ‘크롬/삼성 인터넷으로 열기’도 됩니다.</p>
+          <p class="fm-result-hint" data-en-html="If the video doesn’t download, press <b>Save / share video</b>, or copy the address with the <b>share button (📤)</b> or <b>“Copy this page address”</b> and open it in Chrome / Samsung Internet. You can also use ⋮ → “Open in Chrome / Samsung Internet”.">영상이 안 내려받아지면 <b>영상 저장·공유</b>를 누르거나, 아래쪽 <b>공유 버튼(📤)</b>·<b>‘이 페이지 주소 복사’</b>로 주소를 복사해 크롬/삼성 인터넷에서 열어 주세요. 오른쪽 위 ⋮ → ‘크롬/삼성 인터넷으로 열기’도 됩니다.</p>
           <p class="fm-result-note" id="fm-video-note"></p>
         </section>
 
@@ -347,38 +362,38 @@
           <div class="fm-progress" aria-hidden="true"><span id="fm-progress-bar"></span></div>
           <p class="fm-player-story" id="fm-player-story" aria-live="polite"></p>
           <div class="fm-player-tools">
-            <button type="button" class="btn small" id="fm-prev">← 이전</button>
-            <button type="button" class="btn small primary" id="fm-next">다음 →</button>
-            <button type="button" class="btn small" id="fm-stop2">■ 멈춤</button>
+            <button type="button" class="btn small" id="fm-prev" data-en="← Prev">← 이전</button>
+            <button type="button" class="btn small primary" id="fm-next" data-en="Next →">다음 →</button>
+            <button type="button" class="btn small" id="fm-stop2" data-en="■ Stop">■ 멈춤</button>
             <button type="button" class="btn small" id="fm-voice" aria-pressed="true">🔊 목소리 켜짐</button>
           </div>
           <p class="fm-player-note" id="fm-player-note"></p>
         </div>
 
         <p class="status map-status" id="fm-map-status" role="status" aria-live="polite"></p>
-        <p class="map-legend">번호는 연도가 이른 순서입니다. 점선은 가족이 옮겨 간 길이에요.</p>
+        <p class="map-legend" data-en="Numbers go in order of the earliest year. The dotted line is the path your family moved along.">번호는 연도가 이른 순서입니다. 점선은 가족이 옮겨 간 길이에요.</p>
       </section>
     </div>
 
     <section class="timeline" aria-labelledby="fm-list-title">
-      <h2 id="fm-list-title">3. 카드로 다시 읽기</h2>
+      <h2 id="fm-list-title" data-en="3. Read again as cards">3. 카드로 다시 읽기</h2>
       <ul class="tl-list" id="fm-list"></ul>
-      <p class="tl-empty" id="fm-empty">왼쪽에서 첫 이야기를 넣으면 여기에 카드가 쌓입니다.</p>
+      <p class="tl-empty" id="fm-empty" data-en="Add your first story on the left, and cards will stack up here.">왼쪽에서 첫 이야기를 넣으면 여기에 카드가 쌓입니다.</p>
     </section>
 
-    <p class="tool-note">지도 타일은 OpenStreetMap을 씁니다. 인터넷이 느리거나 막혀 있으면 약식 지도로 대신 보여 줍니다. <a href="index.html">AI봄 홈으로</a> · <a href="privacy.html">무료 이용·데이터 안내</a></p>
+    <p class="tool-note" data-en-html="Map tiles come from OpenStreetMap. If the internet is slow or blocked, a simplified map is shown instead. <a href=&quot;index.html&quot;>AI봄 Home</a> · <a href=&quot;privacy.html&quot;>Free use &amp; data guide</a>">지도 타일은 OpenStreetMap을 씁니다. 인터넷이 느리거나 막혀 있으면 약식 지도로 대신 보여 줍니다. <a href="index.html">AI봄 홈으로</a> · <a href="privacy.html">무료 이용·데이터 안내</a></p>
   </div>
 </main>
 
 <footer class="site-foot">
   <div class="wrap foot-row">
-    <strong>AI봄 · 배움의 봄이 오다.</strong>
+    <strong data-en="AI봄 · A spring of learning arrives.">AI봄 · 배움의 봄이 오다.</strong>
     <span>대표 유순미</span>
     <a href="tel:01023748916">010-2374-8916</a>
     <a href="mailto:mubich@hanmail.net">mubich@hanmail.net</a>
-    <a href="privacy.html">무료 이용·데이터 안내</a>
+    <a href="privacy.html" data-en="Free use &amp; data guide">무료 이용·데이터 안내</a>
   </div>
-  <p class="wrap fm-version">가족 역사 지도 · 화면판 v2026-12-02 · 08:40 갱신 · 번호 매긴 이야기 한 번에 붙여넣기 · 줄로 나뉜 이름·연도·지역도 읽기 · 가까운 지역은 그 지역만 크게 보여 주는 판</p>
+  <p class="wrap fm-version" data-en="Family History Map · Screen v2026-12-02 · updated 08:40 · paste a numbered story all at once · reads names, years and places line by line · zooms in on nearby places">가족 역사 지도 · 화면판 v2026-12-02 · 08:40 갱신 · 번호 매긴 이야기 한 번에 붙여넣기 · 줄로 나뉜 이름·연도·지역도 읽기 · 가까운 지역은 그 지역만 크게 보여 주는 판</p>
 </footer>
 
 <script>
@@ -553,6 +568,7 @@
   var VOICE_STORE = 'aibom.familyMap.voice';
   var entries = [];
   var map = null, markerLayer = null, pathLine = null, markerIndex = [];
+  var tileLayerRef = null, mapAttrib = '';
   var mapReady = false;
   var svgPins = {};
   var playing = false, playTimer = null, playIndex = 0, sorted = [];
@@ -563,6 +579,13 @@
   try { if (localStorage.getItem(VOICE_STORE) === '0') voiceOn = false; } catch (e) { voiceOn = canSpeak; }
   var lastSavedAt = 0;
   var draftEditingId = null;
+
+  /* ---------- 언어 (KO | EN) ----------
+     화면에 보이는 안내 문구만 바꿉니다. 사용자가 적은 가족 이름·지역·사연(entries/cards)은
+     번역하거나 바꾸지 않습니다. 기존 저장 키(STORE 등)도 그대로입니다. */
+  var LANG_STORE = 'aibom.familyMap.lang';
+  var lang = 'ko';
+  function L(ko, en) { return lang === 'en' ? en : ko; }
 
   /* 앱 안 브라우저 안내에 함께 붙이는 말 (⋮ 메뉴가 없는 앱도 있으므로 📤 길을 먼저 말한다) */
   var OPEN_TIP = '아래쪽 공유 버튼(📤)이나 ‘이 페이지 주소 복사’로 주소를 복사해 크롬/삼성 인터넷에서 열어 주세요. ⋮ 메뉴가 있는 앱이면 ⋮ → ‘크롬/삼성 인터넷으로 열기’를 고르셔도 됩니다.';
@@ -656,11 +679,12 @@
     var hm = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
     if (ok === false) {
       el.className = 'fm-saved is-warn';
-      el.textContent = '이 브라우저에는 저장이 막혀 있어요. 들아가기 전에 ‘백업 파일로 저장’을 눌러 주세요.';
+      el.textContent = L('이 브라우저에는 저장이 막혀 있어요. 들아가기 전에 ‘백업 파일로 저장’을 눌러 주세요.', 'Saving is blocked in this browser. Before you leave, press “Save backup file”.');
       return;
     }
     el.className = 'fm-saved';
-    el.textContent = '이 기기에 자동 저장됨 · ' + entries.length + '개 · ' + hm;
+    el.textContent = L('이 기기에 자동 저장됨 · ' + entries.length + '개 · ' + hm,
+      'Saved on this device · ' + entries.length + (entries.length === 1 ? ' story · ' : ' stories · ') + hm);
   }
 
   function saveDraft() {
@@ -754,40 +778,40 @@
   function addEntry(ev) {
     if (ev) ev.preventDefault();
     var f = readForm();
-    if (!f.place) { setStatus('지역을 적어 주세요. 예: 전남 화순, 서울 도봉구', true); $('fm-place').focus(); return; }
-    if (!f.year || f.year < 1800 || f.year > 2100) { setStatus('연도를 4자리로 적어 주세요. 예: 1962', true); $('fm-year').focus(); return; }
+    if (!f.place) { setStatus(L('지역을 적어 주세요. 예: 전남 화순, 서울 도봉구', 'Please enter a place. e.g. Hwasun, Jeonnam / Seoul, Dobong-gu'), true); $('fm-place').focus(); return; }
+    if (!f.year || f.year < 1800 || f.year > 2100) { setStatus(L('연도를 4자리로 적어 주세요. 예: 1962', 'Please enter a 4-digit year. e.g. 1962'), true); $('fm-year').focus(); return; }
 
     var editing = editingId;
     var key = findPlace(f.place);
     if (key) {
       var c = PLACES[key];
-      if (editing) { applyEdit(key, f, c[0], c[1]); setStatus('고친 내용을 저장했어요. 지도와 카드에 바로 보입니다.'); }
-      else { pushEntry(f.name, key, f.year, f.story, c[0], c[1]); setStatus('“' + key + '” 위치로 추가했어요.'); }
+      if (editing) { applyEdit(key, f, c[0], c[1]); setStatus(L('고친 내용을 저장했어요. 지도와 카드에 바로 보입니다.', 'Saved your changes. They show on the map and cards right away.')); }
+      else { pushEntry(f.name, key, f.year, f.story, c[0], c[1]); setStatus(L('“' + key + '” 위치로 추가했어요.', 'Added at “' + key + '”.')); }
       return;
     }
 
     // 목록에 없는 곳: 인터넷 지도에서 한 번 찾아봅니다.
-    setStatus('목록에 없는 지역이라 지도에서 위치를 찾아보는 중이에요…');
+    setStatus(L('목록에 없는 지역이라 지도에서 위치를 찾아보는 중이에요…', 'This place is not in the list, so we are looking up its location on the map…'));
     var btn = $('fm-add');
     btn.disabled = true;
     lookupOnline(f.place).then(function (hit) {
       btn.disabled = false;
       if (hit) {
-        if (editing) { applyEdit(f.place, f, hit[0], hit[1]); setStatus('“' + f.place + '” 위치로 고쳤어요.'); }
-        else { pushEntry(f.name, f.place, f.year, f.story, hit[0], hit[1]); setStatus('“' + f.place + '” 위치를 찾아 추가했어요.'); }
+        if (editing) { applyEdit(f.place, f, hit[0], hit[1]); setStatus(L('“' + f.place + '” 위치로 고쳤어요.', 'Updated the location to “' + f.place + '”.')); }
+        else { pushEntry(f.name, f.place, f.year, f.story, hit[0], hit[1]); setStatus(L('“' + f.place + '” 위치를 찾아 추가했어요.', 'Found “' + f.place + '” and added it.')); }
       } else {
-        if (editing) { applyEdit(f.place, f, null, null); setStatus('고친 내용은 저장했지만 지도 위치는 찾지 못했어요.', true); }
+        if (editing) { applyEdit(f.place, f, null, null); setStatus(L('고친 내용은 저장했지만 지도 위치는 찾지 못했어요.', 'Your changes are saved, but the map location could not be found.'), true); }
         else {
           pushEntry(f.name, f.place, f.year, f.story, null, null);
-          setStatus('이야기는 추가했지만 지도 위치는 찾지 못했어요. 다른 이름으로 적으면 찾을 수 있어요.', true);
+          setStatus(L('이야기는 추가했지만 지도 위치는 찾지 못했어요. 다른 이름으로 적으면 찾을 수 있어요.', 'The story was added, but its map location could not be found. Try another name to find it.'), true);
         }
       }
     }).catch(function () {
       btn.disabled = false;
-      if (editing) { applyEdit(f.place, f, null, null); setStatus('고친 내용은 저장했지만 지도 위치는 찾지 못했어요.', true); }
+      if (editing) { applyEdit(f.place, f, null, null); setStatus(L('고친 내용은 저장했지만 지도 위치는 찾지 못했어요.', 'Your changes are saved, but the map location could not be found.'), true); }
       else {
         pushEntry(f.name, f.place, f.year, f.story, null, null);
-        setStatus('이야기는 추가했지만 지도 위치는 찾지 못했어요. 예: “전남 화순”처럼 도를 함께 적어 보세요.', true);
+        setStatus(L('이야기는 추가했지만 지도 위치는 찾지 못했어요. 예: “전남 화순”처럼 도를 함께 적어 보세요.', 'The story was added, but its map location could not be found. Try including the province, e.g. “Hwasun, Jeonnam”.'), true);
       }
     });
   }
@@ -797,7 +821,7 @@
     for (var i = 0; i < entries.length; i++) {
       if (entries[i].id === editingId) { e = entries[i]; break; }
     }
-    if (!e) { endEdit(); render(); setStatus('고치던 이야기를 찾지 못했어요. 다시 눌러 주세요.', true); return; }
+    if (!e) { endEdit(); render(); setStatus(L('고치던 이야기를 찾지 못했어요. 다시 눌러 주세요.', 'Couldn’t find the story you were editing. Please press again.'), true); return; }
     e.name = f.name;
     e.place = placeLabel;
     e.year = f.year;
@@ -817,8 +841,8 @@
     $('fm-year').value = e.year || '';
     $('fm-story').value = e.story || '';
     $('fm-edit-banner').hidden = false;
-    $('fm-edit-what').textContent = fmEntryTitle(e) + ' · ' + e.year + '년 · ' + e.place;
-    $('fm-add').textContent = '수정 저장하기';
+    $('fm-edit-what').textContent = fmEntryTitle(e) + ' · ' + e.year + L('년', '') + ' · ' + e.place;
+    $('fm-add').textContent = L('수정 저장하기', 'Save changes');
     if (quiet) return;
     var panel = document.querySelector('.panel.is-form');
     if (panel) {
@@ -826,7 +850,7 @@
         try { panel.scrollIntoView(true); } catch (e2) {}
       }
     }
-    setStatus('고칠 내용을 아래에 적어 두었어요. 고친 뒤 ‘수정 저장하기’를 눌러 주세요.');
+    setStatus(L('고칠 내용을 아래에 적어 두었어요. 고친 뒤 ‘수정 저장하기’를 눌러 주세요.', 'The story is filled in below. Fix it, then press “Save changes”.'));
     try { $('fm-name').focus(); } catch (err) {}
   }
 
@@ -835,7 +859,7 @@
     var banner = $('fm-edit-banner');
     if (banner) banner.hidden = true;
     var btn = $('fm-add');
-    if (btn) btn.textContent = '지도에 추가하기';
+    if (btn) btn.textContent = L('지도에 추가하기', 'Add to map');
     $('fm-name').value = '';
     $('fm-place').value = '';
     $('fm-year').value = '';
@@ -911,10 +935,11 @@
 
   function renderCount() {
     var el = $('fm-count');
-    if (!sorted.length) { el.textContent = '아직 넣은 이야기가 없어요.'; return; }
+    if (!sorted.length) { el.textContent = L('아직 넣은 이야기가 없어요.', 'No stories yet.'); return; }
     var years = sorted.map(function (e) { return e.year; });
     var first = Math.min.apply(null, years), last = Math.max.apply(null, years);
-    el.textContent = sorted.length + '개의 이야기 · ' + first + '년 ~ ' + last + '년';
+    el.textContent = L(sorted.length + '개의 이야기 · ' + first + '년 ~ ' + last + '년',
+      sorted.length + (sorted.length === 1 ? ' story' : ' stories') + ' · ' + first + ' – ' + last);
   }
 
   function renderList() {
@@ -939,8 +964,8 @@
 
       var meta = document.createElement('p');
       meta.style.margin = '2px 0 0';
-      meta.innerHTML = '<span class="tl-year">' + e.year + '년</span> · <span class="tl-place"></span>';
-      meta.querySelector('.tl-place').textContent = e.place + (e.lat == null ? ' (지도 위치 없음)' : '');
+      meta.innerHTML = '<span class="tl-year">' + e.year + L('년', '') + '</span> · <span class="tl-place"></span>';
+      meta.querySelector('.tl-place').textContent = e.place + (e.lat == null ? L(' (지도 위치 없음)', ' (not on map)') : '');
       body.appendChild(meta);
 
       if (e.story) {
@@ -956,22 +981,23 @@
       var edit = document.createElement('button');
       edit.type = 'button';
       edit.className = 'btn small';
-      edit.textContent = '수정';
+      edit.textContent = L('수정', 'Edit');
       edit.addEventListener('click', function () { startEdit(e); });
       actions.appendChild(edit);
 
       var del = document.createElement('button');
       del.type = 'button';
       del.className = 'btn small';
-      del.textContent = '지우기';
+      del.textContent = L('지우기', 'Delete');
       del.addEventListener('click', function () {
-        var q = '“' + fmEntryTitle(e) + ' ' + e.year + '년” 이야기를 지울까요? 지우면 되돌릴 수 없어요.';
+        var q = L('“' + fmEntryTitle(e) + ' ' + e.year + '년” 이야기를 지울까요? 지우면 되돌릴 수 없어요.',
+          'Delete the story “' + fmEntryTitle(e) + ' ' + e.year + '”? This cannot be undone.');
         if (!window.confirm(q)) return;
         entries = entries.filter(function (x) { return x.id !== e.id; });
         if (editingId === e.id) endEdit();
         save();
         render();
-        setStatus('카드 하나를 지웠어요.');
+        setStatus(L('카드 하나를 지웠어요.', 'Deleted one card.'));
       });
       actions.appendChild(del);
 
@@ -1302,9 +1328,10 @@
       $('fm-svg').setAttribute('hidden', '');
       host.hidden = false;
       map = window.L.map(host, { scrollWheelZoom: false, zoomControl: true }).setView([36.4, 127.8], 7);
-      window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      mapAttrib = L('지도 © OpenStreetMap 만든이들', 'Map © OpenStreetMap contributors');
+      tileLayerRef = window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
-        attribution: '지도 © OpenStreetMap 만든이들'
+        attribution: mapAttrib
       }).addTo(map);
       markerLayer = window.L.layerGroup().addTo(map);
       map.on('resize', function () {
@@ -1357,7 +1384,7 @@
       return '<div class="fm-pop">' +
         '<div class="fm-pop-head"><span class="fm-pop-no">' + it.n + '</span>' +
         '<strong>' + escapeHtml(fmEntryTitle(e)) + '</strong>' +
-        '<span class="fm-pop-meta">' + e.year + '년 · ' + escapeHtml(e.place) + '</span></div>' +
+        '<span class="fm-pop-meta">' + e.year + L('년 · ', ' · ') + escapeHtml(e.place) + '</span></div>' +
         (!compact && e.story ? '<p class="fm-pop-story">' + escapeHtml(e.story) + '</p>' : '') +
         '</div>';
     }).join('');
@@ -1369,6 +1396,28 @@
   var mapKoreaMode = false;
   var mapResizeTimer = null;
 
+  /* 해외 방문자(EN)의 첫 화면: 핀이 아직 없을 때는 한반도 대신 전 세계 지도를 보여 준다.
+     KO 기본 시점([36.4, 127.8], 7)은 예전 그대로다. */
+  function fmIsWorldHome() { return lang === 'en' && !entries.length; }
+
+  function fmWorldView(animate) {
+    if (!(mapReady && map)) return;
+    try {
+      var snapBefore = map.options.zoomSnap;
+      map.options.zoomSnap = 0.01;   /* 화면 비율에 맞춰 전 세계 대륙이 다 들어오는 배율 자동 계산 */
+      map.fitBounds(window.L.latLngBounds([[-56, -180], [78, 180]]), { padding: [4, 4], animate: !!animate });
+      map.options.zoomSnap = snapBefore;
+    } catch (e) {}
+  }
+
+  function fmKoreaHomeView(animate) {
+    if (!(mapReady && map)) return;
+    try {
+      if (animate) map.setView([36.4, 127.8], 7, { animate: true });
+      else map.setView([36.4, 127.8], 7);
+    } catch (e) {}
+  }
+
   /* 지도 오른쪽 위에 ‘지금 보는 범위’를 살짝 알려 준다 */
   function updateScopeChip() {
     var chip = $('fm-scope'), tx = $('fm-scope-txt'), btn = $('fm-scope-btn');
@@ -1379,15 +1428,15 @@
     try { narrow = (map && map.getSize) ? map.getSize().x < 470 : false; } catch (e) {}
     var national = !mapDataBox || mapDataBox.kind === 'korea';
     if (national) {
-      tx.textContent = '🗺️ 전국 지도';
+      tx.textContent = L('🗺️ 전국 지도', '🗺️ Map of Korea');
       btn.hidden = true;
     } else if (mapKoreaMode) {
-      tx.textContent = '🗺️ 전국을 보는 중';
-      btn.textContent = narrow ? '가까이' : '가까이 보기';
+      tx.textContent = L('🗺️ 전국을 보는 중', '🗺️ Viewing all of Korea');
+      btn.textContent = narrow ? L('가까이', 'Zoom in') : L('가까이 보기', 'Zoom in');
       btn.hidden = false;
     } else {
-      tx.textContent = '🔎 ' + mapBox.label;
-      btn.textContent = narrow ? '전국' : '전국 보기';
+      tx.textContent = '🔎 ' + (lang === 'en' && mapBox.label === '전국' ? 'Korea' : mapBox.label);
+      btn.textContent = narrow ? L('전국', 'Korea') : L('전국 보기', 'All Korea');
       btn.hidden = false;
     }
   }
@@ -1400,7 +1449,8 @@
     mapDataBox = auto;
     if (!auto) {
       mapBox = null;
-      try { map.setView([36.4, 127.8], 7); } catch (e) {}
+      if (fmIsWorldHome()) fmWorldView(!!animate);   /* EN 첫 화면: 세계 지도 */
+      else { try { map.setView([36.4, 127.8], 7); } catch (e) {} }   /* KO 기본 시점 그대로 */
       updateScopeChip();
       return;
     }
@@ -1472,7 +1522,7 @@
 
     if (!groups.length) {
       out.push('<rect width="' + W + '" height="' + H + '" fill="#eef1e6"/>');
-      out.push('<text x="400" y="440" text-anchor="middle" font-size="30" fill="#68765c">지도에 표시할 위치가 아직 없어요</text>');
+      out.push('<text x="400" y="440" text-anchor="middle" font-size="30" fill="#68765c">' + L('지도에 표시할 위치가 아직 없어요', 'No places to show on the map yet') + '</text>');
       svg.innerHTML = out.join('');
       svgPins = {};
       try { updateScopeChip(); } catch (e) {}
@@ -1516,9 +1566,9 @@
     });
 
     if (korea) {
-      out.push('<text x="16" y="884" font-size="14" fill="#7b8770">약식 지도입니다 (인터넷 지도 연결이 막혀 있을 때)</text>');
+      out.push('<text x="16" y="884" font-size="14" fill="#7b8770">' + L('약식 지도입니다 (인터넷 지도 연결이 막혀 있을 때)', 'Simplified map (shown when the online map is unavailable)') + '</text>');
     } else {
-      out.push('<text x="' + (W - 16) + '" y="872" text-anchor="end" font-size="14" fill="#7b8770">약식 지도 · 확대해서 보여 드려요 (' + escapeHtml(box.label) + ')</text>');
+      out.push('<text x="' + (W - 16) + '" y="872" text-anchor="end" font-size="14" fill="#7b8770">' + L('약식 지도 · 확대해서 보여 드려요 (', 'Simplified map · zoomed view (') + escapeHtml(box.label) + ')</text>');
     }
     svg.innerHTML = out.join('');
     try { updateScopeChip(); } catch (e) {}
@@ -1635,7 +1685,7 @@
   function updatePlayButtons() {
     var play = $('fm-play');
     play.disabled = playing;
-    play.textContent = playing ? '▶ 재생 중…' : '▶ 이야기 재생';
+    play.textContent = playing ? L('▶ 재생 중…', '▶ Playing…') : L('▶ 이야기 재생', '▶ Play story');
     $('fm-stop').disabled = !playing;
     $('fm-stop2').disabled = !playing;
   }
@@ -1645,16 +1695,16 @@
     $('fm-player').hidden = false;
     $('fm-player-count').textContent = (i + 1) + ' / ' + total;
     $('fm-player-name').textContent = fmEntryTitle(e);
-    $('fm-player-meta').textContent = e.year + '년 · ' + e.place;
+    $('fm-player-meta').textContent = e.year + L('년 · ', ' · ') + e.place;
     var story = $('fm-player-story');
-    story.textContent = e.story || (e.place + '에서의 ' + e.year + '년 이야기');
+    story.textContent = e.story || L(e.place + '에서의 ' + e.year + '년 이야기', 'The ' + e.year + ' story of ' + e.place);
     $('fm-progress-bar').style.width = Math.round((i + 1) / total * 100) + '%';
     $('fm-prev').disabled = (i === 0);
     $('fm-next').disabled = (i >= total - 1);
     var vb = $('fm-voice');
     vb.disabled = !canSpeak;
     vb.setAttribute('aria-pressed', voiceOn ? 'true' : 'false');
-    vb.textContent = voiceOn ? '🔊 목소리 켜짐' : '🔇 목소리 꺼짐';
+    vb.textContent = voiceOn ? L('🔊 목소리 켜짐', '🔊 Voice on') : L('🔇 목소리 꺼짐', '🔇 Voice off');
   }
 
   function playerNote(msg) {
@@ -1781,7 +1831,7 @@
 
   function startPlay() {
     sorted = sortedEntries();
-    if (!sorted.length) { mapNote('먼저 이야기를 넣어 주세요. 위쪽 “지도에 추가하기”로 첫 이야기를 넣어 보세요.', true); return; }
+    if (!sorted.length) { mapNote(L('먼저 이야기를 넣어 주세요. 위쪽 “지도에 추가하기”로 첫 이야기를 넣어 보세요.', 'Add a story first — use “Add to map” above to add your first story.'), true); return; }
     stopPlay(true);
     playing = true;
     playIndex = 0;
@@ -1817,8 +1867,8 @@
     cancelSpeech();
     restorePopups();
     updatePlayButtons();
-    mapNote('이야기 재생이 끝났어요. ' + sorted.length + '개의 이야기를 모두 봤어요.');
-    playerNote('마지막 이야기까지 다 봤어요. ‘← 이전’으로 다시 볼 수 있어요.');
+    mapNote(L('이야기 재생이 끝났어요. ' + sorted.length + '개의 이야기를 모두 봤어요.', 'Playback finished. You’ve seen all ' + sorted.length + ' stories.'));
+    playerNote(L('마지막 이야기까지 다 봤어요. ‘← 이전’으로 다시 볼 수 있어요.', 'You’ve reached the last story. Use “← Prev” to look back.'));
   }
 
   function stopPlay(quiet) {
@@ -1841,34 +1891,34 @@
         o.circle.setAttribute('fill', '#28573d');
         if (o.text) o.text.setAttribute('fill', '#fff');
       }
-      mapNote('재생을 멈췄어요. ‘▶ 이야기 재생’을 누르면 처음부터 다시 볼 수 있어요.');
-      playerNote('멈췄어요. 위에 남은 이야기는 그대로 볼 수 있어요.');
+      mapNote(L('재생을 멈췄어요. ‘▶ 이야기 재생’을 누르면 처음부터 다시 볼 수 있어요.', 'Playback stopped. Press “▶ Play story” to start again from the beginning.'));
+      playerNote(L('멈췄어요. 위에 남은 이야기는 그대로 볼 수 있어요.', 'Stopped. The stories above are still there to read.'));
     }
   }
 
   function toggleVoice() {
     if (!canSpeak) {
-      mapNote('이 브라우저에서는 목소리가 나오지 않아요. 이야기는 글로 보여 드립니다.', true);
+      mapNote(L('이 브라우저에서는 목소리가 나오지 않아요. 이야기는 글로 보여 드립니다.', 'Voice is not available in this browser. Stories are shown as text.'), true);
       return;
     }
     voiceOn = !voiceOn;
     try { localStorage.setItem(VOICE_STORE, voiceOn ? '1' : '0'); } catch (e) {}
     if (!voiceOn) cancelSpeech();
     if (playing) playStep(playIndex);
-    else { $('fm-voice').setAttribute('aria-pressed', voiceOn ? 'true' : 'false'); $('fm-voice').textContent = voiceOn ? '🔊 목소리 켜짐' : '🔇 목소리 꺼짐'; }
+    else { $('fm-voice').setAttribute('aria-pressed', voiceOn ? 'true' : 'false'); $('fm-voice').textContent = voiceOn ? L('🔊 목소리 켜짐', '🔊 Voice on') : L('🔇 목소리 꺼짐', '🔇 Voice off'); }
   }
 
   /* ---------- 그림 파일 저장 ---------- */
   function saveImage() {
-    if (!sorted.length) { mapNote('먼저 이야기를 넣어 주세요.', true); return; }
+    if (!sorted.length) { mapNote(L('먼저 이야기를 넣어 주세요.', 'Add a story first.'), true); return; }
     /* 누르자마자 결과 카드를 펼쳐 "눌렸다"는 것이 눈에 보이게 한다 */
     var sec = $('fm-save-result');
     var img = $('fm-save-img');
     if (img) img.removeAttribute('src');
     if (sec) sec.classList.remove('is-big');
-    if ($('fm-save-big')) $('fm-save-big').textContent = '그림만 크게 보기';
+    if ($('fm-save-big')) $('fm-save-big').textContent = L('그림만 크게 보기', 'Enlarge image');
     syncInAppNotice($('fm-save-inapp'));
-    setResultStatus($('fm-save-status'), '그림을 그리는 중이에요…');
+    setResultStatus($('fm-save-status'), L('그림을 그리는 중이에요…', 'Drawing your image…'));
     showResult(sec);
 
     var W = 1200;
@@ -1880,7 +1930,7 @@
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
     if (!g) {
-      setResultStatus($('fm-save-status'), '이 브라우저에서는 그림 그리기(캔버스)가 막혀 있어요. 화면을 캡처해 주세요.', 'warn');
+      setResultStatus($('fm-save-status'), L('이 브라우저에서는 그림 그리기(캔버스)가 막혀 있어요. 화면을 캡처해 주세요.', 'Drawing on canvas is blocked in this browser. Please take a screenshot instead.'), 'warn');
       return;
     }
 
@@ -2186,9 +2236,9 @@
     if (!sec) return;
     var big = sec.classList.toggle('is-big');
     var btn = $('fm-save-big');
-    if (btn) btn.textContent = big ? '원래 크기로' : '그림만 크게 보기';
+    if (btn) btn.textContent = big ? L('원래 크기로', 'Original size') : L('그림만 크게 보기', 'Enlarge image');
     if (big) {
-      setResultStatus($('fm-save-status'), '그림을 크게 폈어요. 화면 가득 보이면 2초 길게 눌러 ‘이미지 저장’을 골라 주세요.');
+      setResultStatus($('fm-save-status'), L('그림을 크게 폈어요. 화면 가득 보이면 2초 길게 눌러 ‘이미지 저장’을 골라 주세요.', 'The image is enlarged. Press and hold it for 2 seconds and choose “Save image”.'));
       var box = sec.querySelector('.fm-result-imgbox');
       if (box) { try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { box.scrollIntoView(); } catch (e2) {} } }
     }
@@ -3473,13 +3523,14 @@
     if (tx) {
       var sec = Math.round(vTotalMs / 1000);
       var done = Math.round(p * sec);
-      tx.textContent = (idx + 1) + ' / ' + vScenes.length + ' 장면 만드는 중… (' + done + '초 / ' + sec + '초)';
+      tx.textContent = L((idx + 1) + ' / ' + vScenes.length + ' 장면 만드는 중… (' + done + '초 / ' + sec + '초)',
+        'Making scene ' + (idx + 1) + ' / ' + vScenes.length + '… (' + done + 's / ' + sec + 's)');
     }
   }
 
   function setVideoBusyUI(on) {
     var b = $('fm-video');
-    if (b) { b.disabled = !!on; b.textContent = on ? '🎬 동영상 만드는 중…' : '🎬 동영상으로 저장'; }
+    if (b) { b.disabled = !!on; b.textContent = on ? L('🎬 동영상 만드는 중…', '🎬 Making video…') : L('🎬 동영상으로 저장', '🎬 Save as video'); }
     var box = $('fm-video-progress');
     if (box) box.hidden = !on;
     var img = $('fm-image');
@@ -3519,7 +3570,7 @@
     if (vBusy) return;
     var list = sortedEntries();
     if (!list.length) {
-      mapNote('먼저 이야기를 넣어 주세요. 위쪽 “지도에 추가하기”로 첫 이야기를 넣어 보세요.', true);
+      mapNote(L('먼저 이야기를 넣어 주세요. 위쪽 “지도에 추가하기”로 첫 이야기를 넣어 보세요.', 'Add a story first — use “Add to map” above to add your first story.'), true);
       return;
     }
     if (!videoSupported()) {
@@ -3810,7 +3861,7 @@
 
   /* ---------- 백업 파일 ---------- */
   function exportBackup() {
-    if (!entries.length) { setStatus('백업할 이야기가 아직 없어요.', true); return; }
+    if (!entries.length) { setStatus(L('백업할 이야기가 아직 없어요.', 'There are no stories to back up yet.'), true); return; }
     var payload = JSON.stringify({ app: 'aibom-family-map', version: 2, savedAt: new Date().toISOString(), entries: entries }, null, 2);
     var d = new Date();
     var name = '우리가족이야기-' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.json';
@@ -3834,9 +3885,9 @@
         try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
         if (revoke) { try { URL.revokeObjectURL(url); } catch (e) {} }
       }, 5000);
-      setStatus('백업 파일(' + name + ')을 저장했어요. 다운로드 폴더를 확인해 주세요.');
+      setStatus(L('백업 파일(' + name + ')을 저장했어요. 다운로드 폴더를 확인해 주세요.', 'Saved the backup file (' + name + '). Check your Downloads folder.'));
     } catch (e) {
-      setStatus('이 브라우저에서는 백업 파일 저장이 막혔어요. 그림 파일 저장을 이용해 주세요.', true);
+      setStatus(L('이 브라우저에서는 백업 파일 저장이 막혔어요. 그림 파일 저장을 이용해 주세요.', 'Saving backup files is blocked in this browser. Please use “Save as image” instead.'), true);
     }
   }
 
@@ -3851,16 +3902,17 @@
         list = Object.prototype.toString.call(d) === '[object Array]' ? d : (d && d.entries);
       } catch (e) { list = null; }
       var cleaned = list ? cleanEntries(list) : [];
-      if (!cleaned.length) { setStatus('백업 파일을 읽지 못했어요. 파일이 맞는지 확인해 주세요.', true); return; }
-      var msg = '지금 저장된 이야기 ' + entries.length + '개를 백업 파일의 ' + cleaned.length + '개로 바꿀까요?';
+      if (!cleaned.length) { setStatus(L('백업 파일을 읽지 못했어요. 파일이 맞는지 확인해 주세요.', 'Couldn’t read the backup file. Please check that it is the right file.'), true); return; }
+      var msg = L('지금 저장된 이야기 ' + entries.length + '개를 백업 파일의 ' + cleaned.length + '개로 바꿀까요?',
+        'Replace the ' + entries.length + ' stories saved now with the ' + cleaned.length + ' stories in the backup file?');
       if (window.confirm(msg)) {
         entries = cleaned;
         save();
         render();
-        setStatus('백업한 이야기 ' + cleaned.length + '개를 불러왔어요.');
+        setStatus(L('백업한 이야기 ' + cleaned.length + '개를 불러왔어요.', 'Loaded ' + cleaned.length + ' stories from the backup.'));
       }
     };
-    reader.onerror = function () { setStatus('백업 파일을 읽지 못했어요.', true); };
+    reader.onerror = function () { setStatus(L('백업 파일을 읽지 못했어요.', 'Couldn’t read the backup file.'), true); };
     reader.readAsText(file);
     try { input.value = ''; } catch (e) {}
   }
@@ -3879,9 +3931,9 @@
 
   function openTextView() {
     sorted = sortedEntries();
-    if (!sorted.length) { setStatus('먼저 이야기를 넣어 주세요.', true); return; }
+    if (!sorted.length) { setStatus(L('먼저 이야기를 넣어 주세요.', 'Add a story first.'), true); return; }
     $('fm-text-body').value = buildPlainText();
-    setResultStatus($('fm-text-note'), '글자 ' + $('fm-text-body').value.length + '자 · ‘전체 복사’를 누르면 한 번에 복사돼요.', 'ok');
+    setResultStatus($('fm-text-note'), L('글자 ' + $('fm-text-body').value.length + '자 · ‘전체 복사’를 누르면 한 번에 복사돼요.', $('fm-text-body').value.length + ' characters · press “Copy all” to copy at once.'), 'ok');
     showResult($('fm-text-result'));
     var ta = $('fm-text-body');
     try { ta.focus(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
@@ -3899,17 +3951,17 @@
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(ta.value).then(function () {
-            $('fm-text-note').textContent = '전체 글자를 복사했어요.';
+            $('fm-text-note').textContent = L('전체 글자를 복사했어요.', 'Copied all the text.');
           }, function () {
-            $('fm-text-note').textContent = '복사가 막혔어요. 아래 글자를 길게 눌러 전체 선택한 뒤 ‘복사’를 눌러 주세요.';
+            $('fm-text-note').textContent = L('복사가 막혔어요. 아래 글자를 길게 눌러 전체 선택한 뒤 ‘복사’를 눌러 주세요.', 'Copying is blocked. Press and hold the text below, select all, and choose “Copy”.');
           });
           return;
         }
       } catch (e) {}
     }
     $('fm-text-note').textContent = ok
-      ? '전체 글자를 복사했어요. 메모나 카카오톡에 붙여 넣으면 보관됩니다.'
-      : '복사가 막혔어요. 아래 글자를 길게 눌러 전체 선택한 뒤 ‘복사’를 눌러 주세요.';
+      ? L('전체 글자를 복사했어요. 메모나 카카오톡에 붙여 넣으면 보관됩니다.', 'Copied all the text. Paste it into a memo or KakaoTalk to keep it.')
+      : L('복사가 막혔어요. 아래 글자를 길게 눌러 전체 선택한 뒤 ‘복사’를 눌러 주세요.', 'Copying is blocked. Press and hold the text below, select all, and choose “Copy”.');
   }
 
   /* ---------- 번호 매긴 이야기 한 번에 붙여넣기 (자동 파서) ----------
@@ -4205,8 +4257,8 @@
     /* 제목을 적지 않았으면 본문 앞머리로 제목을 채운다 (‘이름 없음’ 대신) */
     if (!name && story) name = fmAutoTitle(story);
 
-    if (year == null) return { ok: false, no: b.no, why: '연도를 찾지 못했어요', text: rawText };
-    if (!place) return { ok: false, no: b.no, why: '지역을 찾지 못했어요', text: rawText };
+    if (year == null) return { ok: false, no: b.no, why: L('연도를 찾지 못했어요', 'No year found'), text: rawText };
+    if (!place) return { ok: false, no: b.no, why: L('지역을 찾지 못했어요', 'No place found'), text: rawText };
     return {
       ok: true, no: b.no, year: year, place: place.label, name: name, story: story,
       lat: (typeof place.lat === 'number' ? place.lat : null),
@@ -4217,11 +4269,11 @@
   }
 
   function fmEntryTitle(e) {
-    if (!e) return '이름 없음';
+    if (!e) return L('이름 없음', 'Untitled');
     var n = String(e.name || '').trim();
     if (n) return n;
     var t = fmAutoTitle(e.story || '');
-    return t || '이름 없음';
+    return t || L('이름 없음', 'Untitled');
   }
 
   function fmParsePasted(raw) {
@@ -4246,10 +4298,11 @@
     if (!el) return;
     var n = entries.length;
     if (!n) {
-      el.innerHTML = '지금 목록은 비어 있어요. 붙여 넣은 글로 <b>새로 만듭니다</b>.';
+      el.innerHTML = L('지금 목록은 비어 있어요. 붙여 넣은 글로 <b>새로 만듭니다</b>.', 'The list is empty right now. Your pasted text will <b>start a fresh list</b>.');
       return;
     }
-    el.innerHTML = '지금 목록 <b>' + n + '개를 모두 지우고</b> 붙여 넣은 글로 새로 만듭니다. 지운 이야기는 한 번 되돌릴 수 있어요.';
+    el.innerHTML = L('지금 목록 <b>' + n + '개를 모두 지우고</b> 붙여 넣은 글로 새로 만듭니다. 지운 이야기는 한 번 되돌릴 수 있어요.',
+      '<b>Clears all ' + n + ' items in the current list</b> and makes a new list from the pasted text. Cleared stories can be undone once.');
   }
 
   function syncVideoVoiceLabel() {
@@ -4278,19 +4331,22 @@
     if (!el || !ta) return;
     if (!ta.value.trim()) {
       el.className = 'fm-paste-peek';
-      el.textContent = '아직 붙여 넣은 글이 없어요.';
+      el.textContent = L('아직 붙여 넣은 글이 없어요.', 'No text pasted yet.');
       return;
     }
     var r = fmParsePasted(ta.value);
     if (!r.items.length && !r.skipped.length) {
       el.className = 'fm-paste-peek is-warn';
-      el.textContent = '연도가 든 줄을 찾지 못했어요. ‘예시 글 채우기’로 형식을 한 번 보세요.';
+      el.textContent = L('연도가 든 줄을 찾지 못했어요. ‘예시 글 채우기’로 형식을 한 번 보세요.', 'Couldn’t find any lines with a year. Try “Fill with sample text” to see the format.');
       return;
     }
     el.className = 'fm-paste-peek' + (r.items.length ? ' is-ok' : ' is-warn');
-    el.textContent = r.items.length + '개 이야기로 읽혀요' +
+    el.textContent = L(r.items.length + '개 이야기로 읽혀요' +
       (r.skipped.length ? ' · ' + r.skipped.length + '개는 연도나 지역이 없어 건너뜁니다' : '') +
-      (r.items.length ? ' · 아래 버튼을 누르면 지도에 들어갑니다.' : '');
+      (r.items.length ? ' · 아래 버튼을 누르면 지도에 들어갑니다.' : ''),
+      r.items.length + (r.items.length === 1 ? ' story' : ' stories') + ' recognized' +
+      (r.skipped.length ? ' · ' + r.skipped.length + ' skipped (no year or place)' : '') +
+      (r.items.length ? ' · press the button below to add them to the map.' : ''));
   }
 
   function fmResolveCoords(items, done) {
@@ -4308,7 +4364,8 @@
     (function next() {
       if (k >= pending.length) { applyApprox(); done(); return; }
       var it = pending[k++];
-      fmPasteStatus('사전에 없는 지역이라 지도에서 위치를 찾는 중이에요… (' + k + '/' + pending.length + ') ' + it.place);
+      fmPasteStatus(L('사전에 없는 지역이라 지도에서 위치를 찾는 중이에요… (' + k + '/' + pending.length + ') ' + it.place,
+        'Looking up a place that is not in the list… (' + k + '/' + pending.length + ') ' + it.place));
       var hitP = null;
       try { hitP = lookupOnline(it.place); } catch (e) { hitP = null; }
       if (!hitP || typeof hitP.then !== 'function') { next(); return; }
@@ -4321,31 +4378,32 @@
 
   function fmPasteRun(replace) {
     if (pasteBusy) {
-      fmPasteStatus('지금 붙여 넣은 글을 지도에 올리는 중이에요. 잠깐만 기다려 주세요.', 'warn');
+      fmPasteStatus(L('지금 붙여 넣은 글을 지도에 올리는 중이에요. 잠깐만 기다려 주세요.', 'Adding the pasted text to the map. Please wait a moment.'), 'warn');
       return;
     }
     var ta = $('fm-paste-text');
     var raw = ta ? ta.value : '';
     if (!raw.trim()) {
-      fmPasteStatus('먼저 붙여 넣기 칸에 번호 매긴 이야기를 넣어 주세요.', 'warn');
+      fmPasteStatus(L('먼저 붙여 넣기 칸에 번호 매긴 이야기를 넣어 주세요.', 'First paste your numbered story into the paste box.'), 'warn');
       if (ta) ta.focus();
       return;
     }
     var r = { items: [], skipped: [] };
     try { r = fmParsePasted(raw); } catch (e) { r = { items: [], skipped: [] }; }
     if (!r.items.length) {
-      fmPasteStatus('읽을 수 있는 이야기를 찾지 못했어요. ‘번호. 연도 지역 - 제목’ 꼴인지 보고, ‘예시 글 채우기’로 형식을 확인해 주세요.', 'warn');
+      fmPasteStatus(L('읽을 수 있는 이야기를 찾지 못했어요. ‘번호. 연도 지역 - 제목’ 꼴인지 보고, ‘예시 글 채우기’로 형식을 확인해 주세요.', 'Couldn’t find any stories to read. Check the “number. year place - title” format with “Fill with sample text”.'), 'warn');
       return;
     }
     if (replace && entries.length) {
-      if (!window.confirm('지금 저장된 이야기 ' + entries.length + '개를 지우고, 붙여 넣은 글의 ' + r.items.length + '개로 새로 만들까요? (지운 이야기는 되돌리기로 살릴 수 있어요)')) return;
+      if (!window.confirm(L('지금 저장된 이야기 ' + entries.length + '개를 지우고, 붙여 넣은 글의 ' + r.items.length + '개로 새로 만들까요? (지운 이야기는 되돌리기로 살릴 수 있어요)',
+        'Clear the ' + entries.length + ' stories saved now and start fresh with the ' + r.items.length + ' stories in your pasted text? (Cleared stories can be brought back with Undo)'))) return;
     }
     var before = entries.slice();
     var btn = $('fm-paste-run'), btn2 = $('fm-paste-replace');
     pasteBusy = true;
     if (btn) btn.disabled = true;
     if (btn2) btn2.disabled = true;
-    fmPasteStatus('붙여 넣은 글 ' + r.items.length + '개를 지도에 올리는 중이에요…');
+    fmPasteStatus(L('붙여 넣은 글 ' + r.items.length + '개를 지도에 올리는 중이에요…', 'Adding ' + r.items.length + ' stories from your pasted text to the map…'));
     var watchdog = null;
     var finish = function () {
       pasteBusy = false;
@@ -4357,7 +4415,7 @@
     watchdog = setTimeout(function () {
       if (!pasteBusy) return;
       finish();
-      fmPasteStatus('지도 위치를 찾는 데 시간이 너무 오래 걸려요. 잠시 뒤 ‘이야기 자동 불러오기’를 다시 눌러 주세요. (붙여 넣은 글은 칸에 그대로 있어요)', 'warn');
+      fmPasteStatus(L('지도 위치를 찾는 데 시간이 너무 오래 걸려요. 잠시 뒤 ‘이야기 자동 불러오기’를 다시 눌러 주세요. (붙여 넣은 글은 칸에 그대로 있어요)', 'Finding map locations is taking too long. Please press “Load stories automatically” again in a moment. (Your pasted text is still in the box)'), 'warn');
     }, 45000);
     try {
       fmResolveCoords(r.items, function () {
@@ -4380,19 +4438,21 @@
           };
           try { save(true); } catch (e2) { dirty = true; }
           render();
-          fmPasteStatus('붙여 넣은 글에서 ' + r.items.length + '개를 ' + (replace ? '새 목록으로' : '기존 목록에 이어') +
-            ' 넣었어요.' + (r.skipped.length ? ' ' + r.skipped.length + '개는 연도·지역이 없어 건너뛰었어요.' : ''));
+          fmPasteStatus(L('붙여 넣은 글에서 ' + r.items.length + '개를 ' + (replace ? '새 목록으로' : '기존 목록에 이어') +
+            ' 넣었어요.' + (r.skipped.length ? ' ' + r.skipped.length + '개는 연도·지역이 없어 건너뛰었어요.' : ''),
+            'Added ' + r.items.length + (r.items.length === 1 ? ' story' : ' stories') + ' from your pasted text ' + (replace ? 'as a new list.' : 'after the existing list.') +
+            (r.skipped.length ? ' ' + r.skipped.length + ' skipped (no year or place).' : '')));
           fmPasteSave();
           fmShowPasteResult(r.items, r.skipped, added.length, replace);
         } catch (e) {
-          fmPasteStatus('이야기를 넣는 중 문제가 생겼어요. 화면을 한 번 새로 고쳐(F5) 보세요. 붙여 넣은 글은 칸에 그대로 두었어요.', 'warn');
+          fmPasteStatus(L('이야기를 넣는 중 문제가 생겼어요. 화면을 한 번 새로 고쳐(F5) 보세요. 붙여 넣은 글은 칸에 그대로 두었어요.', 'Something went wrong while adding the stories. Try refreshing the page (F5). Your pasted text is still in the box.'), 'warn');
         } finally {
           finish();
         }
       });
     } catch (e) {
       finish();
-      fmPasteStatus('지도 위치를 찾는 중 문제가 생겼어요. 잠시 뒤 다시 눌러 주세요.', 'warn');
+      fmPasteStatus(L('지도 위치를 찾는 중 문제가 생겼어요. 잠시 뒤 다시 눌러 주세요.', 'Something went wrong while finding map locations. Please press again in a moment.'), 'warn');
     }
   }
 
@@ -4403,26 +4463,29 @@
       items.forEach(function (it) {
         var li = document.createElement('li');
         var strong = document.createElement('strong');
-        strong.textContent = (it.name || fmAutoTitle(it.story || '') || '이름 없음') + ' · ' + it.year + '년';
+        strong.textContent = (it.name || fmAutoTitle(it.story || '') || L('이름 없음', 'Untitled')) + ' · ' + it.year + L('년', '');
         var span = document.createElement('span');
-        span.textContent = it.place + (fmFinite(it.lat) == null ? ' (지도 위치 못 찾음)' : '') +
+        span.textContent = it.place + (fmFinite(it.lat) == null ? L(' (지도 위치 못 찾음)', ' (location not found)') : '') +
           (it.story ? ' — ' + it.story : '');
         li.appendChild(strong);
         li.appendChild(span);
         list.appendChild(li);
       });
     }
-    setResultStatus($('fm-paste-result-status'), (replaced ? '지금 목록을 지우고 ' + count + '개로 새로 만들었어요. ' : '지도에 ' + count + '개를 넣었어요. ') +
-      '지도와 아래 카드에 바로 보입니다.', 'ok');
+    setResultStatus($('fm-paste-result-status'), L((replaced ? '지금 목록을 지우고 ' + count + '개로 새로 만들었어요. ' : '지도에 ' + count + '개를 넣었어요. ') +
+      '지도와 아래 카드에 바로 보입니다.',
+      (replaced ? 'Cleared the list and started fresh with ' + count + (count === 1 ? ' story. ' : ' stories. ') : 'Added ' + count + (count === 1 ? ' story' : ' stories') + ' to the map. ') +
+      'They show on the map and cards below right away.'), 'ok');
     var note = $('fm-paste-skipped');
     if (note) {
       note.textContent = skipped.length
-        ? '건너뛴 줄 — ' + skipped.map(function (s) { return s.why + ': ' + String(s.text || '').slice(0, 40); }).join(' / ')
+        ? L('건너뛴 줄 — ', 'Skipped lines — ') + skipped.map(function (s) { return s.why + ': ' + String(s.text || '').slice(0, 40); }).join(' / ')
         : '';
     }
     var undo = $('fm-paste-undo');
     if (undo) {
-      undo.textContent = (replaced ? '넣기 전 목록으로 되돌리기' : '방금 넣은 ' + count + '개 되돌리기');
+      undo.textContent = L(replaced ? '넣기 전 목록으로 되돌리기' : '방금 넣은 ' + count + '개 되돌리기',
+        replaced ? 'Undo to the list before' : 'Undo the ' + count + ' just added');
       undo.disabled = false;
       undo.hidden = !pasteUndo;
     }
@@ -4436,8 +4499,8 @@
     var undo = $('fm-paste-undo');
     var d = pasteUndo;
     if (!d) {
-      fmPasteStatus('되돌릴 것이 없어요. 붙여 넣어 넣은 이야기는 마지막 한 번만 되돌릴 수 있어요.', 'warn');
-      if (undo) { undo.textContent = '되돌리기 완료'; undo.disabled = true; }
+      fmPasteStatus(L('되돌릴 것이 없어요. 붙여 넣어 넣은 이야기는 마지막 한 번만 되돌릴 수 있어요.', 'Nothing to undo. Stories added by pasting can be undone once, right after adding.'), 'warn');
+      if (undo) { undo.textContent = L('되돌리기 완료', 'Undone'); undo.disabled = true; }
       return;
     }
     var left = 0, removed = 0;
@@ -4461,27 +4524,27 @@
       try { save(true); } catch (e) { dirty = true; }
       render();
       var msg = d.replaced
-        ? '넣기 전 목록 ' + left + '개로 되돌렸어요. 붙여 넣은 글은 칸에 그대로 있어요.'
-        : '방금 넣은 ' + (removed || d.count) + '개를 되돌렸어요. 지금 목록은 ' + left + '개이고, 붙여 넣은 글은 칸에 그대로 있어요.';
+        ? L('넣기 전 목록 ' + left + '개로 되돌렸어요. 붙여 넣은 글은 칸에 그대로 있어요.', 'Undone to the list of ' + left + ' from before. Your pasted text is still in the box.')
+        : L('방금 넣은 ' + (removed || d.count) + '개를 되돌렸어요. 지금 목록은 ' + left + '개이고, 붙여 넣은 글은 칸에 그대로 있어요.', 'Undid the ' + (removed || d.count) + ' just added. The list now has ' + left + ' stories, and your pasted text is still in the box.');
       fmPasteStatus(msg);
       setResultStatus($('fm-paste-result-status'),
-        '되돌리기 완료 — 지도와 카드가 넣기 전으로 돌아갔어요. 다시 넣으려면 위의 ‘📋 이야기 자동 불러오기’를 누르세요.', 'ok');
+        L('되돌리기 완료 — 지도와 카드가 넣기 전으로 돌아갔어요. 다시 넣으려면 위의 ‘📋 이야기 자동 불러오기’를 누르세요.', 'Undone — the map and cards are back to how they were before. To add again, press “📋 Load stories automatically” above.'), 'ok');
       var note = $('fm-paste-skipped');
       if (note) note.textContent = '';
       /* 결과 카드는 닫지 않는다 (화면이 튀지 않고, 되돌렸다는 것이 눈에 보이게) */
       var res = $('fm-paste-result');
       if (res) res.classList.add('is-undone');
-      if (undo) { undo.textContent = '되돌리기 완료'; undo.disabled = true; }
+      if (undo) { undo.textContent = L('되돌리기 완료', 'Undone'); undo.disabled = true; }
     } catch (e) {
-      fmPasteStatus('되돌리는 중 문제가 생겼어요. 화면을 한 번 새로 고쳐(F5) 보세요. 저장된 이야기는 그대로예요.', 'warn');
+      fmPasteStatus(L('되돌리는 중 문제가 생겼어요. 화면을 한 번 새로 고쳐(F5) 보세요. 저장된 이야기는 그대로예요.', 'Something went wrong while undoing. Try refreshing the page (F5). Your saved stories are unchanged.'), 'warn');
       try { render(); } catch (e2) {}
-      if (undo) { undo.textContent = '되돌리기 완료'; undo.disabled = true; }
+      if (undo) { undo.textContent = L('되돌리기 완료', 'Undone'); undo.disabled = true; }
     }
   }
 
   /* ---------- 예시 ---------- */
   function loadSample() {
-    if (entries.length && !window.confirm('지금 저장된 이야기 ' + entries.length + '개가 예시로 바뀝니다. 계속할까요? (지금 내용은 사라져요)')) return;
+    if (entries.length && !window.confirm(L('지금 저장된 이야기 ' + entries.length + '개가 예시로 바뀝니다. 계속할까요? (지금 내용은 사라져요)', 'The ' + entries.length + ' stories saved now will be replaced with the sample. Continue? (Current content will be lost)'))) return;
     var c = function (q) { var k = findPlace(q); return k ? PLACES[k] : [null, null]; };
     var hs = c('전남 화순'), gj = c('광주'), mp = c('전남 목포'), db = c('서울 도봉구'), nw = c('서울 노원구');
     entries = [
@@ -4493,7 +4556,133 @@
       { id: uid(), name: '나', place: '서울 노원구', year: 1991, story: '이 동네에서 살림을 꾸리고 아이들을 키웠어요.', lat: nw[0], lng: nw[1], added: 6 }
     ];
     save(); render();
-    setStatus('예시를 불러왔어요. 이름과 지역을 내 가족 이야기로 바꿔 보세요.');
+    setStatus(L('예시를 불러왔어요. 이름과 지역을 내 가족 이야기로 바꿔 보세요.', 'Sample loaded. Try changing the names and places to your own family story.'));
+  }
+
+  /* ---------- 언어 전환 (KO | EN) ---------- */
+  function fmLangFromUrl() {
+    try {
+      var m = /[?&]lang=([^&#]+)/.exec(window.location.search || '');
+      if (!m) return '';
+      var v = decodeURIComponent(m[1]).toLowerCase();
+      return (v === 'en' || v === 'ko') ? v : '';
+    } catch (e) { return ''; }
+  }
+
+  /* 지금 언어를 화면 전체에 반영한다. opt.animate: 지도 시점을 부드럽게 옮김 */
+  function applyLang(next, opt) {
+    opt = opt || {};
+    lang = (next === 'en') ? 'en' : 'ko';
+    try { localStorage.setItem(LANG_STORE, lang); } catch (e) {}
+    try { document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'ko'); } catch (e) {}
+    try { document.title = lang === 'en' ? 'Real Family History Map | AI봄' : '리얼 가족 역사 지도 만들기 | AI봄'; } catch (e) {}
+
+    var i, el, a, k, list;
+    /* 글자: 처음 한국어 원문을 기억해 두었다가 그대로 되돌린다 */
+    list = document.querySelectorAll('[data-en], [data-en-html]');
+    for (i = 0; i < list.length; i++) {
+      el = list[i];
+      if (el.__koHtml == null) el.__koHtml = el.innerHTML;
+      if (lang === 'en') {
+        if (el.hasAttribute('data-en-html')) el.innerHTML = el.getAttribute('data-en-html');
+        else el.textContent = el.getAttribute('data-en');
+      } else {
+        el.innerHTML = el.__koHtml;
+      }
+    }
+    /* 속성: placeholder · aria-label · alt · title */
+    var attrs = ['placeholder', 'aria-label', 'alt', 'title'];
+    list = document.querySelectorAll('[data-en-placeholder], [data-en-aria-label], [data-en-alt], [data-en-title]');
+    for (i = 0; i < list.length; i++) {
+      el = list[i];
+      if (!el.__koAttrs) {
+        el.__koAttrs = {};
+        for (a = 0; a < attrs.length; a++) {
+          k = 'data-en-' + attrs[a];
+          if (el.hasAttribute(k)) el.__koAttrs[attrs[a]] = el.getAttribute(attrs[a]) || '';
+        }
+      }
+      for (a = 0; a < attrs.length; a++) {
+        k = 'data-en-' + attrs[a];
+        if (!el.hasAttribute(k)) continue;
+        el.setAttribute(attrs[a], lang === 'en' ? el.getAttribute(k) : el.__koAttrs[attrs[a]]);
+      }
+    }
+
+    /* 토글 단추 상태 */
+    var box = $('fm-lang');
+    if (box) {
+      var bs = box.querySelectorAll('.fm-lang-btn');
+      for (i = 0; i < bs.length; i++) {
+        bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-lang') === lang ? 'true' : 'false');
+      }
+    }
+    /* 쌍둥이 페이지(고조선 역사 지도)로 현재 언어를 그대로 넘긴다 */
+    var sib = $('fm-sibling-link');
+    if (sib) sib.setAttribute('href', lang === 'en' ? './gojoseon-map.html?lang=en' : './gojoseon-map.html');
+
+    /* 자바스크립트가 바꾸는 단추·안내 문구 */
+    var addBtn = $('fm-add');
+    if (addBtn) addBtn.textContent = editingId ? L('수정 저장하기', 'Save changes') : L('지도에 추가하기', 'Add to map');
+    try { updatePlayButtons(); } catch (e) {}
+    try {
+      var vb = $('fm-voice');
+      if (vb) vb.textContent = voiceOn ? L('🔊 목소리 켜짐', '🔊 Voice on') : L('🔇 목소리 꺼짐', '🔇 Voice off');
+    } catch (e) {}
+    var vbtn = $('fm-video');
+    if (vbtn && !vbtn.disabled) vbtn.textContent = L('🎬 동영상으로 저장', '🎬 Save as video');
+    var big = $('fm-save-big');
+    if (big) {
+      var bigSec = $('fm-save-result');
+      big.textContent = (bigSec && bigSec.classList.contains('is-big')) ? L('원래 크기로', 'Original size') : L('그림만 크게 보기', 'Enlarge image');
+    }
+    /* 지도 저작권 표기 언어 */
+    try {
+      if (tileLayerRef && map && map.attributionControl) {
+        var newAttrib = L('지도 © OpenStreetMap 만든이들', 'Map © OpenStreetMap contributors');
+        if (mapAttrib !== newAttrib) {
+          map.attributionControl.removeAttribution(mapAttrib);
+          map.attributionControl.addAttribution(newAttrib);
+          tileLayerRef.options.attribution = newAttrib;
+          mapAttrib = newAttrib;
+        }
+      }
+    } catch (e) {}
+
+    /* 편집 중이면 배너에 지금 고치는 이야기(사용자 데이터)를 다시 채운다 */
+    if (editingId) {
+      var cur = findEntry(editingId);
+      var ew = $('fm-edit-what');
+      if (cur && ew) ew.textContent = fmEntryTitle(cur) + ' · ' + cur.year + L('년', '') + ' · ' + cur.place;
+    }
+
+    try { renderCount(); } catch (e) {}
+    try { renderList(); } catch (e) {}
+    try { renderWipeHint(); } catch (e) {}
+    try { fmPastePeek(); } catch (e) {}
+    try { showSaved(true); } catch (e) {}
+    try { updateScopeChip(); } catch (e) {}
+
+    /* 지도 시점: 핀이 아직 없을 때만 KO=한반도 / EN=세계 지도로 맞춘다.
+       핀이 하나라도 있으면 사용자가 보고 있던 위치를 그대로 둔다. */
+    if (!entries.length) {
+      if (mapReady && map) {
+        if (lang === 'en') fmWorldView(!!opt.animate);
+        else fmKoreaHomeView(!!opt.animate);
+      } else {
+        try { drawFallback(); } catch (e) {}
+      }
+    } else if (!mapReady) {
+      try { drawFallback(); } catch (e) {}
+    }
+  }
+
+  function initLang() {
+    var fromUrl = fmLangFromUrl();
+    var saved = '';
+    try { saved = localStorage.getItem(LANG_STORE) || ''; } catch (e) {}
+    var want = fromUrl || saved;
+    applyLang(want === 'en' ? 'en' : 'ko', { animate: false });
   }
 
   /* ---------- 초기화 ---------- */
@@ -4501,6 +4690,7 @@
     fillDatalist();
     load();
     loadDraft();
+    initLang();
     render();
 
     if (draftEditingId) {
@@ -4528,6 +4718,20 @@
 
     $('fm-sample').addEventListener('click', loadSample);
 
+    /* 언어 전환 KO | EN */
+    (function () {
+      var box = $('fm-lang');
+      if (!box) return;
+      var btns = box.querySelectorAll('.fm-lang-btn');
+      for (var bi = 0; bi < btns.length; bi++) {
+        btns[bi].addEventListener('click', function () {
+          var want = this.getAttribute('data-lang') === 'en' ? 'en' : 'ko';
+          if (want === lang) return;
+          applyLang(want, { animate: true });
+        });
+      }
+    })();
+
     /* 지도 오른쪽 위 ‘전국 보기 / 가까이 보기’ */
     if ($('fm-scope-btn')) {
       $('fm-scope-btn').addEventListener('click', function () {
@@ -4552,13 +4756,13 @@
     on($('fm-paste-replace'), function () { fmPasteRun(true); });
     on($('fm-paste-sample'), function () {
       if (pasteText) { pasteText.value = PASTE_SAMPLE; fmPasteSave(); fmPastePeek(); }
-      fmPasteStatus('예시 글을 채웠어요. ‘이야기 자동 불러오기’를 누르면 이 글이 지도에 어떻게 들어가는지 보입니다.');
+      fmPasteStatus(L('예시 글을 채웠어요. ‘이야기 자동 불러오기’를 누르면 이 글이 지도에 어떻게 들어가는지 보입니다.', 'Sample text filled in. Press “Load stories automatically” to see how it goes onto the map.'));
     });
     on($('fm-paste-clear'), function () {
       if (pasteText) { pasteText.value = ''; }
       fmPasteSave();
       fmPastePeek();
-      fmPasteStatus('붙여넣기 칸을 비웠어요. 지도에 넣은 이야기는 그대로입니다.');
+      fmPasteStatus(L('붙여넣기 칸을 비웠어요. 지도에 넣은 이야기는 그대로입니다.', 'Paste box cleared. The stories on the map are unchanged.'));
       hideResult($('fm-paste-result'));
     });
     on($('fm-paste-undo'), fmPasteUndoRun);
@@ -4570,14 +4774,14 @@
       try { render(); } catch (e) {}
       try { fmPastePeek(); } catch (e) {}
       if (box) box.hidden = true;
-      setStatus('화면을 다시 그렸어요. 이야기가 보이지 않으면 ‘백업 불러오기’로 되살릴 수 있어요.');
+      setStatus(L('화면을 다시 그렸어요. 이야기가 보이지 않으면 ‘백업 불러오기’로 되살릴 수 있어요.', 'The screen was redrawn. If your stories are missing, you can bring them back with “Load backup”.'));
     });
     on($('fm-recover-x'), function () { var b = $('fm-recover'); if (b) b.hidden = true; });
     fmPastePeek();
     $('fm-clear').addEventListener('click', function () {
-      if (!entries.length) { setStatus('지울 이야기가 없어요.'); return; }
-      if (window.confirm('넣은 이야기 ' + entries.length + '개를 모두 지울까요? 저장한 그림 파일은 그대로 남습니다.')) {
-        entries = []; save(); render(); setStatus('모두 지웠어요.');
+      if (!entries.length) { setStatus(L('지울 이야기가 없어요.', 'Nothing to clear.')); return; }
+      if (window.confirm(L('넣은 이야기 ' + entries.length + '개를 모두 지울까요? 저장한 그림 파일은 그대로 남습니다.', 'Clear all ' + entries.length + ' stories? Saved image files stay as they are.'))) {
+        entries = []; save(); render(); setStatus(L('모두 지웠어요.', 'Cleared everything.'));
       }
     });
     $('fm-backup').addEventListener('click', exportBackup);
@@ -4592,7 +4796,7 @@
     $('fm-voice').addEventListener('click', toggleVoice);
     $('fm-edit-cancel').addEventListener('click', function () {
       endEdit();
-      setStatus('수정을 그만됐어요. 저장된 이야기는 그대로입니다.');
+      setStatus(L('수정을 그만됐어요. 저장된 이야기는 그대로입니다.', 'Editing cancelled. Your saved stories are unchanged.'));
     });
     $('fm-textview').addEventListener('click', openTextView);
     on($('fm-text-copy'), copyAllText);
@@ -4616,8 +4820,8 @@
       cb.addEventListener('change', function () {
         syncVideoVoiceLabel();
         try { localStorage.setItem(VIDEO_VOICE_STORE, cb.checked ? '1' : '0'); } catch (e) {}
-        if (cb.checked) mapNote('동영상에 목소리 해설을 넣습니다. ‘동영상으로 저장’을 누르면 목소리까지 함께 담깁니다.');
-        else mapNote('동영상은 피아노 음악만으로 만듭니다. (목소리 해설을 넣으려면 다시 체크해 주세요)');
+        if (cb.checked) mapNote(L('동영상에 목소리 해설을 넣습니다. ‘동영상으로 저장’을 누르면 목소리까지 함께 담깁니다.', 'Voice narration will be added to the video. Press “Save as video” to record the voice too.'));
+        else mapNote(L('동영상은 피아노 음악만으로 만듭니다. (목소리 해설을 넣으려면 다시 체크해 주세요)', 'The video will use piano music only. (Check the box again to include voice narration)'));
       });
     })();
 
@@ -4632,8 +4836,8 @@
       if (!box) return;
       box.hidden = !box.hidden;
       setResultStatus($('fm-save-status'), box.hidden
-        ? '안내를 접었어요. 그림을 2초 길게 눌러 보세요.'
-        : '지금 열린 앱 안 브라우저에서는 파일 다운로드 버튼이 막혀 있어요. 아래 그림을 2초 길게 눌러 저장하거나, ' + OPEN_TIP,
+        ? L('안내를 접었어요. 그림을 2초 길게 눌러 보세요.', 'Help closed. Try pressing and holding the image for 2 seconds.')
+        : L('지금 열린 앱 안 브라우저에서는 파일 다운로드 버튼이 막혀 있어요. 아래 그림을 2초 길게 눌러 저장하거나, ' + OPEN_TIP, 'Download buttons are blocked in the in-app browser you are using. Press and hold the image below for 2 seconds to save it, or ' + OPEN_TIP),
         box.hidden ? '' : 'warn');
     });
     on($('fm-save-open'), function (ev) { openNewWindow(ev, lastImageUrl, 'fm-save-status'); });
@@ -4680,7 +4884,7 @@
     if (editingId && !findEntry(editingId)) endEdit();
     load();
     render();
-    setStatus('다른 창에서 바뀐 내용을 불러왔어요.');
+    setStatus(L('다른 창에서 바뀐 내용을 불러왔어요.', 'Loaded changes made in another window.'));
   });
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('keydown', function (ev) {
