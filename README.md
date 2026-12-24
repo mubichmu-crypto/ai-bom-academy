@@ -2,7 +2,7 @@
 
 AI를 배우고 직접 만들어 보는 곳.
 
-대표 유순미 · 010-2374-8916 · mubich@hanmail.net
+AI봄 스튜디오 · 배움의 봄이 오다.
 
 정적 HTML·CSS·JavaScript 사이트입니다. GitHub Pages에서 main 브랜치의 /(root)를 게시 소스로 지정합니다.
 
