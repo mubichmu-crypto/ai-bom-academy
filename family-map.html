@@ -172,7 +172,7 @@
           <p class="fm-paste-lead" data-en-html="Copy a <strong>numbered text</strong> from Notes, KakaoTalk, or an AI chat, paste it below, and press <strong>“Load stories automatically”</strong>. Years and places are found for you and turned into cards on the map.">메모장·카카오톡·AI 대화에서 <strong>번호를 매겨 적은 글</strong>을 통째로 복사해 아래에 붙여 넣고 <strong>‘이야기 자동 불러오기’</strong>를 누르면, 연도와 지역을 알아서 찾아 지도에 카드로 만들어 드려요.</p>
           <label class="field" style="margin-bottom:8px">
             <span data-en="Paste box">붙여넣기 칸</span>
-            <textarea id="fm-paste-text" rows="7" spellcheck="false" data-en-placeholder="1. 1968 | 전남 화순 | Hometown beginnings | My father worked in the mines and raised eight siblings.&#10;2. 1975 | 서울 도봉구 - The day we got our first home&#10;   The whole family unpacked in a small apartment in Banghak-dong.&#10;3) 1991 | 서울 노원구: The neighborhood where I raised my children" placeholder="1. 1968 | 전남 화순 | 고향의 시작 | 아버지가 탄광에서 일하며 여덟 남매를 키우셨어요.&#10;2. 1975년 서울 도봉구 - 첫 집을 마련한 날&#10;   방학동 작은 아파트에 온 가족이 짐을 풀었어요.&#10;3) 1991 서울 노원구: 아이들과 살림을 꾸린 동네"></textarea>
+            <textarea id="fm-paste-text" rows="7" spellcheck="false" data-en-placeholder="1. 1942 | Yeongdo, Busan | The first neighborhood by the sea | Grandfather repaired boats and kept the family going.&#10;2. 1966 | Gyeongju, Gyeongbuk - The year we opened a small shop&#10;   The whole family settled into a small house by the market alley.&#10;3) 1994 | Yeonsu, Incheon: The neighborhood where the children went to school" placeholder="1. 1942 | 부산 영도구 | 바다가 보이던 첫 동네 | 할아버지는 배를 고치며 가족을 먹여 살리셨어요.&#10;2. 1966년 경북 경주 - 작은 가게를 연 해&#10;   시장 골목 작은 집에서 온 가족이 살림을 꾸렸어요.&#10;3) 1994 인천 연수구: 아이들이 학교를 다닌 동네"></textarea>
             <small data-en="The format doesn’t have to be exact. As long as there is a 4-digit year and a place, it will be read. Text copied with “View all stories as text” can also be pasted as is.">형식이 조금 달라도 괜찮아요. 연도(4자리)와 지역만 있으면 읽습니다. ‘전체 이야기 글자로 보기’로 복사한 글을 그대로 붙여 넣어도 됩니다.</small>
           </label>
           <p class="fm-paste-peek" id="fm-paste-peek" role="status" aria-live="polite">아직 붙여 넣은 글이 없어요.</p>
@@ -219,7 +219,7 @@
 
           <label class="field">
             <span data-en="Place">지역</span>
-            <input type="text" id="fm-place" list="fm-places" maxlength="40" placeholder="예: 전남 화순, 서울 도봉구, 오사카" data-en-placeholder="e.g. Hwasun, Jeonnam / Seoul, Korea / Osaka, Japan">
+            <input type="text" id="fm-place" list="fm-places" maxlength="40" placeholder="예: 부산 영도구, 경북 경주, 오사카" data-en-placeholder="e.g. Yeongdo, Busan / Gyeongju, Korea / Osaka, Japan">
             <small data-en="Pick from the list and the map location is set right away. If a place is not in the list, type its name and it will be looked up.">목록에서 고르면 지도 위치가 바로 잡혀요. 목록에 없는 곳은 이름을 그대로 적으면 찾아봅니다.</small>
           </label>
           <datalist id="fm-places"></datalist>
@@ -237,7 +237,7 @@
 
           <label class="field">
             <span data-en="One-line story (optional)">한 줄 사연 (선택)</span>
-            <textarea id="fm-story" maxlength="200" placeholder="예: 열여덟 살에 무명을 짜며 살림을 꾸렸어요." data-en-placeholder="e.g. At eighteen she wove cotton cloth and kept the household going."></textarea>
+            <textarea id="fm-story" maxlength="200" placeholder="예: 스무 살에 시장에서 국수를 팔며 살림을 꾸렸어요." data-en-placeholder="e.g. At twenty she sold noodles at the market and kept the household going."></textarea>
           </label>
 
           <button type="submit" class="btn primary block" id="fm-add">지도에 추가하기</button>
@@ -388,9 +388,7 @@
 <footer class="site-foot">
   <div class="wrap foot-row">
     <strong data-en="AI봄 · A spring of learning arrives.">AI봄 · 배움의 봄이 오다.</strong>
-    <span>대표 유순미</span>
-    <a href="tel:01023748916">010-2374-8916</a>
-    <a href="mailto:mubich@hanmail.net">mubich@hanmail.net</a>
+    <span data-en="AI봄 Studio">AI봄 스튜디오</span>
     <a href="privacy.html" data-en="Free use &amp; data guide">무료 이용·데이터 안내</a>
   </div>
   <p class="wrap fm-version" data-en="Family History Map · Screen v2026-12-02 · updated 08:40 · paste a numbered story all at once · reads names, years and places line by line · zooms in on nearby places">가족 역사 지도 · 화면판 v2026-12-02 · 08:40 갱신 · 번호 매긴 이야기 한 번에 붙여넣기 · 줄로 나뉜 이름·연도·지역도 읽기 · 가까운 지역은 그 지역만 크게 보여 주는 판</p>
@@ -406,7 +404,7 @@
     '서울 종로구':[37.5735,126.9790],'서울 중구':[37.5636,126.9975],'서울 용산구':[37.5326,126.9900],
     '서울 성동구':[37.5633,127.0369],'서울 광진구':[37.5385,127.0823],'서울 동대문구':[37.5744,127.0395],
     '서울 중랑구':[37.6063,127.0927],'서울 성북구':[37.5894,127.0167],'서울 강북구':[37.6396,127.0257],
-    '서울 도봉구':[37.6688,127.0471],'서울 노원구':[37.6542,127.0568],'서울 은평구':[37.6027,126.9291],
+    '서울 은평구':[37.6027,126.9291],
     '서울 서대문구':[37.5791,126.9368],'서울 마포구':[37.5663,126.9019],'서울 양천구':[37.5169,126.8664],
     '서울 강서구':[37.5509,126.8495],'서울 구로구':[37.4954,126.8874],'서울 금천구':[37.4569,126.8956],
     '서울 영등포구':[37.5264,126.8963],'서울 동작구':[37.5124,126.9393],'서울 관악구':[37.4784,126.9516],
@@ -464,7 +462,7 @@
     '전남 목포':[34.8118,126.3922],'전남 여수':[34.7604,127.6622],'전남 순천':[34.9506,127.4872],
     '전남 나주':[35.0160,126.7108],'전남 광양':[34.9407,127.6959],'전남 담양':[35.3211,126.9882],
     '전남 곡성':[35.2820,127.2919],'전남 구례':[35.2025,127.4628],'전남 고흥':[34.6112,127.2849],
-    '전남 보성':[34.7715,127.0800],'전남 화순':[35.0645,126.9864],'전남 장흥':[34.6816,126.9069],
+    '전남 보성':[34.7715,127.0800],'전남 장흥':[34.6816,126.9069],
     '전남 강진':[34.6420,126.7672],'전남 해남':[34.5736,126.5990],'전남 영암':[34.8001,126.6967],
     '전남 무안':[34.9904,126.4815],'전남 함평':[35.0658,126.5166],'전남 영광':[35.2773,126.5120],
     '전남 장성':[35.3019,126.7849],'전남 완도':[34.3110,126.7550],'전남 진도':[34.4868,126.2633],
@@ -556,7 +554,7 @@
     if (!q) return null;
     var key = norm(q);
     if (LOOKUP[key]) return LOOKUP[key];
-    // '전남 화순군' 처럼 접미사가 붙은 경우 한 번 더 시도
+    // '부산 영도구' 처럼 접미사가 붙은 경우 한 번 더 시도
     var stripped = key.replace(/(읍|면|동|리)$/, '');
     if (LOOKUP[stripped]) return LOOKUP[stripped];
     return null;
@@ -778,7 +776,7 @@
   function addEntry(ev) {
     if (ev) ev.preventDefault();
     var f = readForm();
-    if (!f.place) { setStatus(L('지역을 적어 주세요. 예: 전남 화순, 서울 도봉구', 'Please enter a place. e.g. Hwasun, Jeonnam / Seoul, Dobong-gu'), true); $('fm-place').focus(); return; }
+    if (!f.place) { setStatus(L('지역을 적어 주세요. 예: 부산 영도구, 경북 경주', 'Please enter a place. e.g. Yeongdo, Busan / Gyeongju, Gyeongbuk'), true); $('fm-place').focus(); return; }
     if (!f.year || f.year < 1800 || f.year > 2100) { setStatus(L('연도를 4자리로 적어 주세요. 예: 1962', 'Please enter a 4-digit year. e.g. 1962'), true); $('fm-year').focus(); return; }
 
     var editing = editingId;
@@ -811,7 +809,7 @@
       if (editing) { applyEdit(f.place, f, null, null); setStatus(L('고친 내용은 저장했지만 지도 위치는 찾지 못했어요.', 'Your changes are saved, but the map location could not be found.'), true); }
       else {
         pushEntry(f.name, f.place, f.year, f.story, null, null);
-        setStatus(L('이야기는 추가했지만 지도 위치는 찾지 못했어요. 예: “전남 화순”처럼 도를 함께 적어 보세요.', 'The story was added, but its map location could not be found. Try including the province, e.g. “Hwasun, Jeonnam”.'), true);
+        setStatus(L('이야기는 추가했지만 지도 위치는 찾지 못했어요. 예: “부산 영도구”처럼 시·도를 함께 적어 보세요.', 'The story was added, but its map location could not be found. Try including the city or province, e.g. “Yeongdo, Busan”.'), true);
       }
     });
   }
@@ -3965,16 +3963,16 @@
   }
 
   /* ---------- 번호 매긴 이야기 한 번에 붙여넣기 (자동 파서) ----------
-     형식 A (막대·가운뎃점·탭 구분):  1. 1968 | 전남 화순 | 고향의 시작 | 아버지가 탄광에서…
-     형식 B (자연어 한 줄):           2. 1975년 서울 도봉구 - 첫 집을 마련한 날  / 다음 줄 이야기
-     형식 C (‘전체 이야기 글자로 보기’ 복사본): 1. 할머니 · 1932년 · 전남 화순  / 다음 줄 이야기
+     형식 A (막대·가운뎃점·탭 구분):  1. 1942 | 부산 영도구 | 바다가 보이던 첫 동네 | 할아버지는…
+     형식 B (자연어 한 줄):           2. 1966년 경북 경주 - 작은 가게를 연 해  / 다음 줄 이야기
+     형식 C (‘전체 이야기 글자로 보기’ 복사본): 1. 할아버지 · 1942년 · 부산 영도구  / 다음 줄 이야기
      번호가 없어도 한 줄에 하나씩 연도와 지역이 있으면 읽는다. */
   /* #FM_PARSER_START */
   var PASTE_SAMPLE =
-    '1. 1968 | 전남 화순 | 고향의 시작 | 아버지가 탄광에서 일하며 여덟 남매를 키우셨어요.\n' +
-    '2. 1975년 서울 도봉구 - 첫 집을 마련한 날\n' +
-    '   방학동 작은 아파트에 온 가족이 짐을 풀었어요.\n' +
-    '3) 1991 서울 노원구: 아이들과 살림을 꾸린 동네';
+    '1. 1942 | 부산 영도구 | 바다가 보이던 첫 동네 | 할아버지는 배를 고치며 가족을 먹여 살리셨어요.\n' +
+    '2. 1966년 경북 경주 - 작은 가게를 연 해\n' +
+    '   시장 골목 작은 집에서 온 가족이 살림을 꾸렸어요.\n' +
+    '3) 1994 인천 연수구: 아이들이 학교를 다닌 동네';
 
   var FM_CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
   var FM_YEAR_RE = /(1[6-9]\d{2}|20\d{2}|21\d{2})/;
@@ -4004,7 +4002,7 @@
     return false;
   }
 
-  /* ‘1951년 · 전남 화순군 동면’처럼 연도·지역만 적은 줄인가
+  /* ‘1942년 · 부산 영도구’처럼 연도·지역만 적은 줄인가
      (이름 다음 줄에 이런 줄이 오는 글을 읽기 위한 판별) */
   function fmMetaLine(s) {
     var t = fmTidy(s);
@@ -4083,7 +4081,7 @@
     for (i = 0; i < toks.length; i++) {
       for (len = Math.min(3, toks.length - i); len >= 1; len--) {
         raw = s.slice(toks[i].s, toks[i + len - 1].e);
-        /* ‘서울 도봉구:’처럼 꿈꿈점이 붙은 말도 찾을 수 있게 글자만 남겨 본다 */
+        /* ‘경북 경주:’처럼 꿈꿈점이 붙은 말도 찾을 수 있게 글자만 남겨 본다 */
         clean = raw.replace(/[^\uAC00-\uD7A3a-zA-Z0-9]/g, '');
         key = findPlace(clean) || findPlace(raw);
         if (key) {
@@ -4157,7 +4155,7 @@
   function fmParseBlock(b) {
     var head = String(b.head == null ? '' : b.head).trim();
     var tailLines = (b.tail || []).slice();
-    /* ‘1.아버지’ 다음 줄에 ‘1951년 · 전남 화순군 동면’처럼 연도·지역만 적은 줄이 오면
+    /* ‘1.할아버지’ 다음 줄에 ‘1942년 · 부산 영도구’처럼 연도·지역만 적은 줄이 오면
        그 줄을 이름 줄에 붙여 연도·지역을 읽는다 (본문에서는 뺀다) */
     var pulled = 0;
     while (pulled < 2 && tailLines.length && !(fmYearOf(head) != null && fmFindPlaceIn(head))) {
@@ -4168,7 +4166,7 @@
     var tail = tailLines.join(' ').replace(/[\s\u3000]+/g, ' ').trim();
     var rawText = fmTidy(head + (tail ? ' ' + tail : ''));
 
-    /* 괄호 안에 연도가 든 칸은 따로 떼어 낸다: ‘고향의 시작 (1968, 전남 화순)’ */
+    /* 괄호 안에 연도가 든 칸은 따로 떼어 낸다: ‘바다가 보이던 첫 동네 (1942, 부산 영도구)’ */
     var parens = [];
     head = head.replace(/[\(\[（【]([^\(\)\[\]（）【】]*)[\)\]）】]/g, function (all, inner) {
       if (fmYearOf(inner) != null) {
@@ -4191,7 +4189,7 @@
         if (fy) {
           if (year == null) year = parseInt(fy[1], 10);
           f = fmTidy(f.slice(fy[0].length));
-          /* ‘~1975년’처럼 기간이 따라오면 그것도 떼어 낸다 */
+          /* ‘~1970년’처럼 기간이 따라오면 그것도 떼어 낸다 */
           f = fmTidy(f.replace(/^[~∼\-–—]\s*(1[6-9]\d{2}|20\d{2}|21\d{2})\s*(년도|년|년대)?\s*/, ''));
           if (!f) continue;
         }
@@ -4220,7 +4218,7 @@
         year = parseInt(ym[1], 10);
         var tailRe = new RegExp('\\(?\\s*' + ym[1] + '\\s*(?:년도|년생|년쯤|년대|년)?\\s*\\)?');
         body = body.replace(tailRe, ' ');
-        /* ‘1968년 ~ 1975년’처럼 기간이면 앞 연도를 쓴다 */
+        /* ‘1940년 ~ 1950년’처럼 기간이면 앞 연도를 쓴다 */
         body = fmTidy(body).replace(/^[~∼\-–—]\s*\d{4}\s*(년도|년|년대)?\s*/, ' ');
       }
       p = fmFindPlaceIn(body);
@@ -4546,14 +4544,14 @@
   function loadSample() {
     if (entries.length && !window.confirm(L('지금 저장된 이야기 ' + entries.length + '개가 예시로 바뀝니다. 계속할까요? (지금 내용은 사라져요)', 'The ' + entries.length + ' stories saved now will be replaced with the sample. Continue? (Current content will be lost)'))) return;
     var c = function (q) { var k = findPlace(q); return k ? PLACES[k] : [null, null]; };
-    var hs = c('전남 화순'), gj = c('광주'), mp = c('전남 목포'), db = c('서울 도봉구'), nw = c('서울 노원구');
+    var yd = c('부산 영도구'), gz = c('경북 경주'), ys = c('인천 연수구'), mp = c('서울 마포구');
     entries = [
-      { id: uid(), name: '증조할머니', place: '전남 화순', year: 1932, story: '화순 산골에서 태어나 밭일과 길쌈으로 가족을 먹여 살렸어요.', lat: hs[0], lng: hs[1], added: 1 },
-      { id: uid(), name: '할머니', place: '전남 화순', year: 1955, story: '같은 마을에서 혼례를 올리고 아이 셋을 키웠어요.', lat: hs[0], lng: hs[1], added: 2 },
-      { id: uid(), name: '할아버지', place: '광주', year: 1962, story: '아이들 학교 때문에 장터 곁으로 이사를 했어요.', lat: gj[0], lng: gj[1], added: 3 },
-      { id: uid(), name: '아버지', place: '전남 목포', year: 1968, story: '목포 항구에서 일하며 첫 월급을 모았어요.', lat: mp[0], lng: mp[1], added: 4 },
-      { id: uid(), name: '아버지', place: '서울 도봉구', year: 1978, story: '가족을 이끌고 서울로 올라와 지금 사는 동네에 자리를 잡았어요.', lat: db[0], lng: db[1], added: 5 },
-      { id: uid(), name: '나', place: '서울 노원구', year: 1991, story: '이 동네에서 살림을 꾸리고 아이들을 키웠어요.', lat: nw[0], lng: nw[1], added: 6 }
+      { id: uid(), name: '증조할머니', place: '부산 영도구', year: 1938, story: '바닷가 동네에서 어망을 손질하고 밭을 가꾸며 가족을 돌봤어요.', lat: yd[0], lng: yd[1], added: 1 },
+      { id: uid(), name: '할머니', place: '부산 영도구', year: 1959, story: '같은 동네에서 혼례를 올리고 자식 넷을 키웠어요.', lat: yd[0], lng: yd[1], added: 2 },
+      { id: uid(), name: '할아버지', place: '경북 경주', year: 1966, story: '시장 골목으로 자리를 옮겨 작은 가게를 열었어요.', lat: gz[0], lng: gz[1], added: 3 },
+      { id: uid(), name: '아버지', place: '인천 연수구', year: 1983, story: '회사를 옮기며 가족과 함께 새 동네로 이사했어요.', lat: ys[0], lng: ys[1], added: 4 },
+      { id: uid(), name: '어머니', place: '인천 연수구', year: 1994, story: '아이들 학교를 따라 이사 와 살림을 꾸렸어요.', lat: ys[0], lng: ys[1], added: 5 },
+      { id: uid(), name: '나', place: '서울 마포구', year: 2005, story: '이 동네에서 학교를 다니며 꿈을 키웠어요.', lat: mp[0], lng: mp[1], added: 6 }
     ];
     save(); render();
     setStatus(L('예시를 불러왔어요. 이름과 지역을 내 가족 이야기로 바꿔 보세요.', 'Sample loaded. Try changing the names and places to your own family story.'));
