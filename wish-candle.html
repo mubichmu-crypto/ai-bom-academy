@@ -844,7 +844,8 @@ function bell(freq,t,gain,dur){
     var m=parts[i][0], a=parts[i][1];
     var o=AC.createOscillator(); o.type='sine'; o.frequency.value=freq*m;
     var g=AC.createGain();
-    g.gain.setValueAtTime(0.0001,t+0.002);
+    g.gain.value=0.0001;
+    g.gain.setValueAtTime(0.0001,t);
     g.gain.linearRampToValueAtTime(gain*a,t+0.012);
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur/(1+(m-1)*0.5));
     o.connect(g); g.connect(master);
@@ -870,16 +871,17 @@ function playWind(){
 function playChime(){
   if(!AC) return;
   var t0=AC.currentTime+0.03;
-  var seq=[[659.25,0,0.058],[830.61,0.17,0.052],[987.77,0.34,0.058],[1318.51,0.53,0.064],[1108.73,0.78,0.041],[987.77,0.98,0.046],[1318.51,1.24,0.052],[1661.22,1.50,0.035],[1318.51,1.86,0.032],[1975.53,2.15,0.026]];
+  var seq=[[659.25,0,0.145],[830.61,0.17,0.130],[987.77,0.34,0.145],[1318.51,0.53,0.160],[1108.73,0.78,0.102],[987.77,0.98,0.115],[1318.51,1.24,0.130],[1661.22,1.50,0.088],[1318.51,1.86,0.080],[1975.53,2.15,0.065]];
   for(var i=0;i<seq.length;i++) bell(seq[i][0], t0+seq[i][1], seq[i][2], 2.6);
-  var pad=[[164.81,0.030],[246.94,0.020]];
+  var pad=[[164.81,0.075],[246.94,0.050]];
   for(var k=0;k<pad.length;k++){
     var o=AC.createOscillator(); o.type='sine'; o.frequency.value=pad[k][0];
     var g=AC.createGain();
+    g.gain.value=0.0001;
     g.gain.setValueAtTime(0.0001,t0); g.gain.linearRampToValueAtTime(pad[k][1],t0+0.5); g.gain.exponentialRampToValueAtTime(0.0001,t0+3.8);
     o.connect(g); g.connect(master); o.start(t0); o.stop(t0+4);
   }
-  for(var s=0;s<7;s++){ var f=1500+Math.random()*2200; bell(f, t0+0.4+Math.random()*2.2, 0.012+Math.random()*0.011, 0.9); }
+  for(var s=0;s<7;s++){ var f=1500+Math.random()*2200; bell(f, t0+0.4+Math.random()*2.2, 0.030+Math.random()*0.027, 0.9); }
 }
 function playRelight(){
   if(!AC||!noiseBuf) return;
@@ -888,9 +890,10 @@ function playRelight(){
   var bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=1.0;
   bp.frequency.setValueAtTime(500,t); bp.frequency.exponentialRampToValueAtTime(1500,t+0.35);
   var g=AC.createGain();
+  g.gain.value=0.0001;
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.10,t+0.08); g.gain.exponentialRampToValueAtTime(0.0001,t+0.55);
   src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t+0.65);
-  bell(1318.51, t+0.24, 0.03, 1.6);
+  bell(1318.51, t+0.24, 0.065, 1.6);
 }
 function updateSoundBtn(){
   soundBtn.setAttribute('aria-pressed', muted?'false':'true');
