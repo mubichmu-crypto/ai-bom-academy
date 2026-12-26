@@ -296,8 +296,9 @@ function buildBokeh(){
     [ 0.105, 0.475, 0.050, 255,140,60, 0.11]
   ];
   var rBase=L.mobile?W:H;
+  var dimMobile=L.mobile?0.72:1;
   for(var i=0;i<discs.length;i++){
-    var d=discs[i], x=L.cx+d[0]*W, y=d[1]*H, r=d[2]*rBase, al=d[6];
+    var d=discs[i], x=L.cx+d[0]*W, y=d[1]*H, r=d[2]*rBase, al=d[6]*dimMobile;
     var g=c.createRadialGradient(x,y,0,x,y,r);
     var a=function(k){ return 'rgba('+d[3]+','+d[4]+','+d[5]+','+(al*k).toFixed(3)+')'; };
     g.addColorStop(0,a(1)); g.addColorStop(0.70,a(1)); g.addColorStop(0.85,a(0.76)); g.addColorStop(0.94,a(0.34)); g.addColorStop(1,a(0));
