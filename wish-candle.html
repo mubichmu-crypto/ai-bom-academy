@@ -274,6 +274,9 @@ function buildBg(){
   for(var i=0;i<n;i++){
     stars.push({x:Math.random()*W, y:Math.random()*H*0.66, r:0.35+Math.pow(Math.random(),2.4)*1.1, a:0.10+Math.random()*0.42, sp:0.5+Math.random()*1.7, ph:Math.random()*TAU});
   }
+  // lit overlay (bokeh + flame ambient glow) is built next, then baked dim for the unlit scene
+  buildBokeh();
+  c.save(); c.setTransform(DPR,0,0,DPR,0,0); c.globalAlpha=0.20; c.drawImage(bokeh,0,0,W,H); c.restore();
   // vignette
   var D=Math.hypot(W,H);
   ellGrad(c, W/2, H*0.48, D*0.60, D*0.60, [[0,'rgba(0,0,0,0)'],[0.52,'rgba(0,0,0,0)'],[0.8,'rgba(0,0,0,0.36)'],[1,'rgba(0,0,0,0.82)']]);
@@ -300,6 +303,11 @@ function buildBokeh(){
     g.addColorStop(0,a(1)); g.addColorStop(0.70,a(1)); g.addColorStop(0.85,a(0.76)); g.addColorStop(0.94,a(0.34)); g.addColorStop(1,a(0));
     c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,TAU); c.fill();
   }
+  // flame ambient glow baked into the lit overlay
+  c.globalCompositeOperation='lighter';
+  blitGlow(c, glowSoft, L.fx, L.fy-L.flameH*0.45, Math.max(W,H)*0.56, Math.max(W,H)*0.56, 0.17);
+  blitGlow(c, glowCore, L.fx, L.fy-L.flameH*0.45, L.flameH*1.5, L.flameH*1.5, 0.26);
+  c.globalCompositeOperation='source-over';
 }
 
 /* ───────────── text layout ───────────── */
@@ -377,6 +385,14 @@ var glowCore=(function(){
   x.fillStyle=g; x.beginPath(); x.arc(128,128,128,0,TAU); x.fill();
   return sc;
 })();
+var glowHalo=(function(){
+  var sc=document.createElement('canvas'); sc.width=sc.height=256;
+  var x=sc.getContext('2d');
+  var g=x.createRadialGradient(128,128,0,128,128,128);
+  g.addColorStop(0,'rgba(255,168,86,1)'); g.addColorStop(0.22,'rgba(255,140,62,0.5)'); g.addColorStop(0.5,'rgba(255,110,40,0.18)'); g.addColorStop(1,'rgba(255,90,30,0)');
+  x.fillStyle=g; x.beginPath(); x.arc(128,128,128,0,TAU); x.fill();
+  return sc;
+})();
 function blitGlow(c, sprite, x, y, rx, ry, alpha){
   if(alpha<=0.001) return;
   c.globalAlpha=Math.min(1,alpha);
@@ -429,17 +445,6 @@ function drawStars(c){
     c.fillStyle='rgba(205,214,255,'+a.toFixed(3)+')';
     c.beginPath(); c.arc(st.x,st.y,st.r,0,TAU); c.fill();
   }
-}
-function drawAmbient(c, fl){
-  var g=flameP; if(g<=0.004) return;
-  var h=L.flameH*fl.tall;
-  var fx=L.fx+fl.sway*h*0.05;
-  var fy=L.fy-h*0.45;
-  var R=Math.max(W,H)*0.56;
-  c.globalCompositeOperation='lighter';
-  blitGlow(c, glowSoft, fx, fy, R, R, 0.17*g);
-  blitGlow(c, glowCore, fx, L.fy-h*0.42, h*1.5, h*1.5, 0.26*g);
-  c.globalCompositeOperation='source-over'; c.globalAlpha=1;
 }
 function drawDish(c){
   var g=flameP, e=ember;
@@ -578,13 +583,10 @@ function drawFlame(c, fl){
   c.save();
   c.globalCompositeOperation='lighter';
   // soft halo
-  ellGrad(c, x+sway*0.2, y-h*0.45, h*3.0, h*3.0, [[0,'rgba(255,168,86,'+(0.28*p).toFixed(3)+')'],[0.22,'rgba(255,140,62,'+(0.14*p).toFixed(3)+')'],[0.5,'rgba(255,110,40,'+(0.05*p).toFixed(3)+')'],[1,'rgba(0,0,0,0)']]);
+  blitGlow(c, glowHalo, x+sway*0.2, y-h*0.45, h*3.0, h*3.0, 0.28*p);
   // outer flame
-  c.save();
-  c.shadowColor='rgba(255,140,50,0.85)'; c.shadowBlur=h*0.32;
   c.fillStyle=flameGrad(c,x,y,h,[[0,'rgba(255,108,22,0.92)'],[0.28,'rgba(255,150,44,0.95)'],[0.58,'rgba(255,196,80,0.95)'],[0.82,'rgba(255,222,130,0.80)'],[1,'rgba(255,170,70,0.10)']]);
   flamePath(c,x,y,w,h,sway); c.fill();
-  c.restore();
   // middle
   c.fillStyle=flameGrad(c,x,y,h,[[0,'rgba(255,190,70,0.90)'],[0.4,'rgba(255,226,130,0.95)'],[0.8,'rgba(255,246,206,0.85)'],[1,'rgba(255,240,190,0)']]);
   flamePath(c,x+sway*0.05,y,w*0.74,h*0.80,sway*0.85); c.fill();
@@ -670,11 +672,13 @@ function render(){
   c.setTransform(DPR,0,0,DPR,0,0);
   c.globalCompositeOperation='source-over'; c.globalAlpha=1;
   c.drawImage(bg,0,0,W,H);
-  var bAlpha=(0.36+0.64*flameP)*(1-0.44*textA);
-  c.globalAlpha=clamp(bAlpha,0,1); c.drawImage(bokeh,0,0,W,H); c.globalAlpha=1;
   drawStars(c);
   var fl=flicker();
-  drawAmbient(c, fl);
+  if(flameP>0.004){
+    c.globalAlpha=clamp(flameP,0,1);
+    c.drawImage(bokeh,0,0,W,H);
+    c.globalAlpha=1;
+  }
   drawDish(c);
   drawCandle(c);
   drawFlame(c, fl);
@@ -1069,7 +1073,7 @@ function resize(){
   cv.width=Math.max(1,Math.round(W*DPR)); cv.height=Math.max(1,Math.round(H*DPR));
   L=computeLayout();
   DUST_CAP=Math.round((L.mobile?330:460)*(reduced?0.6:1));
-  buildBg(); buildBokeh();
+  buildBg();
   smoke.length=0; dust.length=0; smokeAcc=0; dustAcc=0;
   if(S.message) S.text=buildTextLayout(S.message);
 }
