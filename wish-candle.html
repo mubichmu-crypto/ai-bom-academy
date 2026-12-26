@@ -750,10 +750,10 @@ function updateDust(dt){
   var active=(phase==='smoke'||phase==='done');
   if(active){
     var rate=0;
-    if(outT>=0.12){ rate = outT<2.6 ? 340*Math.exp(-(outT-0.12)/1.25) : 42; }
+    if(outT>=0.12){ rate = outT<2.8 ? 360*Math.exp(-(outT-0.12)/1.45) : 46; }
     dustAcc+=rate*dt;
     var guard=0;
-    while(dustAcc>=1 && guard<40){ dustAcc-=1; guard++; if(dust.length<DUST_CAP) spawnDust(outT<2.6?'burst':'ambient'); }
+    while(dustAcc>=1 && guard<40){ dustAcc-=1; guard++; if(dust.length<DUST_CAP) spawnDust(outT<2.8?'burst':'ambient'); }
   } else { dustAcc=0; }
   for(var i=dust.length-1;i>=0;i--){
     var p=dust[i]; p.age+=dt;
@@ -783,8 +783,8 @@ function update(dt){
     case 'smoke':
       outT+=dt; flameP=0;
       ember=Math.min(1,outT/0.10)*Math.exp(-outT/1.9);
-      textA=smoothstep(1.05,2.9,outT);
-      if(outT>=3.0) phase='done';
+      textA=smoothstep(1.0,2.6,outT);
+      if(outT>=2.8) phase='done';
       break;
     case 'done':
       outT+=dt; flameP=0; ember=Math.exp(-outT/1.9); textA=1;
