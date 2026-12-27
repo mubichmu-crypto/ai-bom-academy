@@ -68,17 +68,23 @@ h1{margin:0 0 10px;font-family:"Noto Serif KR","Nanum Myeongjo","Batang",serif;f
 .act.gold{background:linear-gradient(180deg,#ffd890,#e9ad55);color:#2a1606;border-color:transparent;font-weight:700}
 .act[disabled]{opacity:.55;cursor:default}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.toast{position:fixed;left:50%;top:60px;transform:translate(-50%,-12px);max-width:min(90vw,520px);background:rgba(18,13,12,.94);border:1px solid rgba(255,205,130,.36);color:#ffe8c0;font-size:13.5px;line-height:1.5;padding:11px 18px;border-radius:14px;box-shadow:0 12px 34px -12px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;text-align:center;z-index:20}
+.toast{position:fixed;left:50%;top:60px;transform:translate(-50%,-12px);max-width:min(90vw,520px);background:rgba(18,13,12,.94);border:1px solid rgba(255,205,130,.36);color:#ffe8c0;font-size:13.5px;line-height:1.5;padding:11px 18px;border-radius:14px;box-shadow:0 12px 34px -12px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;text-align:center;z-index:40}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;z-index:30;background:rgba(3,3,7,.8);display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .modal[hidden]{display:none}
 .modal-card{width:min(560px,100%);max-height:92dvh;overflow:auto;background:#120e10;border:1px solid rgba(255,205,130,.3);border-radius:18px;padding:16px 16px 14px;text-align:center}
 .modal-card h2{margin:0 0 10px;font-size:16px;color:#ffe3ae;font-weight:600;letter-spacing:-.01em;font-family:"Noto Serif KR",serif}
-.modal-card img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,205,130,.18);background:#000}
-.modal-hint{margin:9px 0 11px;font-size:12px;line-height:1.5;color:#b7a486}
+.modal-card img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,205,130,.18);background:#000;user-select:none;-webkit-user-select:none;-webkit-touch-callout:default}
+.modal-hint{margin:9px 0 8px;font-size:12px;line-height:1.5;color:#b7a486}
+.modal-notice{margin:0 0 11px;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,196,110,.55);background:rgba(255,178,76,.13);color:#ffe6bd;font-size:12.5px;line-height:1.55;word-break:keep-all;text-align:left}
+.modal-notice[hidden]{display:none}
+.modal-notice.flash{animation:noticeFlash .9s ease}
+@keyframes noticeFlash{0%{background:rgba(255,190,90,.44);border-color:#ffd890}100%{background:rgba(255,178,76,.13);border-color:rgba(255,196,110,.55)}}
 .modal-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .modal-btns .btn{padding:10px 18px;font-size:13.5px;min-height:42px;background:rgba(255,220,160,.08);border-color:rgba(255,210,140,.32);color:#f0dbb4;font-weight:600}
 .modal-btns .btn.primary{background:linear-gradient(180deg,#ffd890,#e9ad55);color:#2a1606;border-color:transparent}
+.modal-btns .btn.small{padding:10px 13px;font-size:12.5px;font-weight:500;color:#d9c3a0;background:transparent;border-color:rgba(255,210,140,.22)}
+.modal-btns .btn.small:hover{border-color:rgba(255,215,150,.5);color:#f6e2bf}
 .modal-btns .btn[hidden]{display:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media (max-width:640px){
@@ -111,6 +117,7 @@ h1{margin:0 0 10px;font-family:"Noto Serif KR","Nanum Myeongjo","Batang",serif;f
 @media (prefers-reduced-motion:reduce){
   .panel{transition:none}
   .act{animation:none}
+  .modal-notice.flash{animation:none}
 }
 </style>
 </head>
@@ -172,10 +179,12 @@ h1{margin:0 0 10px;font-family:"Noto Serif KR","Nanum Myeongjo","Batang",serif;f
   <div class="modal-card">
     <h2 id="modalTitle">금가루 소원 양초</h2>
     <img id="modalImg" alt="촛불이 꺼진 뒤 금가루와 함께 소원 문장이 금빛 글씨로 맺힌 그림">
-    <p class="modal-hint">휴대폰에서는 그림을 길게 눌러 사진으로 저장할 수 있어요.</p>
+    <p class="modal-hint" id="modalHint">휴대폰에서는 그림을 길게 눌러 사진으로 저장할 수 있어요.</p>
+    <p class="modal-notice" id="modalNotice" hidden role="status"></p>
     <div class="modal-btns">
       <button type="button" class="btn primary" id="modalShareBtn" hidden>공유·저장하기</button>
-      <a class="btn" id="modalDl" download="금가루_소원양초.png">내려받기</a>
+      <a class="btn" id="modalDl" href="#" download="금가루_소원양초.png">내려받기</a>
+      <button type="button" class="btn small" id="modalLinkBtn">링크 복사</button>
       <button type="button" class="btn" id="modalClose">닫기</button>
     </div>
   </div>
@@ -195,6 +204,15 @@ var input=el('msg'), countEl=el('count'), blowBtn=el('blowBtn'), blowBtnShared=e
 var actionsEl=el('actions'), relightBtn=el('relightBtn'), shareBtn=el('shareBtn'), imgBtn=el('imgBtn'), vidBtn=el('vidBtn'), newBtn=el('newBtn');
 var soundBtn=el('soundBtn'), soundLabel=el('soundLabel'), toastEl=el('toast'), live=el('live');
 var imgModal=el('imgModal'), modalImg=el('modalImg'), modalDl=el('modalDl'), modalShareBtn=el('modalShareBtn'), modalClose=el('modalClose');
+var modalHint=el('modalHint'), modalNotice=el('modalNotice'), modalLinkBtn=el('modalLinkBtn');
+
+/* 인앱 브라우저·Android WebView 감지 (자동 내려받기가 막히는 환경) */
+var UA=navigator.userAgent||'';
+var IS_ANDROID=/Android/i.test(UA), IS_IOS=/iPhone|iPad|iPod/i.test(UA);
+var IS_INAPP=/(KAKAOTALK|KAKAOSTORY|Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|NAVER|Naver|Daum|Band|WebView|\bwv\b)/i.test(UA);
+var IS_WEBVIEW=IS_INAPP || (IS_ANDROID && /; wv\)/i.test(UA)) || (IS_IOS && !/Safari/i.test(UA));
+var IS_MOBILE=IS_ANDROID || IS_IOS;
+var SAVE_GUIDE="이 앱 안 화면에서는 자동 내려받기가 막힐 수 있어요. 위 그림을 1초 길게 눌러 '이미지 저장'하거나, 하단 공유(↗)·메뉴에서 '브라우저로 열기'를 눌러 주세요!";
 
 var W=0,H=0,DPR=1,L=null;
 var time=0,last=0;
@@ -600,34 +618,55 @@ function drawFlame(c, fl){
   ellGrad(c, x+w*0.55, y-h*0.03, w*0.32, h*0.06, [[0,'rgba(120,150,255,0.50)'],[1,'rgba(60,80,255,0)']]);
   c.restore();
 }
+function textBand(){
+  if(!S.text || textA<=0.01 || !L) return null;
+  var t=S.text, n=t.lines.length;
+  var cy=H*(L.mobile?0.262:0.285);
+  var half=((n-1)*t.lineH + t.size)/2;
+  var pad=Math.max(10, t.size*0.62);
+  return { top:cy-half-pad, bottom:cy+half+pad };
+}
+function bandMask(y,b){
+  if(!b) return 0;
+  var feather=Math.max(10, (b.bottom-b.top)*0.30);
+  return smoothstep(b.top-feather,b.top,y)*(1-smoothstep(b.bottom,b.bottom+feather,y));
+}
 function drawSmoke(c){
   if(!smoke.length) return;
+  var band=textBand();
   c.save();
   for(var i=0;i<smoke.length;i++){
     var p=smoke[i]; if(p.a<=0.003) continue;
-    c.globalAlpha=Math.min(1,p.a);
+    var a=p.a;
+    if(band){ var m=bandMask(p.y,band); if(m>0) a*=1-0.55*textA*m; }
+    if(a<=0.002) continue;
+    c.globalAlpha=Math.min(1,a);
     c.drawImage(smokeSprite, p.x-p.r, p.y-p.r, p.r*2, p.r*2);
   }
   c.restore();
 }
 function drawDust(c){
   if(!dust.length) return;
+  var band=textBand();
   c.save();
   c.globalCompositeOperation='lighter';
   for(var i=0;i<dust.length;i++){
     var p=dust[i]; if(p.a<=0.004) continue;
+    var a=p.a;
+    if(band){ var m=bandMask(p.y,band); if(m>0) a*=1-0.70*textA*m; }
+    if(a<=0.004) continue;
     var rad=p.size*3.6;
-    c.globalAlpha=Math.min(1,p.a);
+    c.globalAlpha=Math.min(1,a);
     c.drawImage(p.pale?paleSprite:goldSprite, p.x-rad, p.y-rad, rad*2, rad*2);
   }
   c.restore();
 }
 function textGrad(c,x0,x1,sweep){
   var g=c.createLinearGradient(x0,0,x1,0);
-  var edge='#e6ba6d', base='#f2cf8a', mid='#ffecbf';
+  var edge='#e8b968', base='#f7d591', mid='#fff0c4';
   if(sweep<=0||sweep>=1){ g.addColorStop(0,edge); g.addColorStop(0.35,base); g.addColorStop(0.55,mid); g.addColorStop(0.8,base); g.addColorStop(1,edge); return g; }
   var a=Math.max(0.02,sweep-0.16), b=Math.min(0.999,sweep+0.16);
-  g.addColorStop(0,edge); g.addColorStop(Math.max(0.002,a*0.6),base); g.addColorStop(a,'#f6d99a'); g.addColorStop(sweep,'#fff8e6'); g.addColorStop(b,'#f6d99a'); g.addColorStop(Math.min(0.9995,(b+1)/2),base); g.addColorStop(1,edge);
+  g.addColorStop(0,edge); g.addColorStop(Math.max(0.002,a*0.6),base); g.addColorStop(a,'#f8dea3'); g.addColorStop(sweep,'#fffbea'); g.addColorStop(b,'#f8dea3'); g.addColorStop(Math.min(0.9995,(b+1)/2),base); g.addColorStop(1,edge);
   return g;
 }
 function buildTextGlow(){
@@ -641,9 +680,9 @@ function buildTextGlow(){
   c.setTransform(DPR,0,0,DPR,0,0);
   c.textAlign='center'; c.textBaseline='middle';
   c.font='600 '+size+'px '+FONT_SERIF;
-  c.shadowColor='rgba(255,170,80,0.9)';
-  c.shadowBlur=size*0.60;
-  c.fillStyle='rgba(255,214,140,0.92)';
+  c.shadowColor='rgba(255,170,80,0.85)';
+  c.shadowBlur=size*0.55;
+  c.fillStyle='rgba(255,214,140,0.85)';
   for(var i=0;i<n;i++){ c.fillText(lines[i], L.cx, y+i*lineH); c.fillText(lines[i], L.cx, y+i*lineH); }
   textGlowCv=cvs;
   textGlowKey=W+'x'+H+'|'+size+'|'+lines.join('|');
@@ -659,13 +698,25 @@ function drawText(c){
   var sweep=(time*0.09)%1.5;
   var y=cy-(n-1)*lineH/2;
   c.save();
-  c.globalAlpha=textA*0.92;
-  if(textGlowCv) c.drawImage(textGlowCv, 0, 0, W, H);
-  c.globalAlpha=textA;
   c.textAlign='center'; c.textBaseline='middle';
   c.font='600 '+size+'px '+FONT_SERIF;
-  c.fillStyle=textGrad(c,x0,x1,sweep);
+  // 1) 은은한 따뜻한 번짐(미리 구워 둔 글로우)
+  c.globalAlpha=textA*0.78;
+  if(textGlowCv) c.drawImage(textGlowCv, 0, 0, W, H);
+  // 2) 어두운 halo: 금가루·연기 위에서도 글자가 또렷하게 떠 보이도록 어두운 그림자로 배경을 눌러 준다
+  c.globalAlpha=textA;
+  c.shadowColor='rgba(8,4,2,0.90)';
+  c.shadowBlur=Math.max(4, size*0.34);
+  c.shadowOffsetX=0; c.shadowOffsetY=Math.max(1, size*0.055);
+  c.fillStyle='rgba(18,9,3,0.92)';
   for(var i=0;i<n;i++) c.fillText(lines[i], L.cx, y+i*lineH);
+  c.shadowColor='transparent'; c.shadowBlur=0; c.shadowOffsetY=0;
+  // 3) 맨 위 레이어: 선명한 따뜻한 금빛 글씨 + 미세한 어두운 테두리
+  c.fillStyle=textGrad(c,x0,x1,sweep);
+  c.strokeStyle='rgba(30,14,4,0.42)';
+  c.lineWidth=Math.max(1, size*0.045);
+  c.lineJoin='round';
+  for(var j=0;j<n;j++){ c.strokeText(lines[j], L.cx, y+j*lineH); c.fillText(lines[j], L.cx, y+j*lineH); }
   c.restore();
 }
 function render(){
@@ -967,15 +1018,9 @@ function startRelight(silent){
 }
 
 /* ───────────── save / share ───────────── */
-function downloadBlob(blob, name){
-  var url=URL.createObjectURL(blob);
-  var a=document.createElement('a'); a.href=url; a.download=name; a.rel='noopener';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 15000);
-}
-async function copyLink(){
-  var base=location.origin+location.pathname;
-  var url=base+'?msg='+encodeURIComponent(S.message||'');
+function shareURL(){ return location.origin+location.pathname+'?msg='+encodeURIComponent(S.message||''); }
+async function copyURL(){
+  var url=shareURL();
   var ok=false;
   try{ await navigator.clipboard.writeText(url); ok=true; }catch(e){}
   if(!ok){
@@ -985,9 +1030,49 @@ async function copyLink(){
       document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove();
     }catch(e2){ ok=false; }
   }
+  return ok;
+}
+async function copyLink(){
+  var ok=await copyURL();
   toast(ok?'공유 링크를 복사했어요. 받는 분이 촛불을 꺼야 그 문장을 볼 수 있어요.':'링크를 복사하지 못했어요. 주소창의 주소를 복사해 보세요.');
 }
-var lastImgURL=null;
+async function copyModalLink(){
+  var ok=await copyURL();
+  showModalNotice(ok
+    ? '링크를 복사했어요. 크롬·사파리 주소창에 붙여넣어 열고, 촛불을 다시 끄면 거기서 저장할 수 있어요.'
+    : '링크를 복사하지 못했어요. 주소창의 주소를 길게 눌러 복사해 보세요.', true);
+}
+function tryAnchorDownload(href, name){
+  try{
+    var a=document.createElement('a');
+    a.href=href; a.download=name; a.rel='noopener';
+    a.style.display='none';
+    document.body.appendChild(a); a.click(); a.remove();
+    return true;
+  }catch(e){ return false; }
+}
+function downloadBlob(blob, name){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download=name; a.rel='noopener';
+  a.style.display='none';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 15000);
+}
+function showModalNotice(msg, flash){
+  if(!modalNotice) return;
+  modalNotice.textContent=msg;
+  modalNotice.hidden=false;
+  if(flash){
+    modalNotice.classList.remove('flash');
+    try{ void modalNotice.offsetWidth; }catch(e){}
+    modalNotice.classList.add('flash');
+  }
+}
+function hideModalNotice(){
+  if(!modalNotice) return;
+  modalNotice.hidden=true; modalNotice.textContent=''; modalNotice.classList.remove('flash');
+}
+var lastImgURL=null, lastImgData='', lastImgFile=null, lastImgName='';
 function saveImage(){
   if(recording) return;
   if(phase!=='smoke' && phase!=='done'){ toast('먼저 촛불을 끄면 이미지로 담을 수 있어요.'); return; }
@@ -995,25 +1080,66 @@ function saveImage(){
   try{
     cv.toBlob(function(blob){
       if(!blob){ toast('이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
-      if(lastImgURL){ try{ URL.revokeObjectURL(lastImgURL); }catch(e){} }
-      var url=URL.createObjectURL(blob); lastImgURL=url;
       var name='금가루_소원양초_'+stamp()+'.png';
-      modalImg.src=url;
-      modalDl.href=url; modalDl.download=name;
-      modalShareBtn.hidden=true;
+      function ready(dataURL){
+        if(!dataURL){ toast('이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+        if(lastImgURL){ try{ URL.revokeObjectURL(lastImgURL); }catch(e){} }
+        lastImgURL=URL.createObjectURL(blob);
+        lastImgData=dataURL; lastImgName=name;
+        var file=null, canShareFiles=false;
+        try{
+          if(typeof File!=='undefined' && navigator.canShare && navigator.share){
+            file=new File([blob], name, {type:'image/png'});
+            canShareFiles=!!navigator.canShare({files:[file]});
+          }
+        }catch(e){ file=null; canShareFiles=false; }
+        lastImgFile=file;
+        // Android WebView 길게 누르기 저장이 가장 잘 되는 data:image/png;base64,... 를 src로 넣는다
+        modalImg.src=dataURL;
+        modalDl.href=dataURL; modalDl.download=name;
+        modalShareBtn.hidden=!canShareFiles;
+        modalDl.classList.toggle('primary', !canShareFiles);
+        modalHint.textContent=(IS_WEBVIEW||IS_MOBILE)
+          ? "위 그림을 1초 길게 누르면 '이미지 저장'할 수 있어요."
+          : '그림 아래 내려받기를 누르면 PNG 파일로 저장돼요.';
+        hideModalNotice();
+        if(IS_WEBVIEW) showModalNotice(SAVE_GUIDE, false);
+        imgModal.hidden=false;
+        modalClose.focus();
+      }
       try{
-        var file=new File([blob], name, {type:'image/png'});
-        if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
-          modalShareBtn.hidden=false;
-          modalShareBtn.onclick=function(){ navigator.share({files:[file], title:'금가루 소원 양초'}).catch(function(){}); };
-        }
-      }catch(e){}
-      imgModal.hidden=false;
-      modalClose.focus();
-    },'image/png');
+        var fr=new FileReader();
+        fr.onload=function(){ ready(String(fr.result||'')); };
+        fr.onerror=function(){ var d=''; try{ d=cv.toDataURL('image/png'); }catch(e){} ready(d); };
+        fr.readAsDataURL(blob);
+      }catch(e){
+        var d2=''; try{ d2=cv.toDataURL('image/png'); }catch(e2){}
+        ready(d2);
+      }
+    }, 'image/png');
   }catch(e){ toast('이미지를 만들지 못했어요.'); }
 }
-function closeModal(){ imgModal.hidden=true; }
+function onModalDlClick(e){
+  if(e) e.preventDefault();
+  if(!lastImgData) return;
+  // 1) dataURL(인앱·웹뷰) 또는 blob: 로 <a download> 실행 시도
+  var href=(IS_WEBVIEW||!lastImgURL) ? lastImgData : lastImgURL;
+  tryAnchorDownload(href, lastImgName||modalDl.getAttribute('download')||'금가루_소원양초.png');
+  // 2) 인앱 브라우저·모바일 WebView에서는 클릭 직후 조용히 실패하지 않도록 안내를 즉시 표시
+  if(IS_WEBVIEW) showModalNotice(SAVE_GUIDE, true);
+  else if(IS_MOBILE) showModalNotice("자동으로 저장되지 않으면 위 그림을 1초 길게 눌러 '이미지 저장'해 주세요.", true);
+}
+function onModalShareClick(){
+  if(!lastImgFile || !navigator.share) return;
+  var p;
+  try{ p=navigator.share({files:[lastImgFile], title:'금가루 소원 양초'}); }
+  catch(e){ showModalNotice(SAVE_GUIDE, true); return; }
+  if(p && p.catch) p.catch(function(err){
+    if(err && err.name==='AbortError') return; // 사용자가 공유를 취소하면 조용히 종료
+    showModalNotice(SAVE_GUIDE, true);
+  });
+}
+function closeModal(){ imgModal.hidden=true; hideModalNotice(); }
 function pickMime(){
   var list=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm;codecs=vp9','video/webm'];
   for(var i=0;i<list.length;i++){ try{ if(MediaRecorder.isTypeSupported(list[i])) return list[i]; }catch(e){} }
@@ -1049,7 +1175,11 @@ async function saveVideo(){
     if(!blob.size){ toast('영상을 만들지 못했어요. 다시 시도해 주세요.'); }
     else{
       downloadBlob(blob, '금가루_소원양초_영상_'+stamp()+'.webm');
-      toast('영상을 담았어요. 내려받기 폴더의 '+(blob.size/1048576).toFixed(1)+'MB WebM 파일을 확인해 보세요.');
+      if(IS_WEBVIEW){
+        toast("이 앱 안 화면에서는 영상 자동 내려받기가 막힐 수 있어요. 하단 공유(↗)·메뉴에서 '브라우저로 열기'를 눌러 다시 저장해 주세요.");
+      } else {
+        toast('영상을 담았어요. 내려받기 폴더의 '+(blob.size/1048576).toFixed(1)+'MB WebM 파일을 확인해 보세요.');
+      }
     }
   }catch(e){
     toast('영상 저장을 마치지 못했어요. 이미지 저장을 이용해 주세요.');
@@ -1112,6 +1242,9 @@ function bindUI(){
   vidBtn.addEventListener('click', saveVideo);
   soundBtn.addEventListener('click', toggleMute);
   modalClose.addEventListener('click', closeModal);
+  modalDl.addEventListener('click', onModalDlClick);
+  modalShareBtn.addEventListener('click', onModalShareClick);
+  modalLinkBtn.addEventListener('click', copyModalLink);
   imgModal.addEventListener('click', function(e){ if(e.target===imgModal) closeModal(); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !imgModal.hidden) closeModal(); });
   cv.addEventListener('click', function(e){
