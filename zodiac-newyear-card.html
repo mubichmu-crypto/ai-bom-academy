@@ -215,6 +215,8 @@ var ZODIAC=[
 ];
 var STEMS=['갑','을','병','정','무','기','경','신','임','계'];
 var STEMS_H=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+var BRANCHES=['자','축','인','묘','진','사','오','미','신','유','술','해'];
+var BRANCHES_H=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
 /* 천간 오행색: 갑을 청 · 병정 적 · 무기 황 · 경신 백 · 임계 흑 */
 var STEM_COLOR=['청','청','적','적','황','황','백','백','흑','흑'];
 var STEM_WORD=['푸른','푸른','붉은','붉은','누런','누런','하얀','하얀','검은','검은'];
@@ -258,7 +260,6 @@ var THEMES={
 function ziOf(y){ return ((y-4)%12+12)%12; }
 function siOf(y){ return ((y-4)%10+10)%10; }
 function autoTitle(y){ return y+' '+STEMS[siOf(y)]+BRANCHES[ziOf(y)]+'년'; }
-var BRANCHES=['자','축','인','묘','진','사','오','미','신','유','술','해'];
 function suggestions(zi,si){ return [STEM_WORD[si]+' '+ZODIAC[zi].name+'의 해, '+SAY[zi][0], SAY[zi][1]]; }
 
 var state={year:2027,title:autoTitle(2027),msg:'',to:'',from:'',theme:'red'};
