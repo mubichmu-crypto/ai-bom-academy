@@ -23,6 +23,9 @@ iframe{border:0;display:block;background:#f5eedd}
     setTimeout(function(){
       try{
         var d=fr.contentDocument, w=fr.contentWindow;
+        var hs=d.createElement('style');
+        hs.textContent='html{scrollbar-width:none!important}html::-webkit-scrollbar{display:none!important}';
+        d.head.appendChild(hs);
         if(mode==='mob'){ w.scrollTo(0, +q.get('y')||0); }
         if(auto==='save'){
           var b=d.getElementById('saveBtn'); if(b) b.click();
