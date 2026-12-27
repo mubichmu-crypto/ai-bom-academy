@@ -511,13 +511,24 @@ function drawSpaced(g,text,cx,y,sp,weight,size,serif,color){
 }
 function wrapText(g,text,maxW){
   var out=[], paras=String(text).split('\n'), pi;
-  for(pi=0;pi<paras.length;pi++){
-    var para=paras[pi];
-    if(!para.trim()){ out.push(''); continue; }
-    var line='', arr=Array.from(para), i;
+  function pushChars(str){
+    var line='', arr=Array.from(str), i;
     for(i=0;i<arr.length;i++){
       var test=line+arr[i];
       if(line && g.measureText(test).width>maxW){ out.push(line); line=arr[i]; }
+      else line=test;
+    }
+    if(line) out.push(line);
+  }
+  for(pi=0;pi<paras.length;pi++){
+    var para=paras[pi].replace(/\s+/g,' ').trim();
+    if(!para){ out.push(''); continue; }
+    var words=para.split(' '), line='', wi, k;
+    for(wi=0;wi<words.length;wi++){
+      var w=words[wi];
+      if(g.measureText(w).width>maxW){ if(line){ out.push(line); line=''; } pushChars(w); continue; }
+      var test=line? line+' '+w : w;
+      if(line && g.measureText(test).width>maxW){ out.push(line); line=w; }
       else line=test;
     }
     if(line) out.push(line);
@@ -597,8 +608,14 @@ function drawCard(){
       ctx.save(); ctx.globalAlpha=.62; ctx.fillStyle=th.gold; ctx.beginPath(); ctx.arc(dx,dy,4,0,TAU); ctx.fill(); ctx.restore();
     }
   }
+  var FIT=[[2.3,4],[2.1,16],[2.2,0],[1.88,26],[2.0,-14],[2.2,-50],[2.12,26],[2.5,18],[2.12,20],[2.2,8],[2.2,-14],[2.2,0]];
+  var ft=FIT[zi], sz=240*ft[0], acy=my+ft[1];
   var rec=getAnimalImg(zi,el);
-  if(rec.ready){ ctx.drawImage(rec.img,mx-210,my+8-210,420,420); }
+  if(rec.ready){
+    ctx.save(); ctx.beginPath(); ctx.arc(mx,my,R,0,TAU); ctx.clip();
+    ctx.drawImage(rec.img,mx-sz/2,acy-sz/2,sz,sz);
+    ctx.restore();
+  }
 
   /* 받는 이 */
   var to=(state.to||'').trim();
@@ -644,8 +661,8 @@ function drawCard(){
 
   /* 꼬리말 */
   ctx.save();
-  ctx.font=fontStr('500',23,false); ctx.fillStyle=th.sub; ctx.globalAlpha=.72; ctx.textAlign='center';
-  ctx.fillText('12간지 신년카드 · 복을 담은 한 장',W/2,1368);
+  ctx.font=fontStr('500',26,false); ctx.fillStyle=th.sub; ctx.globalAlpha=.78; ctx.textAlign='center';
+  ctx.fillText('12간지 신년카드 · 복을 담은 한 장',W/2,1366);
   ctx.restore();
 
   /* 福 낙관 */
