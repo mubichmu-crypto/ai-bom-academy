@@ -44,6 +44,49 @@
 @media(max-width:620px){.play-tools{grid-template-columns:1fr}.play-tools a:nth-child(5){grid-column:auto}.play-tools a{padding:20px 22px}}
 </style><link rel="stylesheet" href="assets/cms-public.css?v=20261101"><script type="module" src="assets/cms-public.js?v=20261101"></script></head><body id="top"><a class="skip" href="#main">본문 바로가기</a><header><a class="brand" href="index.html" aria-label="AI봄 메인으로 돌아가기"><img src="assets/logo.png" alt="AI봄 스튜디오 홈" width="102" height="54"></a><button class="studio-menu-toggle" type="button" aria-expanded="false" aria-controls="studio-main-nav">메뉴 <span aria-hidden="true">☰</span></button><nav id="studio-main-nav" aria-label="주 메뉴"><a href="#workrooms">직접 만들기</a><a href="#new-tools">새 도구</a><a href="#learn">AI 배우기</a><a href="https://aibom-blog.vercel.app/" target="_blank" rel="noopener noreferrer">글쓰기 도우미 ↗</a><a href="#life">생활·쉼터</a><a href="guestbook.html#consultation" class="nav-contact">제작·교육 문의</a><a href="admin.html">관리자</a></nav></header><main id="main">
 <section class="hero" aria-labelledby="studio-hero-title"><div><p class="eyebrow">AI봄 · 생활 창작 스튜디오</p><h1 id="studio-hero-title" data-cms-title><em>AI봄 스튜디오</em></h1><p class="lead"><strong data-cms-subtitle>마음을 담아 만들고, 배워서 일상에 쓰는 곳.</strong><br>현수막과 카드부터 생활에 필요한 AI 활용까지,<br>AI봄 스튜디오에서 하나씩 완성해 보세요.</p><div class="hero-actions"><a class="btn primary" data-cms-cta href="#workrooms">오늘 필요한 것 만들기 →</a><a class="textlink" href="#learn">AI가 처음이라면 →</a></div><a class="textlink" href="about.html">AI봄에서 뭘 할 수 있을까요? ↗</a><p class="fine">카드·현수막·초대장 만들기와 저장은 무료, 가입도 필요 없어요.<br>현수막 인쇄·마감·배송은 원하는 인쇄업체에 별도로 결제합니다.</p></div><aside class="heart-example" aria-label="직접 만들어 저장하는 마음 카드 예시"><a href="block-playground.html"><img src="assets/grandma-letter-example.png" alt="지우에게 사랑을 전하는 할머니의 편지 카드 예시" width="720" height="1280"></a><div><span>내 이름과 한마디로 완성해요</span><strong>마음을 전하는 한 장</strong><a href="block-playground.html">나도 카드 만들어 보기 →</a></div></aside></section>
+<section class="chapter seasonal-chapter" id="zodiac-card" aria-labelledby="zodiac-card-title">
+<style>
+.zodiac-seasonal{background:linear-gradient(112deg,#5c0d0d 0%,#8c1d1c 48%,#b0442e 100%);border-color:#7c3a26;color:#fbead1}
+.zodiac-seasonal:hover{box-shadow:0 24px 48px -24px rgba(90,20,10,.6)}
+.zodiac-seasonal .seasonal-copy .seasonal-kicker{color:#f2cd8c}
+.zodiac-seasonal .seasonal-copy h2{color:#ffe7b8}
+.zodiac-seasonal .seasonal-copy p{color:#f3dcc0}
+.zodiac-seasonal .seasonal-cta{color:#ffdf9f;border-bottom-color:rgba(255,215,150,.5)}
+</style>
+<a class="seasonal-card zodiac-seasonal" href="zodiac-newyear-card.html">
+<svg class="seasonal-art" viewBox="0 0 360 260" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="zc-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a32727"/><stop offset=".55" stop-color="#7e1919"/><stop offset="1" stop-color="#520d0d"/></linearGradient>
+<radialGradient id="zc-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd58a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
+<radialGradient id="zc-disc" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#fff8e8"/><stop offset="1" stop-color="#e9d3a8"/></radialGradient>
+<clipPath id="zc-clip"><rect width="360" height="260" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#zc-clip)">
+<rect width="360" height="260" fill="url(#zc-bg)"/>
+<circle cx="180" cy="130" r="140" fill="url(#zc-glow)"/>
+<g stroke="#ffd9a0" stroke-opacity=".15" stroke-width="1"><path d="M18 38 l44 12"/><path d="M298 26 l34 18"/><path d="M36 224 l40 -12"/><path d="M292 230 l44 -16"/><path d="M150 16 l28 8"/><path d="M54 118 l30 16"/><path d="M276 150 l32 -10"/><path d="M22 176 l26 10"/></g>
+<rect x="10" y="10" width="340" height="240" rx="12" fill="none" stroke="#efc47c" stroke-opacity=".6" stroke-width="1.6"/>
+<g transform="translate(180 130)">
+<circle r="92" cy="5" fill="#3d0808" opacity=".35"/>
+<circle r="88" fill="url(#zc-disc)"/>
+<circle r="88" fill="none" stroke="#efc47c" stroke-width="3"/>
+<circle r="98" fill="none" stroke="#efc47c" stroke-opacity=".45" stroke-width="1.2"/>
+<g fill="#efc47c" opacity=".75"><circle cx="0" cy="-98" r="2"/><circle cx="49" cy="-84.9" r="2"/><circle cx="84.9" cy="-49" r="2"/><circle cx="98" cy="0" r="2"/><circle cx="84.9" cy="49" r="2"/><circle cx="49" cy="84.9" r="2"/><circle cx="0" cy="98" r="2"/><circle cx="-84.9" cy="49" r="2"/><circle cx="-98" cy="0" r="2"/><circle cx="-84.9" cy="-49" r="2"/><circle cx="-49" cy="-84.9" r="2"/></g>
+<g fill="#ffe4ad"><circle cx="-49" cy="84.9" r="4.2"/><circle cx="-49" cy="84.9" r="7" fill="none" stroke="#efc47c" stroke-width="1.2"/></g>
+<g transform="translate(-84 -92) scale(0.7)"><circle cx="120" cy="86" r="30" fill="#fffdf6" stroke="#e6d2aa" stroke-width="2.5"/><circle cx="88" cy="102" r="26" fill="#fffdf6" stroke="#e6d2aa" stroke-width="2.5"/><circle cx="152" cy="102" r="26" fill="#fffdf6" stroke="#e6d2aa" stroke-width="2.5"/><circle cx="72" cy="132" r="18" fill="#fffdf6" stroke="#e6d2aa" stroke-width="2.5"/><circle cx="168" cy="132" r="18" fill="#fffdf6" stroke="#e6d2aa" stroke-width="2.5"/><circle cx="96" cy="132" r="24" fill="#fffdf6" stroke="#e6d2aa" stroke-width="2.5"/><circle cx="144" cy="132" r="24" fill="#fffdf6" stroke="#e6d2aa" stroke-width="2.5"/><circle cx="120" cy="144" r="24" fill="#fffdf6" stroke="#e6d2aa" stroke-width="2.5"/><path d="M96 104 q-24 -12 -28 10 q-3 18 12 20 q11 1 9 -10" fill="none" stroke="#c9963b" stroke-width="7" stroke-linecap="round"/><path d="M144 104 q24 -12 28 10 q3 18 -12 20 q-11 1 -9 -10" fill="none" stroke="#c9963b" stroke-width="7" stroke-linecap="round"/><ellipse cx="80" cy="134" rx="16" ry="9" fill="#c8382c" transform="rotate(22 80 134)"/><ellipse cx="160" cy="134" rx="16" ry="9" fill="#c8382c" transform="rotate(-22 160 134)"/><ellipse cx="120" cy="126" rx="27" ry="29" fill="#c8382c"/><circle cx="120" cy="100" r="13" fill="#fffdf6" stroke="#e6d2aa" stroke-width="2.5"/><ellipse cx="107" cy="120" rx="5.5" ry="6.5" fill="#2a1c16"/><ellipse cx="133" cy="120" rx="5.5" ry="6.5" fill="#2a1c16"/><circle cx="109" cy="117.5" r="2" fill="#fff"/><circle cx="135" cy="117.5" r="2" fill="#fff"/><ellipse cx="100" cy="134" rx="8" ry="5" fill="#e9806f" opacity=".4"/><ellipse cx="140" cy="134" rx="8" ry="5" fill="#e9806f" opacity=".4"/><ellipse cx="120" cy="136" rx="6" ry="4.5" fill="#2a1c16" opacity=".8"/><path d="M120 140 v4 q-6 5 -9 1 M120 144 q6 5 9 1" stroke="#2a1c16" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+</g>
+<g transform="translate(327 226) rotate(-5)"><rect x="-13" y="-13" width="26" height="26" rx="4" fill="#f1cf8f"/><text x="0" y="6" text-anchor="middle" font-family="Noto Serif KR, Batang, serif" font-weight="800" font-size="17" fill="#8e1f1f">福</text></g>
+<text x="20" y="238" font-family="Noto Serif KR, Batang, serif" font-size="13" font-weight="600" fill="#f0d2a0" letter-spacing="1.5">2027 정미년</text>
+</g>
+</svg>
+<div class="seasonal-copy">
+<div class="seasonal-kicker">새해 무료 카드 · 로그인 없이</div>
+<h2 id="zodiac-card-title">12간지 신년카드 · 복을 담은 한 장</h2>
+<p>띠를 고르고 덕담을 적으면 한지 결 새해 인사 카드가 완성돼요.<br class="seasonal-br"> 붉은 양의 2027 정미년부터 12간지 어느 띠든, 평생 다시 꺼내 써요.</p>
+<span class="seasonal-cta">붉은 양 신년카드 만들기 →</span>
+</div>
+</a>
+</section>
 <section class="chapter seasonal-chapter" id="wish-candle" aria-labelledby="wish-candle-title">
 <a class="seasonal-card" href="wish-candle.html">
 <svg class="seasonal-art" viewBox="0 0 360 260" aria-hidden="true" focusable="false">
