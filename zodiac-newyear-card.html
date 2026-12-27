@@ -450,11 +450,11 @@ function getBG(key){
   g.fillStyle=rg; g.fillRect(0,0,W,H);
   var r=rng(key.charCodeAt(0)*977+55);
   /* 한지 섬유결 */
-  for(var i=0;i<1500;i++){
-    var x=r()*W, y=r()*H, len=18+r()*70, a=r()*TAU, bend=(r()-.5)*34;
+  for(var i=0;i<1300;i++){
+    var x=r()*W, y=r()*H, len=14+r()*56, a=r()*TAU, bend=(r()-.5)*26;
     g.beginPath(); g.moveTo(x,y);
     g.quadraticCurveTo(x+Math.cos(a)*len/2-Math.sin(a)*bend, y+Math.sin(a)*len/2+Math.cos(a)*bend, x+Math.cos(a)*len, y+Math.sin(a)*len);
-    g.strokeStyle=r()<.5?th.fiberL:th.fiberD; g.globalAlpha=.16+r()*.38; g.lineWidth=.8+r()*1.5; g.stroke();
+    g.strokeStyle=r()<.5?th.fiberL:th.fiberD; g.globalAlpha=.1+r()*.27; g.lineWidth=.7+r()*1.3; g.stroke();
   }
   g.globalAlpha=1;
   for(var j=0;j<900;j++){
@@ -501,6 +501,16 @@ function drawSpaced(g,text,cx,y,sp,weight,size,serif,color){
 }
 function wrapText(g,text,maxW){
   var out=[], paras=String(text).split('\n'), pi;
+  function greedy(words,wid){
+    var lines=[], line='', wi;
+    for(wi=0;wi<words.length;wi++){
+      var test=line? line+' '+words[wi] : words[wi];
+      if(line && g.measureText(test).width>wid){ lines.push(line); line=words[wi]; }
+      else line=test;
+    }
+    if(line) lines.push(line);
+    return lines;
+  }
   function pushChars(str){
     var line='', arr=Array.from(str), i;
     for(i=0;i<arr.length;i++){
@@ -513,15 +523,23 @@ function wrapText(g,text,maxW){
   for(pi=0;pi<paras.length;pi++){
     var para=paras[pi].replace(/\s+/g,' ').trim();
     if(!para){ out.push(''); continue; }
-    var words=para.split(' '), line='', wi, k;
+    var words=para.split(' '), wi, over=[], normal=[];
     for(wi=0;wi<words.length;wi++){
-      var w=words[wi];
-      if(g.measureText(w).width>maxW){ if(line){ out.push(line); line=''; } pushChars(w); continue; }
-      var test=line? line+' '+w : w;
-      if(line && g.measureText(test).width>maxW){ out.push(line); line=w; }
-      else line=test;
+      if(g.measureText(words[wi]).width>maxW) over.push(wi); else normal.push(words[wi]);
     }
-    if(line) out.push(line);
+    if(over.length){ pushChars(para); continue; }
+    var lines=greedy(normal,maxW);
+    if(lines.length>1){
+      /* 가능한 한 줄 길이를 고르게 맞춘다 */
+      var lo=0, hi=maxW, best=lines, it, mid, cand, k;
+      for(k=0;k<normal.length;k++){ var wl=g.measureText(normal[k]).width; if(wl>lo) lo=wl; }
+      for(it=0;it<14;it++){
+        mid=(lo+hi)/2; cand=greedy(normal,mid);
+        if(cand.length<=lines.length){ hi=mid; best=cand; } else { lo=mid; }
+      }
+      lines=best;
+    }
+    for(wi=0;wi<lines.length;wi++) out.push(lines[wi]);
   }
   return out;
 }
@@ -592,8 +610,10 @@ function drawCard(){
     var a=-Math.PI/2+i*Math.PI/6;
     var dx=mx+Math.cos(a)*(R+16), dy=my+Math.sin(a)*(R+16);
     if(i===zi){
-      ctx.fillStyle=th.goldStrong; ctx.beginPath(); ctx.arc(dx,dy,8.5,0,TAU); ctx.fill();
-      ctx.strokeStyle=th.gold; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(dx,dy,14,0,TAU); ctx.stroke();
+      ctx.save(); ctx.translate(dx,dy); ctx.rotate(Math.PI/4);
+      ctx.fillStyle=th.goldStrong; ctx.fillRect(-8,-8,16,16);
+      ctx.strokeStyle=th.gold; ctx.lineWidth=2.5; ctx.strokeRect(-8,-8,16,16);
+      ctx.restore();
     } else {
       ctx.save(); ctx.globalAlpha=.62; ctx.fillStyle=th.gold; ctx.beginPath(); ctx.arc(dx,dy,4,0,TAU); ctx.fill(); ctx.restore();
     }
