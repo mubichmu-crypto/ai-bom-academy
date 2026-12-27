@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QC: 홈 — 1280x720 / 390x844</title>
+<style>
+html,body{margin:0;background:#3a3a3a}
+.stage{display:flex;gap:24px;padding:10px;align-items:flex-start}
+.frame{position:relative;flex:none}
+iframe{border:0;display:block;background:#faf8f0}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="frame"><iframe id="pc" src="index.html" width="1280" height="720" title="PC 1280x720 미리보기"></iframe></div>
+  <div class="frame"><iframe id="mob" src="index.html" width="390" height="844" title="모바일 390x844 미리보기"></iframe></div>
+</div>
+<script>
+function jump(f){
+  const go=()=>{try{const w=f.contentWindow,d=f.contentDocument,el=d.getElementById('play-tools');if(!el)return;w.scrollTo(0,el.getBoundingClientRect().top+w.scrollY-70);}catch(e){}};
+  if(f.contentDocument&&f.contentDocument.readyState==='complete')go();else f.addEventListener('load',go);
+}
+document.querySelectorAll('iframe').forEach(jump);
+</script>
+</body>
+</html>
