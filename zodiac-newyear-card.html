@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>12간지 신년카드 · 복을 담은 한 장 | AI봄</title>
-<meta name="description" content="띠를 고르고 덕담을 적으면 한지 결 새해 인사 카드가 완성되는 무료 신년카드. 12간지 어느 띠든, 어느 해든 다시 꺼내 쓸 수 있고 로그인 없이 브라우저 안에서만 그려집니다.">
+<meta name="description" content="띠를 고르고 덕담을 적으면 별빛 가득한 새해 인사 카드가 완성되는 무료 신년카드. 12간지 어느 띠든, 어느 해든 다시 꺼내 쓸 수 있고 로그인 없이 브라우저 안에서만 그려집니다.">
 <link rel="icon" type="image/png" href="assets/familymap-logo.png">
-<meta name="theme-color" content="#8e1f1f">
+<meta name="theme-color" content="#07101f">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AI봄 스튜디오">
 <meta property="og:title" content="12간지 신년카드 · 복을 담은 한 장 | AI봄">
-<meta property="og:description" content="띠를 고르고 덕담을 적으면 한지 결 새해 인사 카드가 완성돼요. 12간지 모두, 무료 · 로그인 없이.">
+<meta property="og:description" content="띠를 고르고 덕담을 적으면 별빛 가득한 새해 인사 카드가 완성돼요. 12간지 모두, 무료 · 로그인 없이.">
 <meta property="og:url" content="https://mubichmu-crypto.github.io/ai-bom-academy/zodiac-newyear-card.html">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Serif+KR:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#f5eedd;--paper:#fffdf7;--ink:#3a2a22;--muted:#7c6a59;--line:#e2d4ba;--red:#9f2520;--red-deep:#7a1512;--gold:#b5873a;--gold-soft:#e7c98f}
 *{box-sizing:border-box}
@@ -30,8 +30,8 @@ a{color:inherit}
 .top-title strong{font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-size:19px;letter-spacing:-.02em;color:var(--red-deep);white-space:nowrap}
 .top-title span{font-size:13px;color:var(--muted);white-space:nowrap}
 .gift-badge{margin-left:auto;font-size:12px;letter-spacing:.02em;color:#8a6a34;background:#fbefd5;border:1px solid #ecd3a1;border-radius:999px;padding:5px 11px;white-space:nowrap}
-main{max-width:1240px;margin:0 auto;padding:2px clamp(14px,3vw,28px) 44px}
-.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,372px);gap:26px;align-items:start}
+main{max-width:1240px;margin:0 auto;padding:2px clamp(14px,3vw,28px) 88px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,352px);gap:26px;align-items:start}
 .controls{min-width:0}
 .intro h1{font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-size:clamp(22px,2.5vw,30px);line-height:1.28;letter-spacing:-.035em;margin:0 0 3px;color:#3d1b14}
 .intro h1 em{font-style:normal;color:var(--red)}
@@ -58,9 +58,10 @@ main{max-width:1240px;margin:0 auto;padding:2px clamp(14px,3vw,28px) 44px}
 .sug{text-align:left;padding:7px 12px;border:1px dashed #d7bf94;border-radius:10px;background:#fcf6e8;font-size:13.5px;line-height:1.45;color:#5e4326;cursor:pointer}
 .sug:hover{background:#f8edd6;border-color:#c09a58}
 .sug[aria-pressed="true"]{border-style:solid;background:#f6e6c8;border-color:#b98a3d;color:#4a2b10}
-.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tbtn{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e4d6bd;border-radius:11px;background:#fbf6ea;cursor:pointer;font-size:13.5px;font-weight:600;justify-content:flex-start;white-space:nowrap}
 .tbtn i{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.12);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.tbtn[data-t="cosmic"] i{background:radial-gradient(circle at 35% 30%,#fff0c4 0%,#7be0d8 30%,#16466c 62%,#050b1a 100%)}
 .tbtn[data-t="red"] i{background:linear-gradient(135deg,#a32727,#5b0f0f)}
 .tbtn[data-t="gold"] i{background:linear-gradient(135deg,#fbf1dc,#dcc188)}
 .tbtn[data-t="night"] i{background:linear-gradient(135deg,#1c2f63,#070e26)}
@@ -70,40 +71,54 @@ main{max-width:1240px;margin:0 auto;padding:2px clamp(14px,3vw,28px) 44px}
 .shared-bar button{flex:none;border:1px solid #c79a4d;background:#fffaf0;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;color:#6a4715}
 .preview{position:sticky;top:12px}
 .card-frame{background:linear-gradient(160deg,#efe2c8,#e0cda6);padding:9px;border-radius:20px;box-shadow:0 22px 42px -26px rgba(70,35,10,.65),inset 0 1px 0 rgba(255,255,255,.6)}
-.card-frame canvas{display:block;width:100%;height:auto;border-radius:13px;background:#7c1818}
-.preview-actions{display:flex;gap:8px;margin-top:9px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid transparent;font-weight:700;font-size:15.5px;cursor:pointer;text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.card-frame canvas{display:block;width:100%;height:auto;aspect-ratio:9 / 16;border-radius:13px;background:#07101f}
+.preview-actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.preview-actions.second{margin-top:7px}
+.preview-actions.second .btn{flex:1 1 0;min-width:0;min-height:42px;font-size:14.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid transparent;font-weight:700;font-size:15.5px;cursor:pointer;text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
 .btn.primary{flex:1 1 auto;background:linear-gradient(180deg,#b5312a,#8c1c17);color:#fff3da;box-shadow:0 12px 22px -14px rgba(140,28,23,.78),inset 0 1px 0 rgba(255,255,255,.22)}
 .btn.primary:hover{filter:brightness(1.06)}
 .btn.ghost{flex:none;background:#fffdf7;border-color:#d8c6a5;color:#6b4426}
 .btn.ghost:hover{border-color:#b98a3d}
-.btn:focus-visible,.zbtn:focus-visible,.tbtn:focus-visible,.sug:focus-visible,.mbtn:focus-visible,.shared-bar button:focus-visible,.top .back:focus-visible{outline:3px solid #c08a3c;outline-offset:2px}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn:focus-visible,.zbtn:focus-visible,.tbtn:focus-visible,.sug:focus-visible,.mbtn:focus-visible,.shared-bar button:focus-visible,.top .back:focus-visible,.music-toggle:focus-visible{outline:3px solid #c08a3c;outline-offset:2px}
 .fine{font-size:12px;line-height:1.55;color:var(--muted);margin:7px 0 0;text-align:center;word-break:keep-all}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:rgba(40,22,16,.93);color:#fff6e4;font-size:14px;line-height:1.45;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);background:rgba(40,22,16,.93);color:#fff6e4;font-size:14px;line-height:1.45;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;z-index:60;background:rgba(24,10,8,.72);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .modal[hidden]{display:none}
 .modal-card{width:min(440px,100%);background:#fffaf0;border-radius:20px;padding:16px 16px 14px;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
 .modal-card h2{margin:2px 0 10px;font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-size:19px;color:#5a2318}
-#modalImg{display:block;width:100%;max-height:50vh;object-fit:contain;border-radius:12px;border:1px solid #e2d2b3;background:#efe2c8}
+#modalImg{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:12px;border:1px solid #e2d2b3;background:#07101f}
+#modalVideo{display:block;width:100%;max-height:54vh;border-radius:12px;background:#04070f;border:1px solid #e2d2b3}
 .modal-hint{font-size:12.5px;color:#7c6a59;margin:8px 0 0;line-height:1.5}
 .modal-notice{margin:8px 0 0;text-align:left;font-size:12.5px;line-height:1.55;background:#fdf0d2;border:1px solid #e6c27d;color:#6b4a12;border-radius:10px;padding:9px 12px}
+.modal-notice[hidden]{display:none}
 .modal-notice.flash{animation:zcflash .9s ease}
 @keyframes zcflash{0%{background:#ffe19a}100%{background:#fdf0d2}}
 .modal-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
 .mbtn{flex:1 1 42%;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:11px;border:1px solid #d8c6a5;background:#fffdf7;font-weight:700;font-size:14.5px;cursor:pointer;text-decoration:none;color:#5c3a22}
+.mbtn[hidden]{display:none}
 .mbtn.primary{background:linear-gradient(180deg,#b5312a,#8c1c17);color:#fff3da;border-color:transparent}
 .mbtn.small{font-weight:600;font-size:13.5px}
+.music-toggle{position:fixed;right:16px;bottom:16px;z-index:65;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(246,210,138,.55);background:rgba(8,17,33,.86);color:#ffe9bd;font-size:13.5px;font-weight:700;letter-spacing:-.01em;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 14px 30px -14px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.12)}
+.music-toggle .bars{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.music-toggle .bars i{display:block;width:3px;height:4px;border-radius:2px;background:#ffd98f;opacity:.55}
+.music-toggle[aria-pressed="true"] .bars i{opacity:1;animation:zceq .9s ease-in-out infinite}
+.music-toggle[aria-pressed="true"] .bars i:nth-child(2){animation-delay:.2s}
+.music-toggle[aria-pressed="true"] .bars i:nth-child(3){animation-delay:.4s}
+@keyframes zceq{0%,100%{height:4px}50%{height:14px}}
+@media(prefers-reduced-motion:reduce){.music-toggle .bars i{animation:none!important}}
 @media(max-width:900px){
   .app{grid-template-columns:1fr;gap:15px}
-  .preview{order:-1;position:static;width:100%;max-width:408px;margin:0 auto}
+  .preview{order:-1;position:static;width:100%;max-width:360px;margin:0 auto}
   .top-title span{display:none}
   .intro p{margin-bottom:9px}
   .gift-badge{font-size:11px;padding:4px 9px}
 }
 @media(max-width:560px){
   .zgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .themes{grid-template-columns:1fr}
+  .themes{grid-template-columns:repeat(2,minmax(0,1fr))}
   .panel{padding:12px 14px 14px}
   .top{padding:9px 14px;gap:8px}
   .top .back{padding:6px 10px;font-size:12.5px}
@@ -111,6 +126,7 @@ main{max-width:1240px;margin:0 auto;padding:2px clamp(14px,3vw,28px) 44px}
   .intro h1{font-size:21px}
   .fine br{display:none}
   .btn{font-size:15px;padding:0 12px}
+  .music-toggle{right:12px;bottom:12px;padding:0 13px;font-size:13px}
 }
 </style>
 </head>
@@ -125,14 +141,14 @@ main{max-width:1240px;margin:0 auto;padding:2px clamp(14px,3vw,28px) 44px}
     <section class="controls" id="controls" aria-label="카드 만들기">
       <div class="intro">
         <h1>12간지 신년카드 <em>· 복을 담은 한 장</em></h1>
-        <p>띠를 고르고 덕담을 적으면 한지 결 새해 인사 카드가 완성돼요. 12간지 어느 띠든, 어느 해든 다시 꺼내 쓸 수 있어요.</p>
+        <p>띠를 고르고 덕담을 적으면 별빛 가득한 새해 인사 카드가 완성돼요. 12간지 어느 띠든, 어느 해든 다시 꺼내 쓸 수 있어요.</p>
       </div>
       <div class="shared-bar" id="sharedBar" hidden>
         <span>링크로 받은 카드예요. 문구를 바꿔 내 카드로 보내도 좋아요.</span>
         <button type="button" id="sharedReset">내 카드로 새로 만들기</button>
       </div>
       <div class="panel">
-        <p class="lab"><span>① 띠 고르기</span><span class="hint" id="zodiacHint">2027 정미년 · 붉은 양</span></p>
+        <p class="lab"><span>① 띠 고르기</span><span class="hint" id="zodiacHint">2027 정미년 · 하얀 양</span></p>
         <div class="zgrid" id="zodiacGrid" role="group" aria-label="12간지 띠 선택"></div>
       </div>
       <div class="panel">
@@ -158,24 +174,32 @@ main{max-width:1240px;margin:0 auto;padding:2px clamp(14px,3vw,28px) 44px}
         </div>
       </div>
       <div class="panel">
-        <p class="lab"><span>⑤ 배경 무드</span><span class="hint">한지 결과 글자색이 함께 바뀌어요</span></p>
+        <p class="lab"><span>⑤ 배경 무드</span><span class="hint">기본은 우주 별빛 · 한지 무드도 고를 수 있어요</span></p>
         <div class="themes" id="themeRow" role="group" aria-label="배경 무드 선택">
-          <button type="button" class="tbtn" data-t="red" aria-pressed="true"><i></i>붉은 한지</button>
+          <button type="button" class="tbtn" data-t="cosmic" aria-pressed="true"><i></i>우주 별빛</button>
+          <button type="button" class="tbtn" data-t="red" aria-pressed="false"><i></i>붉은 한지</button>
           <button type="button" class="tbtn" data-t="gold" aria-pressed="false"><i></i>샴페인 골드</button>
           <button type="button" class="tbtn" data-t="night" aria-pressed="false"><i></i>쪽빛 밤하늘</button>
         </div>
       </div>
     </section>
     <aside class="preview" aria-label="카드 미리보기">
-      <div class="card-frame"><canvas id="card" width="1080" height="1440" aria-label="12간지 신년카드 미리보기"></canvas></div>
+      <div class="card-frame"><canvas id="card" width="1080" height="1920" aria-label="12간지 신년카드 미리보기"></canvas></div>
       <div class="preview-actions">
         <button type="button" class="btn primary" id="saveBtn">카드 저장 · 공유</button>
+        <button type="button" class="btn ghost" id="replayBtn" title="0초 별빛 인트로부터 다시 보기">↻ 다시 보기</button>
+      </div>
+      <div class="preview-actions second">
         <button type="button" class="btn ghost" id="linkBtn">링크 복사</button>
+        <button type="button" class="btn ghost" id="videoBtn" hidden>영상 저장</button>
       </div>
       <p class="fine">PNG로 저장하거나 링크를 보내면 받는 분에게도 같은 카드가 보여요.<br>로그인 없이, 이 브라우저 안에서만 그려집니다.</p>
     </aside>
   </div>
 </main>
+<button type="button" class="music-toggle" id="musicToggle" aria-pressed="false" aria-label="배경음악 켜기">
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="musicLabel">음악 켜기</span>
+</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="imgModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-card">
@@ -191,11 +215,24 @@ main{max-width:1240px;margin:0 auto;padding:2px clamp(14px,3vw,28px) 44px}
     </div>
   </div>
 </div>
+<div class="modal" id="videoModal" hidden role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+  <div class="modal-card">
+    <h2 id="videoModalTitle">신년카드 영상 저장</h2>
+    <video id="modalVideo" playsinline controls loop muted></video>
+    <p class="modal-hint">별빛 인트로부터 완성 카드까지 담긴 짧은 영상이에요. 아래에서 내려받거나 공유해 보세요.</p>
+    <p class="modal-notice" id="videoNotice" hidden role="status"></p>
+    <div class="modal-btns">
+      <button type="button" class="mbtn primary" id="videoShareBtn" hidden>영상 공유하기</button>
+      <a class="mbtn primary" id="videoDl" href="#" download="12간지_신년카드_우주별빛.webm">영상 내려받기</a>
+      <button type="button" class="mbtn" id="videoClose">닫기</button>
+    </div>
+  </div>
+</div>
 <script>
 (function(){
 'use strict';
 var TAU=Math.PI*2;
-var W=1080,H=1440;
+var W=1080,H=1920;
 
 /* ───────────── 12간지 · 천간 · 지지 ───────────── */
 var ZODIAC=[
@@ -244,6 +281,7 @@ var SAY=[
 ];
 
 var THEMES={
+  cosmic:{name:'우주 별빛',cosmic:true},
   red:{name:'붉은 한지',bg1:'#962222',bg2:'#761717',bg3:'#560e0e',glow:'rgba(255,150,90,.24)',
     fiberL:'rgba(255,225,180,.9)',fiberD:'rgba(40,0,0,.9)',vignette:'rgba(30,0,0,.5)',
     ink:'#fff3dc',sub:'#f0d2a0',gold:'#efc47c',goldStrong:'#ffe4ad',sealFill:'#f1cf8f',sealInk:'#8e1f1f'},
@@ -261,7 +299,7 @@ function siOf(y){ return ((y-4)%10+10)%10; }
 function autoTitle(y){ return y+' '+STEMS[siOf(y)]+BRANCHES[ziOf(y)]+'년'; }
 function suggestions(zi,si){ return [STEM_WORD[si]+' '+ZODIAC[zi].name+'의 해, '+SAY[zi][0], SAY[zi][1]]; }
 
-var state={year:2027,title:autoTitle(2027),msg:'',to:'',from:'',theme:'red'};
+var state={year:2027,title:autoTitle(2027),msg:'',to:'',from:'',theme:'cosmic'};
 state.msg=suggestions(ziOf(2027),siOf(2027))[0];
 
 var cv=document.getElementById('card'), ctx=cv.getContext('2d');
@@ -276,6 +314,11 @@ var imgModal=document.getElementById('imgModal'), modalImg=document.getElementBy
 var modalDl=document.getElementById('modalDl'), modalShareBtn=document.getElementById('modalShareBtn');
 var modalLinkBtn=document.getElementById('modalLinkBtn'), modalClose=document.getElementById('modalClose');
 var modalHint=document.getElementById('modalHint'), modalNotice=document.getElementById('modalNotice');
+var replayBtn=document.getElementById('replayBtn'), videoBtn=document.getElementById('videoBtn');
+var videoModal=document.getElementById('videoModal'), modalVideo=document.getElementById('modalVideo');
+var videoDl=document.getElementById('videoDl'), videoShareBtn=document.getElementById('videoShareBtn');
+var videoClose=document.getElementById('videoClose'), videoNotice=document.getElementById('videoNotice');
+var musicToggle=document.getElementById('musicToggle'), musicLabel=document.getElementById('musicLabel');
 
 /* 인앱 브라우저·Android WebView 감지 (자동 내려받기가 막히는 환경) */
 var UA=navigator.userAgent||'';
@@ -284,6 +327,8 @@ var IS_INAPP=/(KAKAOTALK|KAKAOSTORY|Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|NAVE
 var IS_WEBVIEW=IS_INAPP || (IS_ANDROID && /; wv\)/i.test(UA)) || (IS_IOS && !/Safari/i.test(UA));
 var IS_MOBILE=IS_ANDROID || IS_IOS;
 var SAVE_GUIDE="이 앱 안 화면에서는 자동 내려받기가 막힐 수 있어요. 위 그림을 1초 길게 눌러 '이미지 저장'하거나, 하단 공유(↗)·메뉴에서 '브라우저로 열기'를 눌러 주세요!";
+
+var reduceMotion=!!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /* ───────────── 띠 일러스트 (자체 SVG 벡터, 외부 이미지 없음) ───────────── */
 function animalBody(z,c){
@@ -428,10 +473,18 @@ function getAnimalImg(zi,el){
   var svg='<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 240 240">'+animalBody(zi,FUR[el])+'</svg>';
   var img=new Image(), rec={img:img,ready:false};
   imgCache[key]=rec;
-  img.onload=function(){ rec.ready=true; drawCard(); };
+  img.onload=function(){ rec.ready=true; requestDraw(); };
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   return rec;
 }
+
+/* 2027 정미년 양 마스코트 (직접 만든 투명 PNG — 눈 감은 미소 / 눈 뜬 인사 두 장) */
+var sheepClosed=new Image(), sheepOpen=new Image();
+var sheepClosedReady=false, sheepOpenReady=false;
+sheepClosed.onload=function(){ sheepClosedReady=true; requestDraw(); };
+sheepOpen.onload=function(){ sheepOpenReady=true; requestDraw(); };
+sheepClosed.src='assets/zodiac-sheep-2027.png';
+sheepOpen.src='assets/zodiac-sheep-2027-open.png';
 
 /* ───────────── 한지 배경 캐시 ───────────── */
 var bgCache={};
@@ -449,20 +502,20 @@ function getBG(key){
   g.fillStyle=rg; g.fillRect(0,0,W,H);
   var r=rng(key.charCodeAt(0)*977+55);
   /* 한지 섬유결 */
-  for(var i=0;i<1300;i++){
+  for(var i=0;i<1500;i++){
     var x=r()*W, y=r()*H, len=14+r()*56, a=r()*TAU, bend=(r()-.5)*26;
     g.beginPath(); g.moveTo(x,y);
     g.quadraticCurveTo(x+Math.cos(a)*len/2-Math.sin(a)*bend, y+Math.sin(a)*len/2+Math.cos(a)*bend, x+Math.cos(a)*len, y+Math.sin(a)*len);
     g.strokeStyle=r()<.5?th.fiberL:th.fiberD; g.globalAlpha=.1+r()*.27; g.lineWidth=.7+r()*1.3; g.stroke();
   }
   g.globalAlpha=1;
-  for(var j=0;j<900;j++){
+  for(var j=0;j<1100;j++){
     g.fillStyle=r()<.5?th.fiberL:th.fiberD; g.globalAlpha=.14+r()*.3;
     g.beginPath(); g.arc(r()*W,r()*H,.6+r()*1.7,0,TAU); g.fill();
   }
   g.globalAlpha=1;
   if(key==='night'){
-    for(var k=0;k<110;k++){
+    for(var k=0;k<160;k++){
       var sx=r()*W, sy=r()*H*0.94, sr=r()<.12?2.6:1.5;
       g.fillStyle='rgba(255,236,190,'+(0.22+r()*0.5)+')';
       g.beginPath(); g.arc(sx,sy,sr,0,TAU); g.fill();
@@ -497,6 +550,20 @@ function drawSpaced(g,text,cx,y,sp,weight,size,serif,color){
   var x=cx-total/2;
   for(i=0;i<chars.length;i++){ g.fillText(chars[i],x,y); x+=ws[i]+sp; }
   return total;
+}
+function drawSpacedFont(g,text,cx,y,sp,font,color){
+  g.font=font; g.fillStyle=color; g.textBaseline='alphabetic'; g.textAlign='left';
+  var chars=Array.from(text), ws=[], total=0, i;
+  for(i=0;i<chars.length;i++){ var w=g.measureText(chars[i]).width; ws.push(w); total+=w; }
+  total+=sp*(chars.length-1);
+  var x=cx-total/2;
+  for(i=0;i<chars.length;i++){ g.fillText(chars[i],x,y); x+=ws[i]+sp; }
+  return total;
+}
+function spacedFontWidth(g,text,font,sp){
+  g.font=font; var chars=Array.from(text), w=0, i;
+  for(i=0;i<chars.length;i++) w+=g.measureText(chars[i]).width;
+  return w+sp*(chars.length-1);
 }
 function wrapText(g,text,maxW){
   var out=[], paras=String(text).split('\n'), pi;
@@ -554,139 +621,828 @@ function drawFlourish(g,x,y,sx,sy,color){
   g.beginPath(); g.arc(14,62,4,0,TAU); g.fill();
   g.restore();
 }
+function clamp01(x){ return x<0?0:(x>1?1:x); }
+function seg(t,a,b){ return clamp01((t-a)/(b-a)); }
+function lerp(a,b,x){ return a+(b-a)*x; }
+function easeOutCubic(x){ x=clamp01(x); return 1-Math.pow(1-x,3); }
+function easeInOutCubic(x){ x=clamp01(x); return x<0.5? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2; }
+function easeOutBack(x){ x=clamp01(x); var c1=1.70158, c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); }
 
-/* ───────────── 카드 그리기 ───────────── */
-function drawCard(){
-  if(!ctx) return;
-  var th=THEMES[state.theme];
-  var zi=ziOf(state.year), si=siOf(state.year), el=STEM_COLOR[si], z=ZODIAC[zi];
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.clearRect(0,0,W,H);
-  ctx.drawImage(getBG(state.theme),0,0);
+/* ───────────── 우주 별빛 (Cosmic Gold & Teal) ───────────── */
+var T={
+  PLANET:{cx:540, cy:1860, r:1100},
+  planet:[2.0,3.25],
+  halo:[2.25,3.6],
+  mascot:[2.55,3.45],
+  happy:[5.05,5.75],
+  newyear:[5.28,5.98],
+  year:[5.52,6.35],
+  kor:[5.95,6.5],
+  to:[6.25,6.8],
+  msg0:6.5, msgStep:0.42, msgDur:0.68,
+  divBase:7.45,
+  FINAL:921
+};
+var C={};
+var measureCv=document.createElement('canvas'); measureCv.width=8; measureCv.height=8;
+var measureG=measureCv.getContext('2d');
+var txCv=document.createElement('canvas'), txG=txCv.getContext('2d');
 
-  /* 테두리 */
-  ctx.save();
-  ctx.strokeStyle=th.gold; ctx.lineWidth=5; roundRect(ctx,34,34,W-68,H-68,40); ctx.stroke();
-  ctx.globalAlpha=.5; ctx.lineWidth=2; roundRect(ctx,50,50,W-100,H-100,30); ctx.stroke();
-  ctx.restore();
-  drawFlourish(ctx,56,56,1,1,th.gold); drawFlourish(ctx,W-56,56,-1,1,th.gold);
-  drawFlourish(ctx,56,H-56,1,-1,th.gold); drawFlourish(ctx,W-56,H-56,-1,-1,th.gold);
+function glowSprite(r,g,b){
+  var c=document.createElement('canvas'); c.width=c.height=64;
+  var x=c.getContext('2d');
+  var gr=x.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,255,255,1)');
+  gr.addColorStop(0.16,'rgba('+r+','+g+','+b+',0.95)');
+  gr.addColorStop(0.42,'rgba('+r+','+g+','+b+',0.34)');
+  gr.addColorStop(1,'rgba('+r+','+g+','+b+',0)');
+  x.fillStyle=gr; x.fillRect(0,0,64,64);
+  return c;
+}
+function buildCosmicBG(){
+  var c=document.createElement('canvas'); c.width=W; c.height=H;
+  var g=c.getContext('2d');
+  var lg=g.createLinearGradient(0,0,W*0.25,H);
+  lg.addColorStop(0,'#040811'); lg.addColorStop(0.35,'#071324'); lg.addColorStop(0.68,'#08182a'); lg.addColorStop(1,'#040b17');
+  g.fillStyle=lg; g.fillRect(0,0,W,H);
+  function neb(x,y,r,col,a){ var rg=g.createRadialGradient(x,y,0,x,y,r); rg.addColorStop(0,'rgba('+col+','+a+')'); rg.addColorStop(1,'rgba('+col+',0)'); g.fillStyle=rg; g.fillRect(x-r,y-r,r*2,r*2); }
+  neb(540,560,760,'255,190,110',0.20);
+  neb(150,320,560,'60,170,185',0.22);
+  neb(960,860,520,'70,150,200',0.16);
+  neb(200,1250,560,'50,140,170',0.12);
+  neb(820,1650,620,'40,120,160',0.14);
+  neb(540,1900,600,'20,70,110',0.25);
+  neb(900,180,420,'120,90,190',0.10);
+  /* 은하수 띠 */
+  g.save(); g.translate(540,880); g.rotate(-0.52);
+  for(var i=0;i<8;i++){ var rg2=g.createRadialGradient(0,0,0,0,0,520); rg2.addColorStop(0,'rgba(140,200,220,0.05)'); rg2.addColorStop(1,'rgba(140,200,220,0)'); g.fillStyle=rg2; g.beginPath(); g.ellipse(0,0,520-i*30,120-i*8,0,0,TAU); g.fill(); }
+  g.restore();
+  /* 잔별 */
+  var r=rng(777);
+  for(var j=0;j<320;j++){ var x=r()*W, y=r()*H; var a=0.08+0.5*r()*r(); var rr=0.6+1.5*r()*r();
+    g.fillStyle='rgba('+(r()<0.3?'190,235,245':(r()<0.6?'255,232,190':'255,255,250'))+','+a.toFixed(3)+')'; g.beginPath(); g.arc(x,y,rr,0,TAU); g.fill(); }
+  var vg=g.createRadialGradient(W/2,H*0.45,H*0.25,W/2,H*0.5,H*0.78);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,4,12,.62)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+  return c;
+}
+function buildPlanet(){
+  var c=document.createElement('canvas'); c.width=W; c.height=H;
+  var g=c.getContext('2d');
+  var pl=T.PLANET;
+  g.save();
+  g.beginPath(); g.arc(pl.cx,pl.cy,pl.r,0,TAU); g.clip();
+  var lg=g.createLinearGradient(0,760,0,H);
+  lg.addColorStop(0,'rgba(46,110,140,0.95)');
+  lg.addColorStop(0.10,'rgba(26,72,104,0.96)');
+  lg.addColorStop(0.42,'rgba(12,38,66,0.97)');
+  lg.addColorStop(1,'rgba(4,14,30,0.99)');
+  g.fillStyle=lg; g.fillRect(0,0,W,H);
+  var rg=g.createRadialGradient(pl.cx,790,30,pl.cx,790,820);
+  rg.addColorStop(0,'rgba(150,225,238,.36)'); rg.addColorStop(.45,'rgba(70,150,190,.13)'); rg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=rg; g.fillRect(0,0,W,H);
+  g.lineWidth=170; g.strokeStyle='rgba(150,225,240,0.08)';
+  g.beginPath(); g.arc(pl.cx,pl.cy,pl.r-85,Math.PI*1.5-0.56,Math.PI*1.5+0.56); g.stroke();
+  g.lineWidth=40; g.strokeStyle='rgba(190,240,250,0.14)';
+  g.beginPath(); g.arc(pl.cx,pl.cy,pl.r-20,Math.PI*1.5-0.52,Math.PI*1.5+0.52); g.stroke();
+  var r=rng(4242), i;
+  for(i=0;i<90;i++){ var x=r()*W, y=760+r()*(H-760);
+    g.fillStyle='rgba(190,230,240,'+(0.03+r()*0.07).toFixed(3)+')'; g.beginPath(); g.arc(x,y,0.8+r()*2.4,0,TAU); g.fill(); }
+  for(var b=0;b<5;b++){ g.strokeStyle='rgba(160,220,235,'+(0.03+0.015*b).toFixed(3)+')'; g.lineWidth=26; g.beginPath(); g.arc(pl.cx,pl.cy,pl.r-160-b*130,Math.PI*1.5-0.7,Math.PI*1.5+0.7); g.stroke(); }
+  g.restore();
+  g.save(); g.globalCompositeOperation='lighter';
+  var cols=['rgba(200,246,255,.92)','rgba(140,232,246,.34)','rgba(255,220,150,.18)'];
+  var lws=[7,28,74], blurs=[26,46,64];
+  for(var k=0;k<3;k++){
+    g.beginPath(); g.arc(pl.cx,pl.cy,pl.r,Math.PI*1.5-0.53,Math.PI*1.5+0.53);
+    g.strokeStyle=cols[k]; g.lineWidth=lws[k]; g.shadowColor='rgba(150,235,250,.85)'; g.shadowBlur=blurs[k];
+    g.stroke();
+  }
+  g.restore();
+  return c;
+}
+function buildDust(){
+  var r=rng(20261231), arr=[], i, N=520;
+  var pl=T.PLANET;
+  for(i=0;i<N;i++){
+    var u=r();
+    var kind = u<0.36?'halo':(u<0.66?'rim':(u<0.86?'star':'fade'));
+    var cu=r(); var col = cu<0.46?'teal':(cu<0.80?'gold':(cu<0.92?'white':'violet'));
+    var a0=r()*TAU, r0=170+880*Math.sqrt(r()), spin=(0.7+1.5*r())*(r()<0.92?1:-1);
+    var sz=1.5+2.9*Math.pow(r(),1.6);
+    var ph=r()*TAU, tw=1.2+2.6*r();
+    var tx,ty;
+    if(kind==='halo'){
+      var ang=r()*TAU, rad=322+(i%3===0?0:(i%3===1?28:56))+(r()-0.5)*10;
+      tx=540+Math.cos(ang)*rad; ty=560+Math.sin(ang)*rad;
+    } else if(kind==='rim'){
+      var th=(r()-0.5)*1.0, rr=pl.r+(r()-0.5)*6;
+      tx=pl.cx+Math.sin(th)*rr; ty=pl.cy-Math.cos(th)*rr;
+    } else if(kind==='star'){
+      tx=r()*W; ty=70+r()*H*0.72;
+    } else {
+      tx=110+r()*(W-220); ty=1060+r()*800;
+    }
+    arr.push({kind:kind,col:col,a0:a0,r0:r0,spin:spin,sz:sz,ph:ph,tw:tw,tx:tx,ty:ty,
+      s:1.55+0.85*r(),dur:0.95+0.8*r(),curv:(r()-0.5)*170});
+  }
+  return arr;
+}
+function buildStars(){
+  var r=rng(1234), a=[], i;
+  for(i=0;i<140;i++){
+    var c=r();
+    a.push({x:r()*W, y:r()*H, sz:0.9+2.2*r()*r(), ph:r()*TAU, tw:0.6+1.8*r(), b:0.35+0.65*r(),
+      col: c<0.35?'teal':(c<0.7?'gold':'white')});
+  }
+  return a;
+}
+function buildBokeh(){
+  var r=rng(5678), a=[], i;
+  for(i=0;i<26;i++){
+    var c=r();
+    a.push({x:r()*W, y0:r()*H, r:16+52*Math.pow(r(),1.5), spd:10+26*r(), ph:r()*TAU, tw:0.4+0.9*r(), sx:14+30*r(), sway:0.25+0.5*r(),
+      a:0.055+0.11*r(), col: c<0.5?'gold':(c<0.82?'teal':'pale')});
+  }
+  return a;
+}
+function buildHaloDots(){
+  var r=rng(2468), a=[], i;
+  var radii=[322,350,380];
+  for(i=0;i<96;i++){
+    var rr=radii[i%3]+(r()-0.5)*8;
+    a.push({r:rr, a0:r(), sp:(0.010+0.022*r())*(r()<0.85?1:-1), sz:1.1+1.7*r()*r(), col: r()<0.72?'gold':'teal', ph:r()*TAU, tw:1.5+3*r()});
+  }
+  return a;
+}
+function ensureCosmic(){
+  if(C.bg) return;
+  C.spr={teal:glowSprite(110,235,220),gold:glowSprite(255,214,140),white:glowSprite(255,250,235),violet:glowSprite(190,170,255),pale:glowSprite(210,235,245)};
+  C.bg=buildCosmicBG();
+  C.planet=buildPlanet();
+  C.dust=buildDust();
+  C.stars=buildStars();
+  C.bokeh=buildBokeh();
+  C.hdots=buildHaloDots();
+}
+function sprOf(col){ return C.spr[col]||C.spr.white; }
+function drawGlow(g,spr,x,y,r,a){
+  if(a<=0||r<=0) return;
+  g.globalAlpha=a;
+  g.drawImage(spr,x-r,y-r,r*2,r*2);
+}
+function dustSwirl(d,t){
+  var s=Math.min(t,3.2);
+  var p=Math.min(1,s/2.2); var e=p*p*(3-2*p);
+  var rad=d.r0*(1-0.52*e*e);
+  var ang=d.a0 + d.spin*(s + 0.25*s*s)*(1-0.18*e);
+  return {x:540+Math.cos(ang)*rad*0.72, y:690+Math.sin(ang)*rad*1.05, ang:ang};
+}
+function drawDust(g,t){
+  var introA=clamp01((t-0.02)/0.45);
+  if(introA<=0) return;
+  g.save(); g.globalCompositeOperation='lighter';
+  for(var i=0;i<C.dust.length;i++){
+    var d=C.dust[i];
+    var sp=dustSwirl(d,t), x=sp.x, y=sp.y, q=0;
+    if(t>d.s){
+      q=easeInOutCubic(clamp01((t-d.s)/d.dur));
+      x=lerp(sp.x,d.tx,q); y=lerp(sp.y,d.ty,q);
+      if(q<1){ var arc=Math.sin(q*Math.PI)*d.curv; x+=-Math.sin(sp.ang)*arc; y+=Math.cos(sp.ang)*arc; }
+    }
+    var a=introA*(0.55+0.45*Math.sin(t*d.tw+d.ph));
+    if(d.kind==='fade'){ a*=1-clamp01((t-3.8)/1.9); }
+    if(a<=0.01) continue;
+    var rr=d.sz*3.4*(1+0.25*q);
+    drawGlow(g,sprOf(d.col),x,y,rr,a);
+  }
+  g.restore();
+}
+function drawRibbons(g,t){
+  var a=Math.min(1,t/0.55)*(1-clamp01((t-2.9)/1.2));
+  if(a<=0) return;
+  g.save(); g.globalCompositeOperation='lighter'; g.lineCap='round';
+  var ybs=[300,430,520], amps=[46,30,22], cols=['110,235,220','255,215,140','190,170,255'];
+  for(var k=0;k<3;k++){
+    var yb=ybs[k], amp=amps[k], c=cols[k];
+    g.beginPath();
+    for(var x=0;x<=W;x+=30){
+      var y=yb + amp*Math.sin(x*0.0062 + t*(1.3+k*0.25) + k*1.7) + amp*0.42*Math.sin(x*0.0155 - t*(2.0-k*0.3));
+      if(x===0) g.moveTo(x,y); else g.lineTo(x,y);
+    }
+    var lg=g.createLinearGradient(0,0,W,0);
+    lg.addColorStop(0,'rgba('+c+',0)'); lg.addColorStop(0.28,'rgba('+c+',.75)'); lg.addColorStop(0.62,'rgba('+c+',.55)'); lg.addColorStop(1,'rgba('+c+',0)');
+    g.strokeStyle=lg; g.lineWidth=2.2+k*0.4; g.globalAlpha=a*0.85; g.shadowColor='rgba('+c+',.8)'; g.shadowBlur=16;
+    g.stroke();
+  }
+  g.restore();
+}
+function drawHalo(g,t,p){
+  var cx=540, cy=560, pl=T.PLANET;
+  g.save();
+  g.beginPath(); g.rect(0,0,W,H); g.arc(pl.cx,pl.cy,pl.r,0,TAU,true); g.clip('evenodd');
+  g.globalCompositeOperation='lighter'; g.lineCap='round';
+  var rings=[{r:322,w:3.2,a:.9},{r:350,w:2.2,a:.55},{r:380,w:1.8,a:.4}];
+  var start=Math.PI*0.86, span=Math.PI*1.28;
+  for(var i=0;i<rings.length;i++){
+    var R=rings[i], end=start+span*p;
+    var grad=g.createLinearGradient(cx-R.r,cy-R.r,cx+R.r,cy+R.r);
+    grad.addColorStop(0,'rgba(246,210,138,.12)'); grad.addColorStop(0.5,'rgba(255,236,190,.95)'); grad.addColorStop(1,'rgba(246,210,138,.12)');
+    g.strokeStyle=grad; g.lineWidth=R.w; g.globalAlpha=R.a;
+    g.shadowColor='rgba(255,210,130,.85)'; g.shadowBlur=14;
+    g.beginPath(); g.arc(cx,cy,R.r,start,end); g.stroke();
+  }
+  g.shadowBlur=0;
+  for(var j=0;j<C.hdots.length;j++){
+    var d=C.hdots[j];
+    var frac=((d.a0 + d.sp*t)%1+1)%1;
+    if(frac>p) continue;
+    var ang=start+span*frac;
+    var x=cx+Math.cos(ang)*d.r, y=cy+Math.sin(ang)*d.r;
+    var a=p*(0.3+0.7*Math.abs(Math.sin(t*d.tw+d.ph)));
+    drawGlow(g,sprOf(d.col),x,y,d.sz*3.6,a);
+  }
+  g.restore();
+}
+function drawOrb(g,t,zi,el){
+  var cx=0, cy=-235, R=186;
+  var grd=g.createRadialGradient(cx-60,cy-80,20,cx,cy,R*1.15);
+  grd.addColorStop(0,'rgba(74,156,170,.95)'); grd.addColorStop(0.55,'rgba(18,58,86,.96)'); grd.addColorStop(1,'rgba(7,22,44,.98)');
+  g.fillStyle=grd; g.beginPath(); g.arc(cx,cy,R,0,TAU); g.fill();
+  var rg=g.createRadialGradient(cx,cy-70,10,cx,cy,R);
+  rg.addColorStop(0,'rgba(255,225,160,.35)'); rg.addColorStop(1,'rgba(255,225,160,0)');
+  g.fillStyle=rg; g.beginPath(); g.arc(cx,cy,R,0,TAU); g.fill();
+  g.save(); g.globalCompositeOperation='lighter'; g.strokeStyle='rgba(255,230,170,.85)'; g.lineWidth=7; g.shadowColor='rgba(255,205,120,.75)'; g.shadowBlur=18;
+  g.beginPath(); g.arc(cx,cy,R+2,0,TAU); g.stroke(); g.restore();
+  g.strokeStyle='rgba(246,210,138,.55)'; g.lineWidth=2.5; g.beginPath(); g.arc(cx,cy,R+14,0,TAU); g.stroke();
+  for(var i=0;i<12;i++){
+    var a=-Math.PI/2+i*Math.PI/6, dx=cx+Math.cos(a)*(R+14), dy=cy+Math.sin(a)*(R+14);
+    if(i===zi){ g.save(); g.translate(dx,dy); g.rotate(Math.PI/4); g.fillStyle='#ffe6ad'; g.fillRect(-8,-8,16,16); g.strokeStyle='#f6d28a'; g.lineWidth=2.5; g.strokeRect(-8,-8,16,16); g.restore(); }
+    else { g.fillStyle='rgba(246,210,138,.7)'; g.beginPath(); g.arc(dx,dy,4,0,TAU); g.fill(); }
+  }
+  var rec=getAnimalImg(zi,el);
+  if(rec.ready){
+    g.save(); g.beginPath(); g.arc(cx,cy,R-2,0,TAU); g.clip();
+    var FIT=[[2.3,4],[2.1,16],[2.2,0],[1.88,26],[2.0,-14],[2.2,-50],[2.12,26],[2.5,18],[2.12,20],[2.2,8],[2.2,-14],[2.2,0]];
+    var ft=FIT[zi], sc=R/190, sz=240*ft[0]*sc*1.02, acy=cy+ft[1]*sc;
+    g.drawImage(rec.img, cx-sz/2, acy-sz/2, sz, sz);
+    g.restore();
+  }
+  g.save(); g.globalAlpha*=0.5; g.strokeStyle='rgba(220,250,255,.5)'; g.lineWidth=4; g.lineCap='round';
+  g.beginPath(); g.arc(cx,cy,R-18,Math.PI*1.08,Math.PI*1.42); g.stroke(); g.restore();
+}
+function drawMascot(g,t,pM,zi,el){
+  var ap=clamp01(pM*1.5);
+  var sc=easeOutBack(pM);
+  var baseY=782;
+  var bobA=clamp01((t-3.2)/0.9);
+  var bob=Math.sin(t*2.05)*7*bobA;
+  var waveAmp=clamp01((t-3.2)/0.5)*(1-clamp01((t-5.0)/0.8));
+  var sway=Math.sin(t*1.5)*0.02*bobA + Math.sin(t*4.4)*0.018*waveAmp;
+  g.save(); g.globalCompositeOperation='lighter';
+  drawGlow(g,C.spr.gold,540,545,420*ap+120,0.42*ap);
+  drawGlow(g,C.spr.teal,540,600,520,0.14*ap);
+  g.restore();
+  g.save();
+  g.globalAlpha=ap;
+  g.translate(540, baseY+bob+(1-easeOutCubic(pM))*30);
+  g.rotate(sway);
+  g.scale(sc,sc);
+  if(zi===7 && (sheepOpenReady||sheepClosedReady)){
+    var closed=(t>=4.95) || (t>=3.15 && ((t-3.15)%0.95)<0.13);
+    var img=closed?sheepClosed:sheepOpen;
+    if(!img.complete || !img.naturalWidth) img=closed?sheepOpen:sheepClosed;
+    var hh=470, ww=hh*660/755;
+    g.drawImage(img,-ww/2,-hh,ww,hh);
+  } else {
+    drawOrb(g,t,zi,el);
+  }
+  g.restore();
+}
+function drawBokeh(g,t,p){
+  g.save(); g.globalCompositeOperation='lighter';
+  for(var i=0;i<C.bokeh.length;i++){
+    var b=C.bokeh[i];
+    var yy=b.y0 - b.spd*(t-4.0);
+    yy=((yy%H)+H)%H;
+    var xx=b.x + Math.sin(t*b.sway+b.ph)*b.sx;
+    var a=p*b.a*(0.7+0.3*Math.sin(t*b.tw+b.ph));
+    drawGlow(g,sprOf(b.col),xx,yy,b.r,a);
+  }
+  g.restore();
+}
+function drawMetalTitle(g,text,cx,baseline,px,weight,sp,alpha,yOff,sheenPos){
+  if(alpha<=0) return 0;
+  var font=weight+' '+px+'px Cinzel, "Times New Roman", "Noto Serif KR", serif';
+  var w=spacedFontWidth(txG,text,font,sp);
+  var cw=Math.ceil(w+120), ch=Math.ceil(px*1.5);
+  if(txCv.width<cw||txCv.height<ch){ txCv.width=Math.max(txCv.width,cw); txCv.height=Math.max(txCv.height,ch); }
+  txG.setTransform(1,0,0,1,0,0);
+  txG.globalCompositeOperation='source-over';
+  txG.clearRect(0,0,txCv.width,txCv.height);
+  drawSpacedFont(txG,text,cw/2,ch*0.76,sp,font,'#ffffff');
+  txG.globalCompositeOperation='source-in';
+  var lg=txG.createLinearGradient(0,ch*0.16,0,ch*0.86);
+  lg.addColorStop(0,'#fff7dd'); lg.addColorStop(0.42,'#f8dd9f'); lg.addColorStop(1,'#d9a957');
+  txG.fillStyle=lg; txG.fillRect(0,0,cw,ch);
+  if(sheenPos!==null && sheenPos!==undefined && sheenPos>-0.45 && sheenPos<1.45){
+    var sx=-140+sheenPos*(cw+280);
+    var sg=txG.createLinearGradient(sx-110,0,sx+110,0);
+    sg.addColorStop(0,'rgba(255,255,255,0)'); sg.addColorStop(.5,'rgba(255,253,235,.95)'); sg.addColorStop(1,'rgba(255,255,255,0)');
+    txG.fillStyle=sg; txG.fillRect(0,0,cw,ch);
+  }
+  txG.globalCompositeOperation='source-over';
+  g.save(); g.globalAlpha=alpha;
+  g.shadowColor='rgba(255,176,84,.5)'; g.shadowBlur=30;
+  g.drawImage(txCv,0,0,cw,ch, cx-cw/2, baseline-ch*0.76+yOff, cw, ch);
+  g.restore();
+  return w;
+}
+function cosmicLayout(g){
+  var zi=ziOf(state.year), si=siOf(state.year), z=ZODIAC[zi];
+  var raw=(state.msg||'').trim() || '새해 복 많이 받으세요';
+  var sizes=[56,50,46,42,38,34], size=34, lh=48, lines=null, i;
+  for(i=0;i<sizes.length;i++){
+    var s=sizes[i], l=Math.round(s*1.42);
+    g.font=fontStr('600',s,true);
+    var ls=wrapText(g,raw,880);
+    if(ls.length<=5 && ls.length*l<=318){ size=s; lh=l; lines=ls; break; }
+  }
+  if(!lines){ g.font=fontStr('600',34,true); lines=wrapText(g,raw,880).slice(0,5); size=34; lh=48; }
+  var msgY=1394;
+  var lastY=msgY+(lines.length-1)*lh;
+  var divY=Math.max(1560,Math.min(1730,lastY+96));
+  var title=(state.title||'').trim() || autoTitle(state.year);
+  var sub=title+' · '+STEMS_H[si]+BRANCHES_H[zi]+'('+z.hanja+') · '+STEM_WORD[si]+' '+z.name;
+  var to=(state.to||'').trim();
+  var from=(state.from||'').trim();
+  return {lines:lines,size:size,lh:lh,msgY:msgY,lastY:lastY,divY:divY,
+    sub:sub,toText:to?(to.length>11?to:to+' 님께'):'소중한 분께',toPlaceholder:!to,
+    fromText:from?from+' 드림':'복을 담아 드림'};
+}
+function introEndTime(){
+  var L=cosmicLayout(measureG);
+  var msgEnd=T.msg0+(L.lines.length-1)*T.msgStep+T.msgDur;
+  var tDiv=Math.max(T.divBase,msgEnd+0.12);
+  return Math.max(9.3, tDiv+1.4);
+}
+function renderCosmic(g,t){
+  ensureCosmic();
+  g.setTransform(1,0,0,1,0,0);
+  g.globalCompositeOperation='source-over'; g.globalAlpha=1;
+  g.drawImage(C.bg,0,0);
+
+  var zi=ziOf(state.year), si=siOf(state.year), z=ZODIAC[zi], el=STEM_COLOR[si];
+  var L=cosmicLayout(g);
+  var i;
+
+  /* 잔별 트윙클 */
+  var starA=clamp01((t-0.5)/1.2);
+  if(starA>0){
+    g.save(); g.globalCompositeOperation='lighter';
+    for(i=0;i<C.stars.length;i++){
+      var st=C.stars[i];
+      var sa=starA*(0.25+0.6*Math.abs(Math.sin(t*st.tw+st.ph)))*st.b;
+      drawGlow(g,sprOf(st.col),st.x,st.y,st.sz*3.2,sa);
+    }
+    g.restore();
+  }
+
+  /* 0~2초: 별빛 소용돌이 리본 */
+  drawRibbons(g,t);
+
+  /* 2~5초: 행성 지평선 */
+  var pP=easeOutCubic(seg(t,T.planet[0],T.planet[1]));
+  if(pP>0){ g.save(); g.globalAlpha=pP; g.drawImage(C.planet,0,(1-pP)*40); g.restore(); }
+
+  /* 금빛 후광 링 */
+  var pH=seg(t,T.halo[0],T.halo[1]);
+  if(pH>0) drawHalo(g,t,easeOutCubic(pH));
+
+  /* 별가루 입자 */
+  drawDust(g,t);
+
+  /* 중앙 마스코트 / 띠 배지 */
+  var pM=seg(t,T.mascot[0],T.mascot[1]);
+  if(pM>0) drawMascot(g,t,pM,zi,el);
+
+  /* 몽환적 보케 */
+  var pB=clamp01((t-3.2)/2.0);
+  if(pB>0) drawBokeh(g,t,pB);
 
   /* 윗줄 글 */
-  var kw=drawSpaced(ctx,'복을 담은 한 장',W/2,146,14,'500',30,true,th.sub);
-  ctx.save();
-  ctx.strokeStyle=th.gold; ctx.globalAlpha=.75; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(W/2-kw/2-88,137); ctx.lineTo(W/2-kw/2-26,137);
-  ctx.moveTo(W/2+kw/2+26,137); ctx.lineTo(W/2+kw/2+88,137); ctx.stroke();
-  ctx.fillStyle=th.gold;
-  [W/2-kw/2-102,W/2+kw/2+102].forEach(function(x){ ctx.save(); ctx.translate(x,137); ctx.rotate(Math.PI/4); ctx.fillRect(-4,-4,8,8); ctx.restore(); });
-  ctx.restore();
+  var hA=easeOutCubic(seg(t,3.5,4.3));
+  if(hA>0){
+    g.save();
+    var kw=drawSpaced(g,'복을 담은 한 장',540,148,14,'500',30,true,'#ecd3a0');
+    g.globalAlpha=hA*0.78; g.strokeStyle='rgba(246,210,138,.7)'; g.lineWidth=2;
+    g.beginPath(); g.moveTo(540-kw/2-86,139); g.lineTo(540-kw/2-26,139); g.moveTo(540+kw/2+26,139); g.lineTo(540+kw/2+86,139); g.stroke();
+    g.fillStyle='#f6d28a';
+    var dxs=[540-kw/2-100,540+kw/2+100];
+    for(i=0;i<2;i++){ g.save(); g.translate(dxs[i],139); g.rotate(Math.PI/4); g.fillRect(-4,-4,8,8); g.restore(); }
+    g.restore();
+  }
+
+  /* 5~8초: HAPPY NEW YEAR · 연도 */
+  var sheen=((t*0.22)%1.5)-0.25;
+  var aH=easeOutCubic(seg(t,T.happy[0],T.happy[1]));
+  var aN=easeOutCubic(seg(t,T.newyear[0],T.newyear[1]));
+  var aY=easeOutCubic(seg(t,T.year[0],T.year[1]));
+  drawMetalTitle(g,'HAPPY',540,928,92,'600',22,aH,(1-aH)*24,sheen);
+  drawMetalTitle(g,'NEW YEAR',540,1028,92,'600',16,aN,(1-aN)*24,sheen);
+  if(aY>0){ g.save(); g.globalCompositeOperation='lighter'; drawGlow(g,C.spr.gold,540,1118,380,0.30*aY); g.restore(); }
+  drawMetalTitle(g,String(state.year),540,1192,168,'600',10,aY,(1-aY)*30,sheen);
+
+  /* 한글 제목 · 간지 표기 */
+  var aK=easeOutCubic(seg(t,T.kor[0],T.kor[1]));
+  if(aK>0){
+    g.save(); g.globalAlpha=aK; g.textAlign='center'; g.textBaseline='alphabetic';
+    g.fillStyle='#f3d9a4'; g.shadowColor='rgba(0,0,0,.4)'; g.shadowBlur=10;
+    var ks=34; g.font=fontStr('600',ks,true);
+    while(ks>22 && g.measureText(L.sub).width>900){ ks-=2; g.font=fontStr('600',ks,true); }
+    g.fillText(L.sub,540,1256+(1-aK)*12);
+    g.restore();
+  }
+
+  /* 받는 이 */
+  var aT=easeOutCubic(seg(t,T.to[0],T.to[1]));
+  if(aT>0){
+    g.save(); g.globalAlpha=aT; g.textAlign='center'; g.textBaseline='alphabetic';
+    g.font=fontStr('600',42,true);
+    g.fillStyle=L.toPlaceholder?'#c3d8e2':'#fff2d9';
+    g.shadowColor='rgba(0,10,20,.5)'; g.shadowBlur=10;
+    g.fillText(L.toText,540,1318+(1-aT)*12);
+    g.restore();
+  }
+
+  /* 덕담 한 줄씩 페이드인 */
+  g.save(); g.textAlign='center'; g.textBaseline='alphabetic';
+  g.fillStyle='#fdf3df'; g.shadowColor='rgba(0,20,40,.55)'; g.shadowBlur=14; g.shadowOffsetY=3;
+  for(i=0;i<L.lines.length;i++){
+    var ti=T.msg0+i*T.msgStep;
+    var am=easeOutCubic(seg(t,ti,ti+T.msgDur));
+    if(am<=0) continue;
+    g.globalAlpha=am; g.font=fontStr('600',L.size,true);
+    g.fillText(L.lines[i],540,L.msgY+i*L.lh+(1-am)*18);
+  }
+  g.restore();
+
+  /* 구분선 · 금빛 광선 스윕 · 보내는 이 */
+  var msgEnd=T.msg0+(L.lines.length-1)*T.msgStep+T.msgDur;
+  var tDiv=Math.max(T.divBase,msgEnd+0.12);
+  var dA=easeOutCubic(seg(t,tDiv,tDiv+0.6));
+  if(dA>0){
+    var ext=200*dA, dvY=L.divY;
+    g.save(); g.strokeStyle='rgba(246,210,138,.85)'; g.lineWidth=2.5; g.shadowColor='rgba(255,205,120,.8)'; g.shadowBlur=12;
+    g.beginPath(); g.moveTo(540-ext,dvY); g.lineTo(540-22*dA,dvY); g.moveTo(540+22*dA,dvY); g.lineTo(540+ext,dvY); g.stroke();
+    g.globalAlpha=dA; g.fillStyle='#ffe7b0';
+    g.save(); g.translate(540,dvY); g.rotate(Math.PI/4); g.fillRect(-6*dA,-6*dA,12*dA,12*dA); g.restore();
+    g.restore();
+  }
+  var sw=t-(tDiv+0.35);
+  if(sw>0){
+    var cyc=7.0, k=sw%cyc, dur=1.25;
+    if(k<dur){
+      var sx=lerp(-220,W+220,easeInOutCubic(k/dur));
+      var beamA=(sw<cyc)?1:0.55, dvY2=L.divY;
+      g.save(); g.globalCompositeOperation='lighter';
+      var bg=g.createLinearGradient(sx-280,0,sx+280,0);
+      bg.addColorStop(0,'rgba(255,220,150,0)'); bg.addColorStop(0.5,'rgba(255,246,215,'+(0.95*beamA)+')'); bg.addColorStop(1,'rgba(255,220,150,0)');
+      g.strokeStyle=bg; g.lineWidth=7; g.lineCap='round'; g.shadowColor='rgba(255,215,140,.95)'; g.shadowBlur=26;
+      g.beginPath(); g.moveTo(Math.max(60,sx-280),dvY2); g.lineTo(Math.min(W-60,sx+280),dvY2); g.stroke();
+      var bv=g.createLinearGradient(sx-300,0,sx+300,0);
+      bv.addColorStop(0,'rgba(255,220,150,0)'); bv.addColorStop(0.5,'rgba(255,236,185,'+(0.22*beamA)+')'); bv.addColorStop(1,'rgba(255,220,150,0)');
+      g.shadowBlur=0; g.fillStyle=bv; g.fillRect(sx-300,dvY2-30,600,60);
+      g.restore();
+    }
+  }
+  var fA=easeOutCubic(seg(t,tDiv+0.25,tDiv+0.8));
+  if(fA>0){
+    g.save(); g.globalAlpha=fA; g.fillStyle='#fff2da'; g.font=fontStr('600',42,true); g.textAlign='center'; g.textBaseline='alphabetic';
+    g.shadowColor='rgba(0,20,40,.5)'; g.shadowBlur=10;
+    g.fillText(L.fromText,540,L.divY+66+(1-fA)*10);
+    g.restore();
+  }
+  var ftA=easeOutCubic(seg(t,tDiv+0.5,tDiv+1.05));
+  if(ftA>0){
+    g.save(); g.globalAlpha=ftA*0.72; g.fillStyle='#cfe2ea'; g.font=fontStr('500',24,false); g.textAlign='center'; g.textBaseline='alphabetic';
+    g.fillText('12간지 신년카드 · 복을 담은 한 장',540,1872);
+    g.restore();
+  }
+  var sA=seg(t,tDiv+0.55,tDiv+1.05);
+  if(sA>0){
+    var ss=easeOutBack(sA);
+    g.save(); g.translate(964,1804); g.rotate(-0.055); g.scale(ss,ss); g.globalAlpha=Math.min(1,sA*1.6);
+    roundRect(g,-42,-42,84,84,14); g.fillStyle='#b6362a'; g.fill(); g.strokeStyle='#f3cf8f'; g.lineWidth=3; g.stroke();
+    g.fillStyle='#ffe9bf'; g.font=fontStr('800',52,true); g.textAlign='center'; g.textBaseline='middle'; g.fillText('福',0,3);
+    g.restore();
+  }
+
+  /* 은은한 테두리 */
+  var frA=seg(t,5.9,7.0);
+  if(frA>0){
+    g.save(); g.globalAlpha=frA*0.9; g.strokeStyle='rgba(246,210,138,.28)'; g.lineWidth=2.5; roundRect(g,36,36,W-72,H-72,46); g.stroke(); g.restore();
+  }
+
+  cv.setAttribute('aria-label',(L.sub||'')+' 신년카드 미리보기');
+}
+
+/* ───────────── 한지 무드 (클래식 레이아웃 · 9:16) ───────────── */
+function drawClassic(g, key){
+  var th=THEMES[key];
+  var zi=ziOf(state.year), si=siOf(state.year), el=STEM_COLOR[si], z=ZODIAC[zi];
+  g.setTransform(1,0,0,1,0,0);
+  g.globalCompositeOperation='source-over'; g.globalAlpha=1;
+  g.clearRect(0,0,W,H);
+  g.drawImage(getBG(key),0,0);
+
+  /* 테두리 */
+  g.save();
+  g.strokeStyle=th.gold; g.lineWidth=5; roundRect(g,34,34,W-68,H-68,40); g.stroke();
+  g.globalAlpha=.5; g.lineWidth=2; roundRect(g,50,50,W-100,H-100,30); g.stroke();
+  g.restore();
+  drawFlourish(g,56,56,1,1,th.gold); drawFlourish(g,W-56,56,-1,1,th.gold);
+  drawFlourish(g,56,H-56,1,-1,th.gold); drawFlourish(g,W-56,H-56,-1,-1,th.gold);
+
+  /* 윗줄 글 */
+  var kw=drawSpaced(g,'복을 담은 한 장',W/2,182,14,'500',30,true,th.sub);
+  g.save();
+  g.strokeStyle=th.gold; g.globalAlpha=.75; g.lineWidth=2;
+  g.beginPath(); g.moveTo(W/2-kw/2-88,173); g.lineTo(W/2-kw/2-26,173);
+  g.moveTo(W/2+kw/2+26,173); g.lineTo(W/2+kw/2+88,173); g.stroke();
+  g.fillStyle=th.gold;
+  [W/2-kw/2-102,W/2+kw/2+102].forEach(function(x){ g.save(); g.translate(x,173); g.rotate(Math.PI/4); g.fillRect(-4,-4,8,8); g.restore(); });
+  g.restore();
 
   /* 제목 */
   var title=(state.title||'').trim() || autoTitle(state.year);
-  ctx.save();
-  if(state.theme!=='gold'){ ctx.shadowColor='rgba(0,0,0,.28)'; ctx.shadowBlur=16; ctx.shadowOffsetY=5; }
-  fitText(ctx,title,W/2,272,116,64,'800',true,th.ink,880);
-  ctx.restore();
+  g.save();
+  if(key!=='gold'){ g.shadowColor='rgba(0,0,0,.28)'; g.shadowBlur=16; g.shadowOffsetY=5; }
+  fitText(g,title,W/2,346,116,64,'800',true,th.ink,880);
+  g.restore();
 
   /* 한자 표기 */
-  drawSpaced(ctx,STEMS_H[si]+BRANCHES_H[zi]+' · '+BRANCHES_H[zi]+'('+z.hanja+') · '+STEM_WORD[si]+' '+z.name,W/2,342,7,'600',38,true,th.gold);
+  drawSpaced(g,STEMS_H[si]+BRANCHES_H[zi]+' · '+BRANCHES_H[zi]+'('+z.hanja+') · '+STEM_WORD[si]+' '+z.name,W/2,422,7,'600',38,true,th.gold);
 
   /* 띠 메달 */
-  var mx=540,my=600,R=190;
+  var mx=540,my=812,R=242;
   var disc=(el==='백')?['#ecd9ad','#d3b57f']:['#fff8e8','#eedbb6'];
-  ctx.save();
-  ctx.shadowColor='rgba(0,0,0,.38)'; ctx.shadowBlur=44; ctx.shadowOffsetY=16;
-  ctx.fillStyle=disc[1]; ctx.beginPath(); ctx.arc(mx,my,R,0,TAU); ctx.fill();
-  ctx.restore();
-  var dg=ctx.createRadialGradient(mx-70,my-90,20,mx,my,R*1.25);
+  g.save();
+  g.shadowColor='rgba(0,0,0,.38)'; g.shadowBlur=44; g.shadowOffsetY=16;
+  g.fillStyle=disc[1]; g.beginPath(); g.arc(mx,my,R,0,TAU); g.fill();
+  g.restore();
+  var dg=g.createRadialGradient(mx-70,my-90,20,mx,my,R*1.25);
   dg.addColorStop(0,disc[0]); dg.addColorStop(1,disc[1]);
-  ctx.fillStyle=dg; ctx.beginPath(); ctx.arc(mx,my,R,0,TAU); ctx.fill();
-  ctx.strokeStyle='rgba(160,110,40,.32)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(mx,my,R-14,0,TAU); ctx.stroke();
-  ctx.strokeStyle=th.gold; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(mx,my,R+6,0,TAU); ctx.stroke();
-  ctx.save(); ctx.globalAlpha=.55; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(mx,my,R+16,0,TAU); ctx.stroke(); ctx.restore();
+  g.fillStyle=dg; g.beginPath(); g.arc(mx,my,R,0,TAU); g.fill();
+  g.strokeStyle='rgba(160,110,40,.32)'; g.lineWidth=2; g.beginPath(); g.arc(mx,my,R-14,0,TAU); g.stroke();
+  g.strokeStyle=th.gold; g.lineWidth=6; g.beginPath(); g.arc(mx,my,R+6,0,TAU); g.stroke();
+  g.save(); g.globalAlpha=.55; g.lineWidth=2; g.beginPath(); g.arc(mx,my,R+16,0,TAU); g.stroke(); g.restore();
   for(var i=0;i<12;i++){
     var a=-Math.PI/2+i*Math.PI/6;
     var dx=mx+Math.cos(a)*(R+16), dy=my+Math.sin(a)*(R+16);
     if(i===zi){
-      ctx.save(); ctx.translate(dx,dy); ctx.rotate(Math.PI/4);
-      ctx.fillStyle=th.goldStrong; ctx.fillRect(-8,-8,16,16);
-      ctx.strokeStyle=th.gold; ctx.lineWidth=2.5; ctx.strokeRect(-8,-8,16,16);
-      ctx.restore();
+      g.save(); g.translate(dx,dy); g.rotate(Math.PI/4);
+      g.fillStyle=th.goldStrong; g.fillRect(-8,-8,16,16);
+      g.strokeStyle=th.gold; g.lineWidth=2.5; g.strokeRect(-8,-8,16,16);
+      g.restore();
     } else {
-      ctx.save(); ctx.globalAlpha=.62; ctx.fillStyle=th.gold; ctx.beginPath(); ctx.arc(dx,dy,4,0,TAU); ctx.fill(); ctx.restore();
+      g.save(); g.globalAlpha=.62; g.fillStyle=th.gold; g.beginPath(); g.arc(dx,dy,4,0,TAU); g.fill(); g.restore();
     }
   }
   var FIT=[[2.3,4],[2.1,16],[2.2,0],[1.88,26],[2.0,-14],[2.2,-50],[2.12,26],[2.5,18],[2.12,20],[2.2,8],[2.2,-14],[2.2,0]];
-  var ft=FIT[zi], sz=240*ft[0], acy=my+ft[1];
+  var ft=FIT[zi], scR=R/190, sz=240*ft[0]*scR, acy=my+ft[1]*scR;
   var rec=getAnimalImg(zi,el);
   if(rec.ready){
-    ctx.save(); ctx.beginPath(); ctx.arc(mx,my,R,0,TAU); ctx.clip();
-    ctx.drawImage(rec.img,mx-sz/2,acy-sz/2,sz,sz);
-    ctx.restore();
+    g.save(); g.beginPath(); g.arc(mx,my,R,0,TAU); g.clip();
+    g.drawImage(rec.img,mx-sz/2,acy-sz/2,sz,sz);
+    g.restore();
   }
 
   /* 받는 이 */
   var to=(state.to||'').trim();
-  ctx.save();
-  ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-  ctx.font=fontStr('600',42,true);
-  if(to){ ctx.fillStyle=th.ink; ctx.fillText(to.length>11?to:to+' 님께',W/2,876); }
-  else { ctx.fillStyle=th.sub; ctx.fillText('소중한 분께',W/2,876); }
-  ctx.restore();
+  g.save();
+  g.textAlign='center'; g.textBaseline='alphabetic';
+  g.font=fontStr('600',42,true);
+  if(to){ g.fillStyle=th.ink; g.fillText(to.length>11?to:to+' 님께',W/2,1152); }
+  else { g.fillStyle=th.sub; g.fillText('소중한 분께',W/2,1152); }
+  g.restore();
 
   /* 덕담 */
   var raw=(state.msg||'').trim() || '새해 복 많이 받으세요';
-  var sizes=[56,50,42,38,34], size=34, lh=50, lines=null, sI;
+  var sizes=[60,54,48,42,36,32], size=32, lh=46, lines=null, sI;
   for(sI=0;sI<sizes.length;sI++){
-    var s=sizes[sI], l=Math.round(s*1.46);
-    ctx.font=fontStr('600',s,true);
-    var ls=wrapText(ctx,raw,880);
-    if(ls.length*l<=270){ size=s; lh=l; lines=ls; break; }
+    var s=sizes[sI], l=Math.round(s*1.45);
+    g.font=fontStr('600',s,true);
+    var ls=wrapText(g,raw,880);
+    if(ls.length<=5 && ls.length*l<=336){ size=s; lh=l; lines=ls; break; }
   }
-  if(!lines){ ctx.font=fontStr('600',34,true); lines=wrapText(ctx,raw,880).slice(0,5); }
-  var startY=962;
-  ctx.save();
-  ctx.fillStyle=th.ink; ctx.font=fontStr('600',size,true); ctx.textAlign='center';
-  if(state.theme!=='gold'){ ctx.shadowColor='rgba(0,0,0,.22)'; ctx.shadowBlur=10; ctx.shadowOffsetY=3; }
-  for(i=0;i<lines.length;i++){ ctx.fillText(lines[i],W/2,startY+i*lh); }
-  ctx.restore();
+  if(!lines){ g.font=fontStr('600',32,true); lines=wrapText(g,raw,880).slice(0,5); size=32; lh=46; }
+  var startY=1246;
+  g.save();
+  g.fillStyle=th.ink; g.font=fontStr('600',size,true); g.textAlign='center'; g.textBaseline='alphabetic';
+  if(key!=='gold'){ g.shadowColor='rgba(0,0,0,.22)'; g.shadowBlur=10; g.shadowOffsetY=3; }
+  for(i=0;i<lines.length;i++){ g.fillText(lines[i],W/2,startY+i*lh); }
+  g.restore();
 
   /* 구분선 · 보내는 이 */
   var lastB=startY+(lines.length-1)*lh;
-  var divY=Math.min(1240,Math.max(1196,lastB+92));
-  ctx.save();
-  ctx.strokeStyle=th.gold; ctx.globalAlpha=.68; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(W/2-170,divY); ctx.lineTo(W/2-22,divY);
-  ctx.moveTo(W/2+22,divY); ctx.lineTo(W/2+170,divY); ctx.stroke();
-  ctx.globalAlpha=1; ctx.fillStyle=th.gold;
-  ctx.save(); ctx.translate(W/2,divY); ctx.rotate(Math.PI/4); ctx.fillRect(-6,-6,12,12); ctx.restore();
-  ctx.restore();
+  var divY=Math.min(1690,Math.max(1560,lastB+96));
+  g.save();
+  g.strokeStyle=th.gold; g.globalAlpha=.68; g.lineWidth=2;
+  g.beginPath(); g.moveTo(W/2-170,divY); g.lineTo(W/2-22,divY);
+  g.moveTo(W/2+22,divY); g.lineTo(W/2+170,divY); g.stroke();
+  g.globalAlpha=1; g.fillStyle=th.gold;
+  g.save(); g.translate(W/2,divY); g.rotate(Math.PI/4); g.fillRect(-6,-6,12,12); g.restore();
+  g.restore();
   var from=(state.from||'').trim();
-  ctx.save();
-  ctx.fillStyle=th.ink; ctx.font=fontStr('600',40,true); ctx.textAlign='center';
-  ctx.fillText(from? from+' 드림' : '복을 담아 드림',W/2,divY+62);
-  ctx.restore();
+  g.save();
+  g.fillStyle=th.ink; g.font=fontStr('600',42,true); g.textAlign='center'; g.textBaseline='alphabetic';
+  g.fillText(from? from+' 드림' : '복을 담아 드림',W/2,divY+68);
+  g.restore();
 
   /* 꼬리말 */
-  ctx.save();
-  ctx.font=fontStr('500',26,false); ctx.fillStyle=th.sub; ctx.globalAlpha=.78; ctx.textAlign='center';
-  ctx.fillText('12간지 신년카드 · 복을 담은 한 장',W/2,1366);
-  ctx.restore();
+  g.save();
+  g.font=fontStr('500',26,false); g.fillStyle=th.sub; g.globalAlpha=.78; g.textAlign='center'; g.textBaseline='alphabetic';
+  g.fillText('12간지 신년카드 · 복을 담은 한 장',W/2,1872);
+  g.restore();
 
   /* 福 낙관 */
-  ctx.save();
-  ctx.translate(968,1332); ctx.rotate(-0.055);
-  roundRect(ctx,-42,-42,84,84,14);
-  ctx.fillStyle=th.sealFill; ctx.fill();
-  ctx.strokeStyle=th.gold; ctx.lineWidth=3; ctx.stroke();
-  ctx.fillStyle=th.sealInk; ctx.font=fontStr('800',52,true); ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('福',0,3);
-  ctx.restore();
+  g.save();
+  g.translate(964,1804); g.rotate(-0.055);
+  roundRect(g,-42,-42,84,84,14);
+  g.fillStyle=th.sealFill; g.fill(); g.strokeStyle=th.gold; g.lineWidth=3; g.stroke();
+  g.fillStyle=th.sealInk; g.font=fontStr('800',52,true); g.textAlign='center'; g.textBaseline='middle';
+  g.fillText('福',0,3);
+  g.restore();
 
-  /* 접근성 라벨 */
   cv.setAttribute('aria-label',title+' '+z.name+'띠 신년카드 미리보기');
 }
+
+/* ───────────── 인트로 타임라인 · 렌더 루프 ───────────── */
+var anim={playing:false,start:0,t:0,end:9.3,raf:0,lastNow:0,ambientLast:0,doneAt:0};
+var expCv=document.createElement('canvas'); expCv.width=W; expCv.height=H;
+var expG=expCv.getContext('2d');
+
+function stopRaf(){ if(anim.raf){ cancelAnimationFrame(anim.raf); anim.raf=0; } }
+function requestDraw(){
+  if(state.theme==='cosmic'){
+    if(!anim.raf){ anim.lastNow=performance.now(); anim.ambientLast=0; anim.raf=requestAnimationFrame(tick); }
+  } else {
+    stopRaf();
+    drawClassic(ctx,state.theme);
+  }
+}
+function tick(now){
+  anim.raf=requestAnimationFrame(tick);
+  if(state.theme!=='cosmic'){ stopRaf(); return; }
+  if(anim.playing){
+    anim.t=(now-anim.start)/1000;
+    if(anim.t>=anim.end){ anim.t=anim.end; anim.playing=false; anim.doneAt=now; }
+    anim.lastNow=now;
+    renderCosmic(ctx,anim.t);
+  } else {
+    if(now-(anim.ambientLast||0)<32) return;
+    anim.ambientLast=now;
+    var tt=anim.end+(now-(anim.doneAt||now))/1000;
+    renderCosmic(ctx,tt);
+  }
+}
+function playIntro(){
+  anim.playing=true; anim.start=performance.now(); anim.t=0; anim.end=introEndTime();
+  anim.doneAt=0; anim.lastNow=performance.now(); anim.ambientLast=0;
+  requestDraw();
+}
+function stateChanged(){
+  if(state.theme==='cosmic' && anim.playing){
+    var e=introEndTime(); if(e>anim.end) anim.end=e;
+  }
+  requestDraw();
+}
+function drawFinalTo(g){
+  if(state.theme==='cosmic'){ renderCosmic(g,T.FINAL); }
+  else drawClassic(g,state.theme);
+}
+
+/* ───────────── 배경음악 (Web Audio API · 오르골 신년 멜로디) ───────────── */
+var Music=(function(){
+  var ac=null, master=null, delay=null, dest=null, timer=null, playing=false, step=0, nextT=0, vol=0.9;
+  var BPM=86, STEP=60/BPM/2; /* 8분음표 */
+  var BARS=[
+    [67,71,74,79,74,71,74,71],
+    [64,67,71,76,71,67,71,67],
+    [60,64,67,72,67,64,67,64],
+    [62,66,69,74,69,66,69,66],
+    [67,71,74,79,83,79,74,71],
+    [71,74,78,83,78,74,71,74],
+    [72,76,79,84,79,76,72,76],
+    [62,66,69,74,78,74,69,66],
+    [67,71,74,79,83,79,74,71],
+    [67,71,74,79,74,71,67,71]
+  ];
+  var ROOTS=[43,40,36,38,43,47,48,38,43,43];
+  function mtof(m){ return 440*Math.pow(2,(m-69)/12); }
+  function ensure(){
+    if(ac) return true;
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
+    try{ ac=new AC(); }catch(e){ return false; }
+    master=ac.createGain(); master.gain.value=0;
+    var comp=null; try{ comp=ac.createDynamicsCompressor(); comp.threshold.value=-16; comp.knee.value=18; comp.ratio.value=3; }catch(e){}
+    if(comp){ master.connect(comp); comp.connect(ac.destination); } else master.connect(ac.destination);
+    try{
+      delay=ac.createDelay(0.6); delay.delayTime.value=0.27;
+      var fb=ac.createGain(); fb.gain.value=0.3;
+      var lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2400;
+      delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(master);
+    }catch(e){ delay=null; }
+    try{ dest=ac.createMediaStreamDestination(); master.connect(dest); }catch(e){ dest=null; }
+    return true;
+  }
+  function bell(t,midi,gain,dur,bright){
+    var f=mtof(midi), g=ac.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(gain,t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    g.connect(master); if(delay) g.connect(delay);
+    var o1=ac.createOscillator(); o1.type='sine'; o1.frequency.value=f; o1.connect(g);
+    var g2=ac.createGain(); g2.gain.value=bright?0.30:0.16; var o2=ac.createOscillator(); o2.type='sine'; o2.frequency.value=f*2.005; o2.connect(g2); g2.connect(g);
+    var g3=ac.createGain(); g3.gain.value=bright?0.12:0.06; var o3=ac.createOscillator(); o3.type='triangle'; o3.frequency.value=f*3.01; o3.connect(g3); g3.connect(g);
+    o1.start(t); o2.start(t); o3.start(t);
+    o1.stop(t+dur+0.05); o2.stop(t+dur+0.05); o3.stop(t+dur+0.05);
+  }
+  function pad(t,midi,dur,gain){
+    var f=mtof(midi), g=ac.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.6); g.gain.setValueAtTime(gain,t+dur-0.5); g.gain.linearRampToValueAtTime(0.0001,t+dur+0.6);
+    var lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=650;
+    g.connect(lp); lp.connect(master);
+    var o1=ac.createOscillator(); o1.type='triangle'; o1.frequency.value=f; o1.connect(g);
+    var o2=ac.createOscillator(); o2.type='sine'; o2.frequency.value=f*2; var g2=ac.createGain(); g2.gain.value=0.25; o2.connect(g2); g2.connect(g);
+    o1.start(t); o2.start(t); o1.stop(t+dur+0.7); o2.stop(t+dur+0.7);
+  }
+  function scheduleStep(st,t){
+    var totalSteps=BARS.length*8;
+    var idx=st%totalSteps, bar=Math.floor(idx/8), s=idx%8;
+    var note=BARS[bar][s];
+    if(s===0) pad(t,ROOTS[bar],STEP*8,0.05);
+    bell(t,note,s%2===0?0.16:0.105,1.6,s===3||s===4||s===5);
+    if(s===0) bell(t,note+12,0.05,2.4,false);
+    if(s===4 && bar%2===0) bell(t+STEP*0.5,note+19,0.035,1.8,false);
+  }
+  function loop(){
+    if(!playing||!ac) return;
+    var now=ac.currentTime;
+    if(nextT<now-0.5) nextT=now+0.05;
+    while(nextT<now+0.35){ scheduleStep(step,nextT); step++; nextT+=STEP; }
+  }
+  function start(){
+    if(!ensure()) return false;
+    if(ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    if(playing) return true;
+    playing=true; step=0; nextT=ac.currentTime+0.1;
+    try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(master.gain.value,ac.currentTime); master.gain.linearRampToValueAtTime(vol,ac.currentTime+0.8); }catch(e){}
+    loop(); timer=setInterval(loop,60);
+    return true;
+  }
+  function stop(){
+    if(!playing) return;
+    playing=false; if(timer){ clearInterval(timer); timer=null; }
+    if(ac){ try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0,ac.currentTime,0.06); }catch(e){} }
+  }
+  function track(){ try{ return dest&&dest.stream?(dest.stream.getAudioTracks()[0]||null):null; }catch(e){ return null; } }
+  return {start:start, stop:stop, isPlaying:function(){return playing;}, track:track, supported:function(){ return !!(window.AudioContext||window.webkitAudioContext); }};
+})();
+
+var musicOn=true, musicStarted=false;
+function updateMusicUI(){
+  musicToggle.setAttribute('aria-pressed',musicStarted?'true':'false');
+  musicLabel.textContent=musicStarted?'음악 끄기':'음악 켜기';
+  musicToggle.setAttribute('aria-label',musicStarted?'배경음악 끄기':'배경음악 켜기');
+}
+function detachGesture(){
+  window.removeEventListener('pointerdown',firstGesture,true);
+  window.removeEventListener('keydown',firstGesture,true);
+  window.removeEventListener('touchstart',firstGesture,true);
+}
+function startMusic(){
+  if(!Music.supported()) return;
+  if(Music.start()){ musicStarted=true; musicOn=true; updateMusicUI(); }
+}
+function firstGesture(e){
+  if(musicToggle && (e.target===musicToggle || musicToggle.contains(e.target))) return;
+  if(musicOn && !musicStarted){ startMusic(); detachGesture(); }
+}
+musicToggle.addEventListener('click',function(){
+  detachGesture();
+  if(musicStarted){ musicOn=false; Music.stop(); musicStarted=false; updateMusicUI(); }
+  else { startMusic(); }
+});
+if(Music.supported()){
+  window.addEventListener('pointerdown',firstGesture,true);
+  window.addEventListener('keydown',firstGesture,true);
+  window.addEventListener('touchstart',firstGesture,true);
+} else {
+  musicToggle.hidden=true;
+}
+updateMusicUI();
 
 /* ───────────── 화면 · 상태 동기화 ───────────── */
 function renderChips(){
@@ -696,7 +1452,7 @@ function renderChips(){
     var b=document.createElement('button');
     b.type='button'; b.className='sug'; b.textContent=text;
     b.setAttribute('aria-pressed',((state.msg||'').trim()===text)?'true':'false');
-    b.addEventListener('click',function(){ state.msg=text; msgInput.value=text; msgCount.textContent=text.length; renderChips(); drawCard(); });
+    b.addEventListener('click',function(){ state.msg=text; msgInput.value=text; msgCount.textContent=text.length; renderChips(); stateChanged(); });
     msgChips.appendChild(b);
   });
 }
@@ -725,9 +1481,16 @@ function setYear(y){
   state.year=y;
   if(!(state.title||'').trim() || state.title===autoTitle(prev)) state.title=autoTitle(y);
   if(auto) state.msg=suggestions(ziOf(y),siOf(y))[0];
-  syncUI(); drawCard();
+  syncUI(); stateChanged();
 }
 function pickZodiac(i){ setYear(2020+i); }
+function setTheme(t){
+  if(!THEMES[t]) return;
+  var was=state.theme;
+  state.theme=t; syncUI();
+  if(t==='cosmic'){ playIntro(); }
+  else requestDraw();
+}
 
 /* ───────────── 입력 연결 ───────────── */
 ZODIAC.forEach(function(z,i){
@@ -747,26 +1510,26 @@ yearInput.addEventListener('change',function(){
 });
 titleInput.addEventListener('input',function(){
   state.title=titleInput.value.slice(0,24);
-  drawCard();
+  stateChanged();
 });
 msgInput.addEventListener('input',function(){
   state.msg=msgInput.value.slice(0,70);
   if(msgInput.value.length>70) msgInput.value=state.msg;
   msgCount.textContent=state.msg.length;
-  var sg=suggestions(ziOf(state.year),siOf(state.year));
   for(var i=0;i<msgChips.children.length;i++){
     msgChips.children[i].setAttribute('aria-pressed',(msgChips.children[i].textContent===state.msg.trim())?'true':'false');
   }
-  drawCard();
+  stateChanged();
 });
-toInput.addEventListener('input',function(){ state.to=toInput.value; drawCard(); });
-fromInput.addEventListener('input',function(){ state.from=fromInput.value; drawCard(); });
+toInput.addEventListener('input',function(){ state.to=toInput.value; stateChanged(); });
+fromInput.addEventListener('input',function(){ state.from=fromInput.value; stateChanged(); });
 Array.prototype.forEach.call(themeRow.children,function(btn){
-  btn.addEventListener('click',function(){
-    var t=btn.getAttribute('data-t');
-    if(!THEMES[t]) return;
-    state.theme=t; syncUI(); drawCard();
-  });
+  btn.addEventListener('click',function(){ setTheme(btn.getAttribute('data-t')); });
+});
+replayBtn.addEventListener('click',function(){
+  if(state.theme!=='cosmic'){ state.theme='cosmic'; syncUI(); }
+  if(reduceMotion) reduceMotion=false;
+  playIntro();
 });
 
 /* ───────────── 공유 링크 · 저장 ───────────── */
@@ -820,55 +1583,59 @@ function showModalNotice(msg,flash){
   if(flash){ modalNotice.classList.remove('flash'); try{ void modalNotice.offsetWidth; }catch(e){} modalNotice.classList.add('flash'); }
 }
 function hideModalNotice(){ if(!modalNotice) return; modalNotice.hidden=true; modalNotice.textContent=''; modalNotice.classList.remove('flash'); }
+function themeShort(){
+  return state.theme==='cosmic'?'우주별빛':(state.theme==='gold'?'샴페인골드':(state.theme==='night'?'쪽빛밤하늘':'붉은한지'));
+}
 function cardFileName(){
   var zi=ziOf(state.year);
-  var tn=state.theme==='gold'?'샴페인골드':(state.theme==='night'?'쪽빛밤하늘':'붉은한지');
-  return '12간지_신년카드_'+state.year+'_'+ZODIAC[zi].name+'_'+tn+'.png';
+  return '12간지_신년카드_'+state.year+'_'+ZODIAC[zi].name+'_'+themeShort()+'.png';
 }
 var lastURL=null,lastData='',lastFile=null,lastName='';
 function saveCard(){
-  if(!cv.toBlob){ toast('이 브라우저에서는 이미지 저장을 지원하지 않아요. 화면을 길게 눌러 저장해 보세요.'); return; }
+  if(!expCv.toBlob){ toast('이 브라우저에서는 이미지 저장을 지원하지 않아요. 화면을 길게 눌러 저장해 보세요.'); return; }
   try{
-    cv.toBlob(function(blob){
-      if(!blob){ toast('이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
-      var name=cardFileName();
-      function ready(dataURL){
-        if(!dataURL){ toast('이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
-        if(lastURL){ try{ URL.revokeObjectURL(lastURL); }catch(e){} }
-        lastURL=URL.createObjectURL(blob);
-        lastData=dataURL; lastName=name;
-        var file=null, canShareFiles=false;
-        try{
-          if(typeof File!=='undefined' && navigator.canShare && navigator.share){
-            file=new File([blob],name,{type:'image/png'});
-            canShareFiles=!!navigator.canShare({files:[file]});
-          }
-        }catch(e){ file=null; canShareFiles=false; }
-        lastFile=file;
-        /* Android WebView 길게 누르기 저장이 가장 잘 되는 data:image/png;base64,... 를 src로 넣는다 */
-        modalImg.src=dataURL;
-        modalDl.href=dataURL; modalDl.download=name;
-        modalShareBtn.hidden=!canShareFiles;
-        modalDl.classList.toggle('primary',!canShareFiles);
-        modalHint.textContent=(IS_WEBVIEW||IS_MOBILE)
-          ? "위 그림을 1초 길게 누르면 '이미지 저장'할 수 있어요."
-          : '그림 아래 내려받기를 누르면 PNG 파일로 저장돼요.';
-        hideModalNotice();
-        if(IS_WEBVIEW) showModalNotice(SAVE_GUIDE,false);
-        imgModal.hidden=false;
-        modalClose.focus();
-      }
+    /* 저장용은 항상 완성 화면(애니메이션 끝 상태)으로 그린다 */
+    drawFinalTo(expG);
+  }catch(e){}
+  expCv.toBlob(function(blob){
+    if(!blob){ toast('이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+    var name=cardFileName();
+    function ready(dataURL){
+      if(!dataURL){ toast('이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+      if(lastURL){ try{ URL.revokeObjectURL(lastURL); }catch(e){} }
+      lastURL=URL.createObjectURL(blob);
+      lastData=dataURL; lastName=name;
+      var file=null, canShareFiles=false;
       try{
-        var fr=new FileReader();
-        fr.onload=function(){ ready(String(fr.result||'')); };
-        fr.onerror=function(){ var d=''; try{ d=cv.toDataURL('image/png'); }catch(e){} ready(d); };
-        fr.readAsDataURL(blob);
-      }catch(e){
-        var d2=''; try{ d2=cv.toDataURL('image/png'); }catch(e2){}
-        ready(d2);
-      }
-    },'image/png');
-  }catch(e){ toast('이미지를 만들지 못했어요.'); }
+        if(typeof File!=='undefined' && navigator.canShare && navigator.share){
+          file=new File([blob],name,{type:'image/png'});
+          canShareFiles=!!navigator.canShare({files:[file]});
+        }
+      }catch(e){ file=null; canShareFiles=false; }
+      lastFile=file;
+      /* Android WebView 길게 누르기 저장이 가장 잘 되는 data:image/png;base64,... 를 src로 넣는다 */
+      modalImg.src=dataURL;
+      modalDl.href=dataURL; modalDl.download=name;
+      modalShareBtn.hidden=!canShareFiles;
+      modalDl.classList.toggle('primary',!canShareFiles);
+      modalHint.textContent=(IS_WEBVIEW||IS_MOBILE)
+        ? "위 그림을 1초 길게 누르면 '이미지 저장'할 수 있어요."
+        : '그림 아래 내려받기를 누르면 PNG 파일로 저장돼요.';
+      hideModalNotice();
+      if(IS_WEBVIEW) showModalNotice(SAVE_GUIDE,false);
+      imgModal.hidden=false;
+      modalClose.focus();
+    }
+    try{
+      var fr=new FileReader();
+      fr.onload=function(){ ready(String(fr.result||'')); };
+      fr.onerror=function(){ var d=''; try{ d=expCv.toDataURL('image/png'); }catch(e){} ready(d); };
+      fr.readAsDataURL(blob);
+    }catch(e){
+      var d2=''; try{ d2=expCv.toDataURL('image/png'); }catch(e2){}
+      ready(d2);
+    }
+  },'image/png');
 }
 function onModalDlClick(e){
   if(e) e.preventDefault();
@@ -904,7 +1671,93 @@ modalShareBtn.addEventListener('click',onModalShareClick);
 modalLinkBtn.addEventListener('click',onModalLinkClick);
 modalClose.addEventListener('click',closeModal);
 imgModal.addEventListener('click',function(e){ if(e.target===imgModal) closeModal(); });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !imgModal.hidden) closeModal(); });
+
+/* ───────────── 영상 저장 (Canvas captureStream + MediaRecorder) ───────────── */
+var rec={on:false,mr:null,chunks:[],stream:null,url:null,timer:null,file:null};
+function pickMime(){
+  if(!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+  var cands=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  for(var i=0;i<cands.length;i++){ try{ if(MediaRecorder.isTypeSupported(cands[i])) return cands[i]; }catch(e){} }
+  return '';
+}
+function showVideoNotice(msg){
+  if(!videoNotice) return;
+  videoNotice.textContent=msg; videoNotice.hidden=false;
+}
+function closeVideoModal(){ videoModal.hidden=true; if(modalVideo){ try{ modalVideo.pause(); }catch(e){} } if(videoNotice) videoNotice.hidden=true; }
+function recordVideo(){
+  if(rec.on) return;
+  if(!window.MediaRecorder || !cv.captureStream){ toast('이 브라우저에서는 영상 저장을 지원하지 않아요.'); return; }
+  var mime=pickMime(); if(!mime){ toast('이 브라우저에서는 영상 저장을 지원하지 않아요.'); return; }
+  if(state.theme!=='cosmic'){ state.theme='cosmic'; syncUI(); }
+  playIntro();
+  var stream;
+  try{ stream=cv.captureStream(30); }catch(e){ toast('영상을 만들지 못했어요.'); return; }
+  try{ if(Music.isPlaying()){ var tr=Music.track(); if(tr) stream.addTrack(tr); } }catch(e){}
+  var mr;
+  try{ mr=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000}); }
+  catch(e){
+    try{ mr=new MediaRecorder(stream); mime=mr.mimeType||mime; }
+    catch(e2){ toast('영상을 만들지 못했어요.'); return; }
+  }
+  rec.on=true; rec.chunks=[]; rec.mr=mr; rec.stream=stream; rec.mime=mime; rec.file=null;
+  videoBtn.disabled=true; videoBtn.textContent='● 영상 저장 중…';
+  mr.ondataavailable=function(e){ if(e.data && e.data.size) rec.chunks.push(e.data); };
+  mr.onerror=function(){ finishVideo(false); };
+  mr.onstop=function(){ finishVideo(true); };
+  try{ mr.start(200); }catch(e){ finishVideo(false); return; }
+  if(rec.timer) clearTimeout(rec.timer);
+  rec.timer=setTimeout(function(){
+    rec.timer=null;
+    try{ if(mr.state!=='inactive') mr.stop(); }catch(e){ finishVideo(false); }
+  }, Math.round((introEndTime()+0.8)*1000));
+  toast('영상을 저장하는 중이에요… 잠시만 기다려 주세요.');
+}
+function finishVideo(ok){
+  rec.on=false;
+  videoBtn.disabled=false; videoBtn.textContent='영상 저장';
+  if(rec.timer){ clearTimeout(rec.timer); rec.timer=null; }
+  try{ rec.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+  if(!ok || !rec.chunks.length){ toast('영상을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+  var blobType=String(rec.mime||'video/webm').split(';')[0];
+  var blob=new Blob(rec.chunks,{type:blobType});
+  if(rec.url){ try{ URL.revokeObjectURL(rec.url); }catch(e){} }
+  rec.url=URL.createObjectURL(blob);
+  var ext=blobType.indexOf('mp4')>=0?'mp4':'webm';
+  var vname='12간지_신년카드_'+state.year+'_'+ZODIAC[ziOf(state.year)].name+'_우주별빛.'+ext;
+  if(modalVideo){ modalVideo.src=rec.url; modalVideo.loop=true; modalVideo.muted=true; try{ modalVideo.play().catch(function(){}); }catch(e){} }
+  if(videoDl){ videoDl.href=rec.url; videoDl.download=vname; }
+  if(videoShareBtn) videoShareBtn.hidden=true;
+  if(videoNotice) videoNotice.hidden=true;
+  try{
+    if(navigator.canShare && typeof File!=='undefined'){
+      var vf=new File([blob],vname,{type:blobType});
+      if(navigator.canShare({files:[vf]})){ rec.file=vf; if(videoShareBtn) videoShareBtn.hidden=false; }
+    }
+  }catch(e){}
+  if(IS_WEBVIEW) showVideoNotice("앱 안 화면에서는 자동 내려받기가 막힐 수 있어요. 영상을 길게 눌러 '저장'하거나 브라우저로 열어 주세요.");
+  if(videoModal){ videoModal.hidden=false; try{ videoClose.focus(); }catch(e){} }
+}
+(function(){
+  var can=false;
+  try{ can=!!(window.MediaRecorder && cv.captureStream && pickMime()); }catch(e){ can=false; }
+  if(can){ videoBtn.hidden=false; videoBtn.addEventListener('click',recordVideo); }
+})();
+if(videoClose) videoClose.addEventListener('click',closeVideoModal);
+if(videoModal) videoModal.addEventListener('click',function(e){ if(e.target===videoModal) closeVideoModal(); });
+if(videoShareBtn) videoShareBtn.addEventListener('click',function(){
+  if(!rec.file || !navigator.share) return;
+  var p;
+  try{ p=navigator.share({files:[rec.file],title:(state.title||autoTitle(state.year))+' · 12간지 신년카드 영상',text:(state.msg||'').trim()||'새해 복 많이 받으세요'}); }
+  catch(e){ showVideoNotice(SAVE_GUIDE); return; }
+  if(p && p.catch) p.catch(function(err){ if(err && err.name==='AbortError') return; showVideoNotice(SAVE_GUIDE); });
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    if(!imgModal.hidden) closeModal();
+    if(videoModal && !videoModal.hidden) closeVideoModal();
+  }
+});
 
 /* ───────────── 주소에 담긴 카드 불러오기 ───────────── */
 function loadFromURL(){
@@ -935,25 +1788,34 @@ var cameFromLink=loadFromURL();
 if(cameFromLink) sharedBar.hidden=false;
 sharedReset.addEventListener('click',function(){
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
-  state={year:2027,title:autoTitle(2027),msg:suggestions(ziOf(2027),siOf(2027))[0],to:'',from:'',theme:'red'};
-  sharedBar.hidden=true; syncUI(); drawCard();
+  state={year:2027,title:autoTitle(2027),msg:suggestions(ziOf(2027),siOf(2027))[0],to:'',from:'',theme:'cosmic'};
+  sharedBar.hidden=true; syncUI();
+  if(reduceMotion){ anim.playing=false; anim.end=introEndTime(); anim.doneAt=performance.now(); anim.t=anim.end; requestDraw(); }
+  else playIntro();
 });
 
 /* ───────────── 시작 ───────────── */
 syncUI();
-drawCard();
+if(state.theme==='cosmic' && !reduceMotion){
+  playIntro();
+} else {
+  anim.end=introEndTime(); anim.t=anim.end; anim.doneAt=performance.now();
+  requestDraw();
+}
 if(document.fonts && document.fonts.load){
   Promise.all([
+    document.fonts.load('600 168px Cinzel'),
+    document.fonts.load('600 92px Cinzel'),
     document.fonts.load('800 112px "Noto Serif KR"'),
     document.fonts.load('600 56px "Noto Serif KR"'),
     document.fonts.load('600 38px "Noto Serif KR"'),
     document.fonts.load('500 30px "Noto Serif KR"'),
     document.fonts.load('500 23px "Noto Sans KR"')
-  ]).then(drawCard).catch(function(){});
-  if(document.fonts.ready) document.fonts.ready.then(drawCard);
+  ]).then(function(){ requestDraw(); }).catch(function(){});
+  if(document.fonts.ready) document.fonts.ready.then(function(){ requestDraw(); });
 }
-setTimeout(drawCard,1200);
-window.addEventListener('load',drawCard);
+setTimeout(function(){ requestDraw(); },1200);
+window.addEventListener('load',function(){ requestDraw(); });
 })();
 </script>
 </body>
