@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Serif+KR:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="preload" as="image" href="assets/zodiac-sheep-2027.webp">
+<link rel="preload" as="image" href="assets/zodiac-sheep-2027-open.webp">
 <style>
 :root{--bg:#f5eedd;--paper:#fffdf7;--ink:#3a2a22;--muted:#7c6a59;--line:#e2d4ba;--red:#9f2520;--red-deep:#7a1512;--gold:#b5873a;--gold-soft:#e7c98f}
 *{box-sizing:border-box}
@@ -483,8 +485,8 @@ var sheepClosed=new Image(), sheepOpen=new Image();
 var sheepClosedReady=false, sheepOpenReady=false;
 sheepClosed.onload=function(){ sheepClosedReady=true; requestDraw(); };
 sheepOpen.onload=function(){ sheepOpenReady=true; requestDraw(); };
-sheepClosed.src='assets/zodiac-sheep-2027.png';
-sheepOpen.src='assets/zodiac-sheep-2027-open.png';
+sheepClosed.src='assets/zodiac-sheep-2027.webp';
+sheepOpen.src='assets/zodiac-sheep-2027-open.webp';
 
 /* ───────────── 한지 배경 캐시 ───────────── */
 var bgCache={};
@@ -936,10 +938,10 @@ function drawMetalTitle(g,text,cx,baseline,px,weight,sp,alpha,yOff,sheenPos){
   var font=weight+' '+px+'px Cinzel, "Times New Roman", "Noto Serif KR", serif';
   var w=spacedFontWidth(txG,text,font,sp);
   var cw=Math.ceil(w+120), ch=Math.ceil(px*1.5);
-  if(txCv.width<cw||txCv.height<ch){ txCv.width=Math.max(txCv.width,cw); txCv.height=Math.max(txCv.height,ch); }
+  if(txCv.width!==cw||txCv.height!==ch){ txCv.width=cw; txCv.height=ch; }
   txG.setTransform(1,0,0,1,0,0);
   txG.globalCompositeOperation='source-over';
-  txG.clearRect(0,0,txCv.width,txCv.height);
+  txG.clearRect(0,0,cw,ch);
   drawSpacedFont(txG,text,cw/2,ch*0.76,sp,font,'#ffffff');
   txG.globalCompositeOperation='source-in';
   var lg=txG.createLinearGradient(0,ch*0.16,0,ch*0.86);
@@ -954,7 +956,7 @@ function drawMetalTitle(g,text,cx,baseline,px,weight,sp,alpha,yOff,sheenPos){
   txG.globalCompositeOperation='source-over';
   g.save(); g.globalAlpha=alpha;
   g.shadowColor='rgba(255,176,84,.5)'; g.shadowBlur=30;
-  g.drawImage(txCv,0,0,cw,ch, cx-cw/2, baseline-ch*0.76+yOff, cw, ch);
+  g.drawImage(txCv, cx-cw/2, baseline-ch*0.76+yOff);
   g.restore();
   return w;
 }
