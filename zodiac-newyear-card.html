@@ -677,7 +677,7 @@ function buildCosmicBG(){
   neb(900,180,420,'120,90,190',0.10);
   /* 은하수 띠 */
   g.save(); g.translate(540,880); g.rotate(-0.52);
-  for(var i=0;i<8;i++){ var rg2=g.createRadialGradient(0,0,0,0,0,520); rg2.addColorStop(0,'rgba(140,200,220,0.05)'); rg2.addColorStop(1,'rgba(140,200,220,0)'); g.fillStyle=rg2; g.beginPath(); g.ellipse(0,0,520-i*30,120-i*8,0,0,TAU); g.fill(); }
+  for(var i=0;i<8;i++){ var rg2=g.createRadialGradient(0,0,0,0,0,520); rg2.addColorStop(0,'rgba(140,200,220,0.036)'); rg2.addColorStop(1,'rgba(140,200,220,0)'); g.fillStyle=rg2; g.beginPath(); g.ellipse(0,0,520-i*30,120-i*8,0,0,TAU); g.fill(); }
   g.restore();
   /* 잔별 */
   var r=rng(777);
@@ -710,7 +710,7 @@ function buildPlanet(){
   var r=rng(4242), i;
   for(i=0;i<90;i++){ var x=r()*W, y=760+r()*(H-760);
     g.fillStyle='rgba(190,230,240,'+(0.03+r()*0.07).toFixed(3)+')'; g.beginPath(); g.arc(x,y,0.8+r()*2.4,0,TAU); g.fill(); }
-  for(var b=0;b<5;b++){ g.strokeStyle='rgba(160,220,235,'+(0.03+0.015*b).toFixed(3)+')'; g.lineWidth=26; g.beginPath(); g.arc(pl.cx,pl.cy,pl.r-160-b*130,Math.PI*1.5-0.7,Math.PI*1.5+0.7); g.stroke(); }
+  for(var b=0;b<5;b++){ g.strokeStyle='rgba(160,220,235,'+(0.012+0.008*b).toFixed(3)+')'; g.lineWidth=70; g.beginPath(); g.arc(pl.cx,pl.cy,pl.r-190-b*110,Math.PI*1.5-0.78,Math.PI*1.5+0.78); g.stroke(); }
   g.restore();
   g.save(); g.globalCompositeOperation='lighter';
   var cols=['rgba(200,246,255,.92)','rgba(140,232,246,.34)','rgba(255,220,150,.18)'];
@@ -724,14 +724,14 @@ function buildPlanet(){
   return c;
 }
 function buildDust(){
-  var r=rng(20261231), arr=[], i, N=520;
+  var r=rng(20261231), arr=[], i, N=640;
   var pl=T.PLANET;
   for(i=0;i<N;i++){
     var u=r();
     var kind = u<0.36?'halo':(u<0.66?'rim':(u<0.86?'star':'fade'));
     var cu=r(); var col = cu<0.46?'teal':(cu<0.80?'gold':(cu<0.92?'white':'violet'));
     var a0=r()*TAU, r0=170+880*Math.sqrt(r()), spin=(0.7+1.5*r())*(r()<0.92?1:-1);
-    var sz=1.5+2.9*Math.pow(r(),1.6);
+    var sz=1.7+3.3*Math.pow(r(),1.6);
     var ph=r()*TAU, tw=1.2+2.6*r();
     var tx,ty;
     if(kind==='halo'){
@@ -815,13 +815,13 @@ function drawDust(g,t){
     var a=introA*(0.55+0.45*Math.sin(t*d.tw+d.ph));
     if(d.kind==='fade'){ a*=1-clamp01((t-3.8)/1.9); }
     if(a<=0.01) continue;
-    var rr=d.sz*3.4*(1+0.25*q);
+    var rr=d.sz*3.9*(1+0.25*q);
     drawGlow(g,sprOf(d.col),x,y,rr,a);
   }
   g.restore();
 }
 function drawRibbons(g,t){
-  var a=Math.min(1,t/0.55)*(1-clamp01((t-2.9)/1.2));
+  var a=Math.min(1,t/0.55)*(1-clamp01((t-2.2)/0.9));
   if(a<=0) return;
   g.save(); g.globalCompositeOperation='lighter'; g.lineCap='round';
   var ybs=[300,430,520], amps=[46,30,22], cols=['110,235,220','255,215,140','190,170,255'];
@@ -950,7 +950,8 @@ function drawMetalTitle(g,text,cx,baseline,px,weight,sp,alpha,yOff,sheenPos){
   if(sheenPos!==null && sheenPos!==undefined && sheenPos>-0.45 && sheenPos<1.45){
     var sx=-140+sheenPos*(cw+280);
     var sg=txG.createLinearGradient(sx-110,0,sx+110,0);
-    sg.addColorStop(0,'rgba(255,255,255,0)'); sg.addColorStop(.5,'rgba(255,253,235,.95)'); sg.addColorStop(1,'rgba(255,255,255,0)');
+    sg.addColorStop(0,'rgba(255,255,255,0)'); sg.addColorStop(.5,'rgba(255,253,235,.92)'); sg.addColorStop(1,'rgba(255,255,255,0)');
+    txG.globalCompositeOperation='source-atop';
     txG.fillStyle=sg; txG.fillRect(0,0,cw,ch);
   }
   txG.globalCompositeOperation='source-over';
