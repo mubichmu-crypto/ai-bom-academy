@@ -1676,10 +1676,13 @@ modalClose.addEventListener('click',closeModal);
 imgModal.addEventListener('click',function(e){ if(e.target===imgModal) closeModal(); });
 
 /* ───────────── 영상 저장 (Canvas captureStream + MediaRecorder) ───────────── */
-var rec={on:false,mr:null,chunks:[],stream:null,url:null,timer:null,file:null};
-function pickMime(){
+var rec={on:false,mr:null,chunks:[],stream:null,url:null,timer:null,file:null,hadAudio:false,attempt:0,mime:''};
+function pickMime(withAudio,webmOnly){
   if(!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
-  var cands=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  var cands;
+  if(webmOnly) cands=['video/webm;codecs=vp9,opus','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  else if(withAudio) cands=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4'];
+  else cands=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
   for(var i=0;i<cands.length;i++){ try{ if(MediaRecorder.isTypeSupported(cands[i])) return cands[i]; }catch(e){} }
   return '';
 }
@@ -1691,24 +1694,34 @@ function closeVideoModal(){ videoModal.hidden=true; if(modalVideo){ try{ modalVi
 function recordVideo(){
   if(rec.on) return;
   if(!window.MediaRecorder || !cv.captureStream){ toast('이 브라우저에서는 영상 저장을 지원하지 않아요.'); return; }
-  var mime=pickMime(); if(!mime){ toast('이 브라우저에서는 영상 저장을 지원하지 않아요.'); return; }
+  startRecording(0);
+}
+function startRecording(attempt){
+  /* 0: 소리 포함(가능하면) · 1: 무음(mp4 우선) · 2: 무음 webm */
+  var webmOnly=(attempt===2), wantAudio=(attempt===0);
+  var track=null;
+  try{ if(wantAudio && Music.isPlaying()) track=Music.track(); }catch(e){ track=null; }
+  var mime=pickMime(!!track,webmOnly);
+  if(!mime && track){ track=null; mime=pickMime(false,webmOnly); }
+  if(!mime){ toast('이 브라우저에서는 영상 저장을 지원하지 않아요.'); return; }
   if(state.theme!=='cosmic'){ state.theme='cosmic'; syncUI(); }
   playIntro();
   var stream;
   try{ stream=cv.captureStream(30); }catch(e){ toast('영상을 만들지 못했어요.'); return; }
-  try{ if(Music.isPlaying()){ var tr=Music.track(); if(tr) stream.addTrack(tr); } }catch(e){}
+  if(track){ try{ stream.addTrack(track); }catch(e){} }
   var mr;
   try{ mr=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000}); }
   catch(e){
     try{ mr=new MediaRecorder(stream); mime=mr.mimeType||mime; }
     catch(e2){ toast('영상을 만들지 못했어요.'); return; }
   }
-  rec.on=true; rec.chunks=[]; rec.mr=mr; rec.stream=stream; rec.mime=mime; rec.file=null;
+  rec.on=true; rec.chunks=[]; rec.mr=mr; rec.stream=stream; rec.mime=mime; rec.file=null; rec.hadAudio=!!track; rec.attempt=attempt;
   videoBtn.disabled=true; videoBtn.textContent='● 영상 저장 중…';
-  mr.ondataavailable=function(e){ if(e.data && e.data.size) rec.chunks.push(e.data); };
+  var got=false;
+  mr.ondataavailable=function(e){ if(e.data && e.data.size){ rec.chunks.push(e.data); got=true; } };
   mr.onerror=function(){ finishVideo(false); };
-  mr.onstop=function(){ finishVideo(true); };
-  try{ mr.start(200); }catch(e){ finishVideo(false); return; }
+  mr.onstop=function(){ finishVideo(got && rec.chunks.length>0); };
+  try{ mr.start(250); }catch(e){ finishVideo(false); return; }
   if(rec.timer) clearTimeout(rec.timer);
   rec.timer=setTimeout(function(){
     rec.timer=null;
@@ -1721,7 +1734,13 @@ function finishVideo(ok){
   videoBtn.disabled=false; videoBtn.textContent='영상 저장';
   if(rec.timer){ clearTimeout(rec.timer); rec.timer=null; }
   try{ rec.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
-  if(!ok || !rec.chunks.length){ toast('영상을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+  if(!ok || !rec.chunks.length){
+    var m=String(rec.mime||'');
+    /* 소리 트랙 때문에 녹음이 실패하면 무음으로 다시, mp4가 실패하면 webm으로 다시 시도 */
+    if(rec.attempt===0 && rec.hadAudio){ toast('소리 없이 영상을 다시 만들고 있어요…'); startRecording(1); return; }
+    if(rec.attempt<2 && m.indexOf('webm')<0 && pickMime(false,true)){ toast('다른 방식으로 영상을 다시 만들고 있어요…'); startRecording(2); return; }
+    toast('영상을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return;
+  }
   var blobType=String(rec.mime||'video/webm').split(';')[0];
   var blob=new Blob(rec.chunks,{type:blobType});
   if(rec.url){ try{ URL.revokeObjectURL(rec.url); }catch(e){} }
@@ -1743,7 +1762,7 @@ function finishVideo(ok){
 }
 (function(){
   var can=false;
-  try{ can=!!(window.MediaRecorder && cv.captureStream && pickMime()); }catch(e){ can=false; }
+  try{ can=!!(window.MediaRecorder && cv.captureStream && (pickMime(false,false)||pickMime(true,false))); }catch(e){ can=false; }
   if(can){ videoBtn.hidden=false; videoBtn.addEventListener('click',recordVideo); }
 })();
 if(videoClose) videoClose.addEventListener('click',closeVideoModal);
